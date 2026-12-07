@@ -1,0 +1,140 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace ZeroPoint.Player
+{
+    /// <summary>
+    /// Reads keyboard/mouse and gamepad every frame and hands the movement code one
+    /// PlayerInputState per tick. Look is applied per frame so aiming never lags.
+    /// </summary>
+    [DefaultExecutionOrder(-100)]
+    public class PlayerInputReader : MonoBehaviour
+    {
+        [Header("Look")]
+        [Tooltip("Degrees per mouse count.")]
+        public float mouseSensitivity = 0.08f;
+        [Tooltip("Degrees per second at full stick.")]
+        public float gamepadLookSpeed = 220f;
+        public bool invertY = false;
+        public float maxPitch = 89f;
+
+        public float Yaw { get; private set; }
+        /// <summary>Current stick/WASD value (for animation; movement uses ConsumeTickInput).</summary>
+        public Vector2 CurrentMove => _move != null ? Vector2.ClampMagnitude(_move.ReadValue<Vector2>(), 1f) : Vector2.zero;
+        public bool SprintHeld => _sprint != null && _sprint.IsPressed();
+        /// <summary>Aim down sights held (right mouse / left trigger). Used by the camera zoom for now.</summary>
+        public bool AimHeld => _aim != null && _aim.IsPressed();
+        public float Pitch { get; private set; }
+        public bool ResetPressedThisFrame { get; private set; }
+
+        InputAction _move, _lookMouse, _lookStick, _jump, _crouch, _sprint, _reset, _aim;
+        bool _jumpLatched, _crouchLatched, _sprintLatched;
+
+        void Awake()
+        {
+            Yaw = transform.eulerAngles.y;
+
+            _move = new InputAction("Move", InputActionType.Value, expectedControlType: "Vector2");
+            _move.AddCompositeBinding("2DVector")
+                .With("Up", "<Keyboard>/w")
+                .With("Down", "<Keyboard>/s")
+                .With("Left", "<Keyboard>/a")
+                .With("Right", "<Keyboard>/d");
+            _move.AddBinding("<Gamepad>/leftStick");
+
+            _lookMouse = new InputAction("LookMouse", InputActionType.PassThrough, "<Mouse>/delta");
+            _lookStick = new InputAction("LookStick", InputActionType.Value, "<Gamepad>/rightStick");
+
+            _jump = new InputAction("Jump", InputActionType.Button, "<Keyboard>/space");
+            _jump.AddBinding("<Gamepad>/buttonSouth");
+            _jump.AddBinding("<Mouse>/scroll/down"); // classic bhop bind
+
+            _crouch = new InputAction("Crouch", InputActionType.Button, "<Keyboard>/c");
+            _crouch.AddBinding("<Keyboard>/leftCtrl");
+            _crouch.AddBinding("<Gamepad>/buttonEast");
+
+            _sprint = new InputAction("Sprint", InputActionType.Button, "<Keyboard>/leftShift");
+            _sprint.AddBinding("<Gamepad>/leftStickPress");
+
+            _reset = new InputAction("Reset", InputActionType.Button, "<Keyboard>/r");
+            _reset.AddBinding("<Gamepad>/select");
+
+            _aim = new InputAction("Aim", InputActionType.Button, "<Mouse>/rightButton");
+            _aim.AddBinding("<Gamepad>/leftTrigger");
+        }
+
+        void OnEnable()
+        {
+            _move.Enable(); _lookMouse.Enable(); _lookStick.Enable();
+            _jump.Enable(); _crouch.Enable(); _sprint.Enable(); _reset.Enable(); _aim.Enable();
+            LockCursor(true);
+        }
+
+        void OnDisable()
+        {
+            _move.Disable(); _lookMouse.Disable(); _lookStick.Disable();
+            _jump.Disable(); _crouch.Disable(); _sprint.Disable(); _reset.Disable(); _aim.Disable();
+            LockCursor(false);
+        }
+
+        void OnDestroy()
+        {
+            _move.Dispose(); _lookMouse.Dispose(); _lookStick.Dispose();
+            _jump.Dispose(); _crouch.Dispose(); _sprint.Dispose(); _reset.Dispose(); _aim.Dispose();
+        }
+
+        void Update()
+        {
+            // Cursor: Esc frees it, left click grabs it again.
+            var kb = Keyboard.current;
+            var mouse = Mouse.current;
+            if (kb != null && kb.escapeKey.wasPressedThisFrame) LockCursor(false);
+            else if (mouse != null && mouse.leftButton.wasPressedThisFrame && Cursor.lockState != CursorLockMode.Locked) LockCursor(true);
+
+            if (_jump.WasPressedThisFrame()) _jumpLatched = true;
+            if (_crouch.WasPressedThisFrame()) _crouchLatched = true;
+            if (_sprint.WasPressedThisFrame()) _sprintLatched = true;
+            ResetPressedThisFrame = _reset.WasPressedThisFrame();
+
+            if (Cursor.lockState != CursorLockMode.Locked) return;
+
+            Vector2 mouseDelta = _lookMouse.ReadValue<Vector2>() * mouseSensitivity;
+            Vector2 stick = _lookStick.ReadValue<Vector2>() * (gamepadLookSpeed * Time.deltaTime);
+            Vector2 look = mouseDelta + stick;
+
+            Yaw = Mathf.Repeat(Yaw + look.x, 360f);
+            Pitch = Mathf.Clamp(Pitch + (invertY ? look.y : -look.y), -maxPitch, maxPitch);
+        }
+
+        /// <summary>Called once per movement tick. Clears the one-shot "pressed" flags.</summary>
+        public PlayerInputState ConsumeTickInput()
+        {
+            var state = new PlayerInputState
+            {
+                Move = Vector2.ClampMagnitude(_move.ReadValue<Vector2>(), 1f),
+                Yaw = Yaw,
+                Pitch = Pitch,
+                JumpHeld = _jump.IsPressed(),
+                JumpPressed = _jumpLatched,
+                CrouchHeld = _crouch.IsPressed(),
+                CrouchPressed = _crouchLatched,
+                SprintHeld = _sprint.IsPressed(),
+                SprintPressed = _sprintLatched,
+            };
+            _jumpLatched = _crouchLatched = _sprintLatched = false;
+            return state;
+        }
+
+        public void SetLook(float yaw, float pitch)
+        {
+            Yaw = yaw;
+            Pitch = Mathf.Clamp(pitch, -maxPitch, maxPitch);
+        }
+
+        static void LockCursor(bool locked)
+        {
+            Cursor.lockState = locked ? CursorLockMode.Locked : CursorLockMode.None;
+            Cursor.visible = !locked;
+        }
+    }
+}

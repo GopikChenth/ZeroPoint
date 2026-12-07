@@ -1,0 +1,629 @@
+using System;
+using UnityEngine;
+
+namespace ZeroPoint.Player
+{
+    public enum MoveState { Grounded, Airborne, Sliding, Traversing }
+
+    /// <summary>
+    /// Quake/Source-style first-person movement on a fixed tick:
+    /// ground friction + acceleration, air strafing, bunny hopping (jumping on the landing tick
+    /// skips friction), sprint, crouch, crouch-jump, slide and slide-jump.
+    ///
+    /// The simulation only reads a PlayerInputState per tick, so the same code can later run on a
+    /// server and be replayed on the client for prediction.
+    /// </summary>
+    [RequireComponent(typeof(CharacterController))]
+    [RequireComponent(typeof(PlayerInputReader))]
+    public partial class PlayerMotor : MonoBehaviour
+    {
+        public PlayerMovementSettings settings = new PlayerMovementSettings();
+        [Tooltip("What counts as ground/ceiling for checks. The player's own layer is removed automatically.")]
+        public LayerMask collisionMask = Physics.DefaultRaycastLayers;
+
+        /// <summary>Fired when touching down. Argument = downward speed at impact (m/s).</summary>
+        public event Action<float> Landed;
+        public event Action Jumped;
+        public event Action SlideCancelled;
+        public event Action TacticalSprintStarted;
+
+        public Vector3 Velocity => _velocity;
+        public float HorizontalSpeed => new Vector2(_velocity.x, _velocity.z).magnitude;
+        public bool IsGrounded => _grounded;
+        public bool IsCrouching => _crouching;
+        public bool IsSliding => _sliding;
+        public bool IsSprinting => _sprinting;
+        public bool IsTacticalSprinting => _tacSprinting;
+        /// <summary>0..1, tactical sprint needs a full charge to start.</summary>
+        public float TacticalSprintCharge => _tacSprinting ? 1f - _tacTime / Mathf.Max(0.01f, settings.tacticalSprintDuration) : _tacCharge;
+        public MoveState State => IsTraversing ? MoveState.Traversing : _sliding ? MoveState.Sliding : _grounded ? MoveState.Grounded : MoveState.Airborne;
+        public float TickDelta => 1f / Mathf.Max(1, settings.tickRate);
+
+        /// <summary>Smoothed between ticks so the camera is perfectly smooth at any frame rate.</summary>
+        public Vector3 InterpolatedPosition => Vector3.Lerp(_prevPos, _currPos, _alpha);
+        public float InterpolatedEyeHeight => Mathf.Lerp(_prevEye, _currEye, _alpha);
+        public Vector3 InterpolatedEyePosition => InterpolatedPosition + Vector3.up * InterpolatedEyeHeight;
+
+        CharacterController _cc;
+        PlayerInputReader _input;
+
+        Vector3 _velocity;
+        Vector3 _groundNormal = Vector3.up;
+        bool _grounded, _crouching, _sliding, _sprinting;
+        float _jumpBuffer, _coyote, _slideCooldown, _fallSpeed, _slideTime;
+        bool _tacSprinting, _crouchBlocked;
+        float _tacCharge = 1f, _tacTime, _lastSprintPressTime = -10f, _simTime;
+        float _eyeHeight;
+
+        float _accumulator, _alpha;
+        Vector3 _prevPos, _currPos;
+        float _prevEye, _currEye;
+
+        Vector3 _spawnPos;
+        float _spawnYaw;
+
+        // Root motion handed over by the Animator (see CharacterRootMotion).
+        bool _rootMotionActive;
+        Vector3 _rootMotionAccum;
+        float _rootMotionTime;
+
+        /// <summary>True while ground movement is coming from the animation instead of input physics.</summary>
+        public bool RootMotionDriving => _rootMotionActive && _grounded && !_sliding;
+
+        /// <summary>Called every animation frame with the animation's world-space root displacement.</summary>
+        public void PushRootMotion(Vector3 worldDelta, float deltaTime, bool active)
+        {
+            _rootMotionActive = active;
+            if (active)
+            {
+                _rootMotionAccum += worldDelta;
+                _rootMotionTime += deltaTime;
+            }
+            else
+            {
+                _rootMotionAccum = Vector3.zero;
+                _rootMotionTime = 0f;
+            }
+        }
+
+        void Awake()
+        {
+            _cc = GetComponent<CharacterController>();
+            _input = GetComponent<PlayerInputReader>();
+
+            // The player must not detect itself in overlap checks.
+            if (gameObject.layer == 0)
+                gameObject.layer = 2; // "Ignore Raycast"
+            collisionMask &= ~(1 << gameObject.layer);
+
+            _cc.radius = settings.radius;
+            ApplyCapsuleHeight(settings.standHeight);
+            _cc.stepOffset = settings.stepOffset;
+            _cc.slopeLimit = settings.slopeLimit;
+            _cc.skinWidth = 0.02f;
+            _cc.minMoveDistance = 0f;
+
+            _eyeHeight = settings.standEyeHeight;
+            _spawnPos = transform.position;
+            _spawnYaw = transform.eulerAngles.y;
+            SnapInterpolation();
+        }
+
+        void Update()
+        {
+            // R, or falling off the map, puts the player back at the spawn point.
+            bool fellOff = settings.fallRespawnDepth > 0f && transform.position.y < _spawnPos.y - settings.fallRespawnDepth;
+            if (_input.ResetPressedThisFrame || fellOff)
+                Teleport(_spawnPos, _spawnYaw);
+
+            float dt = TickDelta;
+            _accumulator = Mathf.Min(_accumulator + Time.deltaTime, 0.25f);
+            while (_accumulator >= dt)
+            {
+                _prevPos = _currPos;
+                _prevEye = _currEye;
+
+                Tick(_input.ConsumeTickInput(), dt);
+
+                _currPos = transform.position;
+                _currEye = _eyeHeight;
+                _accumulator -= dt;
+            }
+            _alpha = _accumulator / dt;
+        }
+
+        public void Teleport(Vector3 position, float yaw)
+        {
+            _cc.enabled = false;
+            transform.SetPositionAndRotation(position, Quaternion.Euler(0f, yaw, 0f));
+            _cc.enabled = true;
+            _velocity = Vector3.zero;
+            _sliding = false;
+            _tacSprinting = false;
+            _traversal = TraversalType.None;
+            _input.SetLook(yaw, 0f);
+            SnapInterpolation();
+        }
+
+        void SnapInterpolation()
+        {
+            _prevPos = _currPos = transform.position;
+            _prevEye = _currEye = _eyeHeight;
+        }
+
+        // ------------------------------------------------------------------ tick
+
+        void Tick(PlayerInputState input, float dt)
+        {
+            var s = settings;
+
+            Quaternion yawRot = Quaternion.Euler(0f, input.Yaw, 0f);
+            transform.rotation = yawRot;
+
+            Vector3 wishDir = yawRot * new Vector3(input.Move.x, 0f, input.Move.y);
+            float wishMag = wishDir.magnitude;
+            float wishAmount = Mathf.Clamp01(wishMag);
+            wishDir = wishMag > 0.0001f ? wishDir / wishMag : Vector3.zero;
+
+            _simTime += dt;
+            _jumpBuffer = input.JumpPressed ? s.jumpBufferTime : _jumpBuffer - dt;
+            _slideCooldown -= dt;
+            _travCooldown -= dt;
+
+            // Mantles, vaults and ledge hangs move along their own path and ignore normal movement.
+            if (IsTraversing)
+            {
+                TickTraversal(input, wishDir, dt);
+                UpdateEye(dt);
+                return;
+            }
+
+            UpdateGround();
+            _coyote = _grounded ? s.coyoteTime : _coyote - dt;
+
+            // Uses last tick's crouch state, so pressing crouch while sprinting can start a slide.
+            _sprinting = _grounded && !_crouching && input.SprintHeld && input.Move.y > 0.1f;
+
+            UpdateTacticalSprint(input, dt);
+            UpdateCrouchAndSlide(input, dt);
+
+            // Jump near a ledge = vault / mantle / ledge hang instead of a jump.
+            if (TryStartTraversal(input, wishDir, wishAmount))
+            {
+                TickTraversal(input, wishDir, dt);
+                UpdateEye(dt);
+                return;
+            }
+
+            bool wantsJump = _jumpBuffer > 0f || (s.autoBhop && input.JumpHeld);
+            if (wantsJump && (_grounded || _coyote > 0f))
+            {
+                // Jumping on the landing tick skips ground friction entirely: this is bunny hopping.
+                Jump();
+                AirMove(wishDir, wishAmount, dt);
+            }
+            else if (_grounded)
+            {
+                if (RootMotionDriving) RootMotionMove();
+                else GroundMove(wishDir, wishAmount, dt);
+            }
+            else
+            {
+                AirMove(wishDir, wishAmount, dt);
+            }
+
+            ClampSpeed();
+            Move(dt);
+            UpdateEye(dt);
+        }
+
+        void UpdateEye(float dt)
+        {
+            var s = settings;
+            _eyeHeight = Mathf.MoveTowards(_eyeHeight,
+                _crouching ? s.crouchEyeHeight : s.standEyeHeight,
+                s.eyeHeightSpeed * dt);
+        }
+
+        // ------------------------------------------------------------------ ground
+
+        void UpdateGround()
+        {
+            bool wasGrounded = _grounded;
+            _grounded = false;
+            _groundNormal = Vector3.up;
+
+            if (_velocity.y <= 0.01f)
+            {
+                float r = _cc.radius * 0.9f;
+                Vector3 origin = transform.position + Vector3.up * (_cc.radius + 0.05f);
+                float dist = 0.05f + (_cc.radius - r) + _cc.skinWidth + settings.groundCheckDistance;
+
+                if (Physics.SphereCast(origin, r, Vector3.down, out RaycastHit hit, dist, collisionMask, QueryTriggerInteraction.Ignore))
+                {
+                    Vector3 normal = hit.normal;
+                    // Sphere casts report rounded normals on edges; confirm with a straight ray.
+                    if (!IsWalkable(normal) &&
+                        Physics.Raycast(origin, Vector3.down, out RaycastHit ray, dist + r + 0.1f, collisionMask, QueryTriggerInteraction.Ignore))
+                        normal = ray.normal;
+
+                    if (IsWalkable(normal))
+                    {
+                        _grounded = true;
+                        _groundNormal = normal;
+                    }
+                }
+            }
+
+            if (_grounded && !wasGrounded)
+            {
+                _velocity.y = 0f;
+                Landed?.Invoke(_fallSpeed);
+                _fallSpeed = 0f;
+            }
+        }
+
+        void RootMotionMove()
+        {
+            // Turn the animation's displacement into a velocity, so jumps and transitions keep the momentum.
+            _velocity.y = 0f;
+            if (_rootMotionTime > 0.0001f)
+            {
+                Vector3 v = _rootMotionAccum / _rootMotionTime;
+                _velocity.x = v.x;
+                _velocity.z = v.z;
+            }
+            _rootMotionAccum = Vector3.zero;
+            _rootMotionTime = 0f;
+        }
+
+        bool IsWalkable(Vector3 normal) => Vector3.Angle(normal, Vector3.up) <= settings.slopeLimit;
+
+        void GroundMove(Vector3 wishDir, float wishAmount, float dt)
+        {
+            var s = settings;
+            _velocity.y = 0f;
+
+            if (_sliding)
+            {
+                ApplyFriction(s.slideFriction, dt);
+                // Pull downhill along the slope so slides speed up on ramps.
+                Vector3 downhill = Vector3.ProjectOnPlane(Vector3.down, _groundNormal);
+                downhill.y = 0f;
+                _velocity += downhill * (s.slideSlopeGravity * dt);
+            }
+            else
+            {
+                float maxSpeed = _crouching ? s.crouchSpeed
+                    : _sprinting && _tacSprinting ? s.tacticalSprintSpeed
+                    : _sprinting ? s.sprintSpeed
+                    : s.walkSpeed;
+                ApplyFriction(s.groundFriction, dt);
+                Accelerate(wishDir, maxSpeed * wishAmount, s.groundAccel, dt);
+            }
+        }
+
+        void ApplyFriction(float friction, float dt)
+        {
+            float speed = HorizontalSpeed;
+            if (speed < 0.01f)
+            {
+                _velocity.x = 0f;
+                _velocity.z = 0f;
+                return;
+            }
+            float control = Mathf.Max(speed, settings.stopSpeed);
+            float newSpeed = Mathf.Max(speed - control * friction * dt, 0f);
+            float scale = newSpeed / speed;
+            _velocity.x *= scale;
+            _velocity.z *= scale;
+        }
+
+        void Accelerate(Vector3 wishDir, float wishSpeed, float accel, float dt)
+        {
+            if (wishSpeed <= 0f) return;
+            float current = _velocity.x * wishDir.x + _velocity.z * wishDir.z;
+            float add = wishSpeed - current;
+            if (add <= 0f) return;
+            float accelSpeed = Mathf.Min(accel * wishSpeed * dt, add);
+            _velocity.x += wishDir.x * accelSpeed;
+            _velocity.z += wishDir.z * accelSpeed;
+        }
+
+        // ------------------------------------------------------------------ air
+
+        void AirMove(Vector3 wishDir, float wishAmount, float dt)
+        {
+            var s = settings;
+            float wishSpeed = s.walkSpeed * wishAmount;
+            if (wishSpeed > 0f)
+            {
+                // The low cap on how much speed you can add *in your wish direction* is what makes
+                // air strafing work: turning smoothly while strafing keeps adding speed sideways.
+                float capped = Mathf.Min(wishSpeed, s.airSpeedCap);
+                float current = _velocity.x * wishDir.x + _velocity.z * wishDir.z;
+                float add = capped - current;
+                if (add > 0f)
+                {
+                    float accelSpeed = Mathf.Min(s.airAccel * wishSpeed * dt, add);
+                    _velocity.x += wishDir.x * accelSpeed;
+                    _velocity.z += wishDir.z * accelSpeed;
+                }
+            }
+            _velocity.y = Mathf.Max(_velocity.y - s.gravity * dt, -s.maxFallSpeed);
+        }
+
+        void Jump()
+        {
+            _velocity.y = settings.jumpSpeed;
+            _grounded = false;
+            _coyote = 0f;
+            _jumpBuffer = 0f;
+            _sliding = false; // slide-jump keeps the slide's momentum
+            Jumped?.Invoke();
+        }
+
+        void ClampSpeed()
+        {
+            float max = settings.maxHorizontalSpeed;
+            if (max <= 0f) return;
+            float speed = HorizontalSpeed;
+            if (speed > max)
+            {
+                float scale = max / speed;
+                _velocity.x *= scale;
+                _velocity.z *= scale;
+            }
+        }
+
+        // ------------------------------------------------------------------ crouch & slide
+
+        void UpdateCrouchAndSlide(PlayerInputState input, float dt)
+        {
+            var s = settings;
+            if (input.CrouchPressed) _crouchBlocked = false;
+
+            if (_sliding)
+            {
+                _slideTime += dt;
+                if (WantsSlideCancel(input))
+                {
+                    CancelSlide();
+                    return;
+                }
+                if (SlideShouldEnd(input))
+                {
+                    _sliding = false;
+                    if (!input.CrouchHeld) TryStand();
+                }
+                return;
+            }
+
+            if (WantsSlideStart(input))
+            {
+                StartSlide();
+                Crouch();
+                return;
+            }
+
+            // After a slide cancel in Hold mode, crouch stays ignored until the button is let go.
+            if (_crouchBlocked)
+            {
+                if (input.CrouchHeld) return;
+                _crouchBlocked = false;
+            }
+
+            if (input.CrouchHeld && !_crouching) Crouch();
+            else if (!input.CrouchHeld && _crouching) TryStand();
+        }
+
+        // Slide input rules live in these three checks, so new input modes (or a settings-menu
+        // option) only have to change them, not the slide physics.
+
+        bool WantsSlideStart(PlayerInputState input)
+        {
+            var s = settings;
+            // Both modes start on the press; Hold mode then keeps going while the button stays down.
+            return input.CrouchPressed && !_crouching && _grounded && _sprinting &&
+                   _slideCooldown <= 0f && HorizontalSpeed >= s.slideMinStartSpeed;
+        }
+
+        bool WantsSlideCancel(PlayerInputState input)
+        {
+            var s = settings;
+            if (_slideTime < s.slideCancelMinTime) return false;
+            if (s.slideCancelWithSprint && input.SprintPressed) return true;
+            switch (s.slideInputMode)
+            {
+                case SlideInputMode.Tap:
+                    return s.slideCancelWithCrouch && input.CrouchPressed;
+                case SlideInputMode.Hold:
+                    return s.slideReleaseCancels && !input.CrouchHeld;
+            }
+            return false;
+        }
+
+        bool SlideShouldEnd(PlayerInputState input)
+        {
+            var s = settings;
+            if (!_grounded || HorizontalSpeed < s.slideEndSpeed) return true;
+            if (s.slideMaxDuration > 0f && _slideTime >= s.slideMaxDuration) return true;
+            return s.slideInputMode == SlideInputMode.Hold && !input.CrouchHeld;
+        }
+
+        /// <summary>Slide cancel: pop straight back up, keep the momentum, sprint again.</summary>
+        void CancelSlide()
+        {
+            var s = settings;
+            _sliding = false;
+            _slideCooldown = s.slideCancelCooldown;
+            TryStand();
+            _crouchBlocked = true; // don't drop straight back into a crouch if the button is still held
+            if (s.slideCancelRefreshesTacticalSprint) _tacCharge = 1f;
+            SlideCancelled?.Invoke();
+        }
+
+        // ------------------------------------------------------------------ tactical sprint
+
+        void UpdateTacticalSprint(PlayerInputState input, float dt)
+        {
+            var s = settings;
+            if (input.SprintPressed)
+            {
+                bool doubleTap = _simTime - _lastSprintPressTime <= s.doubleTapWindow;
+                _lastSprintPressTime = _simTime;
+                if (doubleTap && !_tacSprinting && s.tacticalSprintEnabled && _tacCharge >= 0.999f &&
+                    _grounded && !_crouching && input.Move.y > 0.5f)
+                {
+                    _tacSprinting = true;
+                    _tacTime = 0f;
+                    TacticalSprintStarted?.Invoke();
+                }
+            }
+
+            if (_tacSprinting)
+            {
+                _tacTime += dt;
+                if (_tacTime >= s.tacticalSprintDuration || !input.SprintHeld || input.Move.y < 0.5f || _crouching || _sliding)
+                    StopTacticalSprint();
+            }
+            else if (_tacCharge < 1f)
+            {
+                _tacCharge = Mathf.Min(1f, _tacCharge + dt / Mathf.Max(0.01f, s.tacticalSprintRecharge));
+            }
+        }
+
+        void StopTacticalSprint()
+        {
+            if (!_tacSprinting) return;
+            _tacSprinting = false;
+            // Whatever was left over is kept; it refills from there.
+            _tacCharge = Mathf.Clamp01(1f - _tacTime / Mathf.Max(0.01f, settings.tacticalSprintDuration));
+        }
+
+        void StartSlide()
+        {
+            var s = settings;
+            float speed = HorizontalSpeed;
+            float newSpeed = Mathf.Max(speed, Mathf.Min(speed + s.slideBoost, s.slideBoostCap));
+            float scale = newSpeed / Mathf.Max(speed, 0.0001f);
+            _velocity.x *= scale;
+            _velocity.z *= scale;
+            _sliding = true;
+            _sprinting = false;
+            _slideTime = 0f;
+            _slideCooldown = s.slideCooldown;
+            StopTacticalSprint();
+        }
+
+        void Crouch()
+        {
+            var s = settings;
+            _crouching = true;
+            ApplyCapsuleHeight(s.crouchHeight);
+
+            if (!_grounded)
+            {
+                // Mid-air crouch tucks the legs up instead of dropping the head (Source-style),
+                // which is what lets crouch-jumps reach higher ledges.
+                float before = transform.position.y;
+                _cc.Move(Vector3.up * (s.standHeight - s.crouchHeight));
+                _eyeHeight -= transform.position.y - before; // camera stays put
+            }
+        }
+
+        void TryStand()
+        {
+            var s = settings;
+            float extra = s.standHeight - s.crouchHeight;
+            Vector3 pos = transform.position;
+            float r = _cc.radius * 0.95f;
+
+            if (!_grounded)
+            {
+                // In the air, drop the legs back down if there is room below.
+                Vector3 below0 = pos + Vector3.up * (r - extra);
+                Vector3 below1 = pos + Vector3.up * Mathf.Max(r - extra, -r);
+                if (IsFree(below0, below1, r))
+                {
+                    float before = pos.y;
+                    _cc.Move(Vector3.down * extra);
+                    float moved = before - transform.position.y;
+                    if (moved >= extra - 0.01f)
+                    {
+                        _crouching = false;
+                        ApplyCapsuleHeight(s.standHeight);
+                        _eyeHeight += moved;
+                        return;
+                    }
+                    _cc.Move(Vector3.up * moved); // didn't fit, undo
+                    pos = transform.position;
+                }
+            }
+
+            // Otherwise stand up in place if there is headroom.
+            Vector3 a = pos + Vector3.up * (s.crouchHeight - r);
+            Vector3 b = pos + Vector3.up * (s.standHeight - r);
+            if (IsFree(a, b, r))
+            {
+                _crouching = false;
+                ApplyCapsuleHeight(s.standHeight);
+            }
+        }
+
+        bool IsFree(Vector3 p0, Vector3 p1, float radius) =>
+            !Physics.CheckCapsule(p0, p1, radius, collisionMask, QueryTriggerInteraction.Ignore);
+
+        void ApplyCapsuleHeight(float height)
+        {
+            _cc.height = height;
+            _cc.center = new Vector3(0f, height * 0.5f, 0f); // feet stay at the transform position
+        }
+
+        // ------------------------------------------------------------------ collision
+
+        void Move(float dt)
+        {
+            Vector3 displacement;
+            if (_grounded)
+            {
+                // Follow the slope at full speed, and push down a little to stick to stairs/slopes.
+                Vector3 flat = new Vector3(_velocity.x, 0f, _velocity.z);
+                Vector3 along = Vector3.ProjectOnPlane(flat, _groundNormal);
+                if (along.sqrMagnitude > 1e-6f) along = along.normalized * flat.magnitude;
+                displacement = (along + Vector3.down * settings.groundStickSpeed) * dt;
+                _cc.stepOffset = settings.stepOffset;
+            }
+            else
+            {
+                _fallSpeed = Mathf.Max(0f, -_velocity.y);
+                displacement = _velocity * dt;
+                _cc.stepOffset = 0f; // no snapping up onto ledges mid-air
+            }
+
+            CollisionFlags flags = _cc.Move(displacement);
+            if ((flags & CollisionFlags.Above) != 0 && _velocity.y > 0f)
+                _velocity.y = 0f;
+        }
+
+        void OnControllerColliderHit(ControllerColliderHit hit)
+        {
+            Vector3 n = hit.normal;
+            bool walkable = IsWalkable(n);
+
+            if (_grounded)
+            {
+                if (walkable) return;
+                // Ignore the faces of steps the controller is about to climb.
+                if (hit.point.y - transform.position.y <= settings.stepOffset + 0.05f) return;
+                n.y = 0f;
+                if (n.sqrMagnitude < 1e-6f) return;
+                n.Normalize();
+            }
+
+            // Remove the part of our velocity going into the surface (wall slide / surf / ceiling).
+            float into = Vector3.Dot(_velocity, n);
+            if (into < 0f) _velocity -= n * into;
+        }
+    }
+}

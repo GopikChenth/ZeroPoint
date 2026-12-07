@@ -1,0 +1,66 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 29d702dde98acdc44b362b1d64d5adcd, type: 3}
+  m_Name: CameraSettings
+  m_EditorClassIdentifier: Assembly-CSharp::ZeroPoint.Player.CameraSettings
+  view:
+    firstPersonFov: 100
+    thirdPersonFov: 70
+    firstPersonAimFov: 80
+    thirdPersonAimFov: 55
+    aimZoomSpeed: 12
+    speedFovBoost: 6
+    fovSmoothing: 8
+  thirdPerson:
+    shoulderOffset: {x: 0.6, y: 0.3, z: -1.95}
+    aimShoulderOffset: {x: 0.5, y: 0.18, z: -1.2}
+    followLagHorizontal: 0.07
+    followLagVertical: 0.12
+    maxLagDistance: 0.6
+  collision:
+    radius: 0.2
+    mask:
+      serializedVersion: 2
+      m_Bits: 4294967291
+    pullInSpeed: 30
+    easeOutSpeed: 4
+  tilt:
+    strafeTilt: 1.2
+    slideTilt: 4
+    tiltSmoothing: 10
+    thirdPersonTiltScale: 0.3
+  dip:
+    landingDipStrength: 0.35
+    maxLandingDip: 0.25
+    traversalDip: 1.2
+    dipStiffness: 120
+    dipDamping: 16
+  sway:
+    idleSwayAngle: 0.25
+    idleSwayFrequency: 0.22
+    moveBobHeight: 0.02
+    moveBobFrequencyPerMps: 0.5
+    thirdPersonScale: 1
+  shake:
+    maxAngle: 2.5
+    maxOffset: 0.05
+    frequency: 18
+    traumaDecay: 1.6
+    landingShake: 0.35
+    traversalShake: 0.22
+    slideShake: 0.15
+    sprintShake: 0.05
+    tacticalSprintShake: 0.1
+    thirdPersonScale: 0.8
+  recoil:
+    returnSpeed: 12
+    damping: 0.75
