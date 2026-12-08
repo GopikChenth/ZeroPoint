@@ -33,7 +33,7 @@ namespace ZeroPoint.Player
             if (!motor) return;
 
             var kb = Keyboard.current;
-            if (kb != null)
+            if (kb != null && !(_input && _input.SettingsOpen))
             {
                 if (kb.f1Key.wasPressedThisFrame) motor.settings.autoBhop = !motor.settings.autoBhop;
                 if (kb.f2Key.wasPressedThisFrame) showHelp = !showHelp;
@@ -56,7 +56,7 @@ namespace ZeroPoint.Player
         {
             if (!motor) return;
 
-            if (_input && _input.ResetPressedThisFrame)
+            if (_input && (_input.ResetPressedThisFrame || _input.SettingsOpen))
             {
                 _sampleMode = null;
                 _sampleResult = null;
@@ -110,7 +110,7 @@ namespace ZeroPoint.Player
 
         void OnGUI()
         {
-            if (!motor) return;
+            if (!motor || (_input && _input.SettingsOpen)) return;
             if (_style == null)
             {
                 _style = new GUIStyle(GUI.skin.label) { fontSize = 18, richText = true };
@@ -144,7 +144,8 @@ namespace ZeroPoint.Player
                         "Space at a low wall = vault · Space at a ledge = climb\n" +
                         "Space at a high ledge = hang, Space again = climb, C or back = let go\n" +
                         "Bhop: jump again the moment you land, hold A or D and turn the mouse the same way\n" +
-                        "R respawn · F1 auto-bhop · F2 hide help · F3 sample speed · Esc free mouse</size>";
+                        "R respawn · F1 auto-bhop · F2 hide help · F3 sample speed\n" +
+                        "F4 aim settings · Esc free mouse</size>";
             }
 
             var rect = new Rect(16, 12, 720, 400);
@@ -155,5 +156,6 @@ namespace ZeroPoint.Player
             _style.normal.textColor = old;
             GUI.Label(rect, text, _style);
         }
+
     }
 }

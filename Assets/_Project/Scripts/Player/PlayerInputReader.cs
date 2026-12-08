@@ -20,19 +20,23 @@ namespace ZeroPoint.Player
 
         public float Yaw { get; private set; }
         /// <summary>Current stick/WASD value (for animation; movement uses ConsumeTickInput).</summary>
-        public Vector2 CurrentMove => _move != null ? Vector2.ClampMagnitude(_move.ReadValue<Vector2>(), 1f) : Vector2.zero;
-        public bool SprintHeld => _sprint != null && _sprint.IsPressed();
-        /// <summary>Aim down sights held (right mouse / left trigger). Used by the camera zoom for now.</summary>
-        public bool AimHeld => _aim != null && _aim.IsPressed();
+        public Vector2 CurrentMove => !SettingsOpen && _move != null ? Vector2.ClampMagnitude(_move.ReadValue<Vector2>(), 1f) : Vector2.zero;
+        public bool SprintHeld => !SettingsOpen && _sprint != null && _sprint.IsPressed();
+        /// <summary>Aim down sights held (right mouse / left trigger).</summary>
+        public bool AimHeld => !SettingsOpen && _aim != null && _aim.IsPressed();
         public float Pitch { get; private set; }
         public bool ResetPressedThisFrame { get; private set; }
+        public PlayerAimSettings AimSettings { get; private set; }
+        public bool SettingsOpen { get; private set; }
 
         InputAction _move, _lookMouse, _lookStick, _jump, _crouch, _sprint, _reset, _aim;
-        bool _jumpLatched, _crouchLatched, _sprintLatched;
+        bool _jumpLatched, _crouchLatched, _sprintLatched, _discardMouseDelta;
+        PlayerAimMenu _aimMenu;
 
         void Awake()
         {
             Yaw = transform.eulerAngles.y;
+            AimSettings = PlayerAimSettings.Load();
 
             _move = new InputAction("Move", InputActionType.Value, expectedControlType: "Vector2");
             _move.AddCompositeBinding("2DVector")
@@ -72,6 +76,9 @@ namespace ZeroPoint.Player
 
         void OnDisable()
         {
+            if (SettingsOpen) AimSettings.Save();
+            SettingsOpen = false;
+            _aimMenu?.SetVisible(false);
             _move.Disable(); _lookMouse.Disable(); _lookStick.Disable();
             _jump.Disable(); _crouch.Disable(); _sprint.Disable(); _reset.Disable(); _aim.Disable();
             LockCursor(false);
@@ -79,14 +86,22 @@ namespace ZeroPoint.Player
 
         void OnDestroy()
         {
+            _aimMenu?.Destroy();
             _move.Dispose(); _lookMouse.Dispose(); _lookStick.Dispose();
             _jump.Dispose(); _crouch.Dispose(); _sprint.Dispose(); _reset.Dispose(); _aim.Dispose();
         }
 
         void Update()
         {
-            // Cursor: Esc frees it, left click grabs it again.
             var kb = Keyboard.current;
+            if (kb != null && (kb.f4Key.wasPressedThisFrame || (SettingsOpen && kb.escapeKey.wasPressedThisFrame)))
+            {
+                SetSettingsOpen(!SettingsOpen);
+                return;
+            }
+            if (SettingsOpen) return;
+
+            // Esc releases the cursor. Clicking back in captures it again.
             var mouse = Mouse.current;
             if (kb != null && kb.escapeKey.wasPressedThisFrame) LockCursor(false);
             else if (mouse != null && mouse.leftButton.wasPressedThisFrame && Cursor.lockState != CursorLockMode.Locked) LockCursor(true);
@@ -98,7 +113,10 @@ namespace ZeroPoint.Player
 
             if (Cursor.lockState != CursorLockMode.Locked) return;
 
-            Vector2 mouseDelta = _lookMouse.ReadValue<Vector2>() * mouseSensitivity;
+            Vector2 mouseDelta = _discardMouseDelta
+                ? Vector2.zero
+                : AimSettings.MouseLookDegrees(_lookMouse.ReadValue<Vector2>(), mouseSensitivity, AimHeld);
+            _discardMouseDelta = false;
             Vector2 stick = _lookStick.ReadValue<Vector2>() * (gamepadLookSpeed * Time.deltaTime);
             Vector2 look = mouseDelta + stick;
 
@@ -109,6 +127,8 @@ namespace ZeroPoint.Player
         /// <summary>Called once per movement tick. Clears the one-shot "pressed" flags.</summary>
         public PlayerInputState ConsumeTickInput()
         {
+            if (SettingsOpen) return new PlayerInputState { Yaw = Yaw, Pitch = Pitch };
+
             var state = new PlayerInputState
             {
                 Move = Vector2.ClampMagnitude(_move.ReadValue<Vector2>(), 1f),
@@ -131,10 +151,35 @@ namespace ZeroPoint.Player
             Pitch = Mathf.Clamp(pitch, -maxPitch, maxPitch);
         }
 
-        static void LockCursor(bool locked)
+        public void SetSettingsOpen(bool open)
+        {
+            if (SettingsOpen == open) return;
+            SettingsOpen = open;
+            _jumpLatched = _crouchLatched = _sprintLatched = false;
+            ResetPressedThisFrame = false;
+            LockCursor(!open);
+            if (open)
+            {
+                _aimMenu ??= new PlayerAimMenu(this);
+                _aimMenu.SetVisible(true);
+            }
+            else
+            {
+                _aimMenu?.SetVisible(false);
+                AimSettings.Save();
+            }
+        }
+
+        void OnApplicationFocus(bool focused)
+        {
+            if (focused) _discardMouseDelta = true;
+        }
+
+        void LockCursor(bool locked)
         {
             Cursor.lockState = locked ? CursorLockMode.Locked : CursorLockMode.None;
             Cursor.visible = !locked;
+            if (locked) _discardMouseDelta = true;
         }
     }
 }

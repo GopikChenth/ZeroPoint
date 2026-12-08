@@ -12,7 +12,7 @@ namespace ZeroPoint.Player
     /// wall collision that pulls in fast and eases back out, zoom when aiming.
     /// Both views: speed FOV, strafe/slide tilt, landing and traversal dip, breathing sway, footstep bob,
     /// trauma shake (landings, vaults, slides, sprint) and a recoil spring for weapons.
-    /// Every value lives in a CameraSettings asset (Assets/_Project/Settings/CameraSettings.asset).
+    /// CameraSettings provides the defaults. PlayerAimSettings supplies local player preferences.
     /// </summary>
     [RequireComponent(typeof(Camera))]
     public class PlayerCameraRig : MonoBehaviour
@@ -100,17 +100,16 @@ namespace ZeroPoint.Player
             _time += dt;
 
             var kb = Keyboard.current;
-            if (kb != null && kb.vKey.wasPressedThisFrame)
+            if (!input.SettingsOpen && kb != null && kb.vKey.wasPressedThisFrame)
                 viewMode = viewMode == ViewMode.FirstPerson ? ViewMode.ThirdPersonShoulder : ViewMode.FirstPerson;
             bool thirdPerson = viewMode == ViewMode.ThirdPersonShoulder;
 
             // Aim zoom.
             _aim = Mathf.Lerp(_aim, input.AimHeld ? 1f : 0f, 1f - Mathf.Exp(-c.view.aimZoomSpeed * dt));
 
-            // Landing / traversal dip (damped spring).
-            float dipAcc = -c.dip.dipStiffness * _dip - c.dip.dipDamping * _dipVel;
-            _dipVel += dipAcc * dt;
-            _dip = Mathf.Max(_dip + _dipVel * dt, -c.dip.maxLandingDip);
+            var prefs = input.AimSettings;
+            float motion = prefs.CameraMotion * Mathf.Lerp(1f, 0.25f, _aim);
+            UpdateFeedbackSprings(c, dt);
 
             // Shake: one-off trauma fades; sprinting holds a low floor.
             if (motor.IsSliding && !_wasSliding) AddShake(c.shake.slideShake);
@@ -119,16 +118,10 @@ namespace ZeroPoint.Player
             float floor = !motor.IsGrounded ? 0f
                 : motor.IsTacticalSprinting ? c.shake.tacticalSprintShake
                 : motor.IsSprinting ? c.shake.sprintShake : 0f;
-            float shakeAmount = Mathf.Pow(Mathf.Max(_trauma, floor), 2f) * (thirdPerson ? c.shake.thirdPersonScale : 1f);
+            float shakeAmount = Mathf.Pow(Mathf.Max(_trauma, floor), 2f) * (thirdPerson ? c.shake.thirdPersonScale : 1f) * motion;
             float nt = _time * c.shake.frequency;
             Vector3 shakeRot = new Vector3(Noise(nt, 0), Noise(nt, 1), Noise(nt, 2) * 0.5f) * (c.shake.maxAngle * shakeAmount);
             Vector3 shakePos = new Vector3(Noise(nt, 3), Noise(nt, 4), 0f) * (c.shake.maxOffset * shakeAmount);
-
-            // Recoil spring.
-            float w = Mathf.Max(0.1f, c.recoil.returnSpeed);
-            Vector2 recoilAcc = -w * w * _recoil - 2f * c.recoil.damping * w * _recoilVel;
-            _recoilVel += recoilAcc * dt;
-            _recoil += _recoilVel * dt;
 
             // Roll: lean into strafes, more while sliding.
             var ms = motor.settings;
@@ -138,11 +131,11 @@ namespace ZeroPoint.Player
             if (!motor.IsGrounded) targetRoll *= 0.3f;
             if (motor.IsSliding) targetRoll += c.tilt.slideTilt;
             _roll = Mathf.Lerp(_roll, targetRoll, 1f - Mathf.Exp(-c.tilt.tiltSmoothing * dt));
-            float roll = thirdPerson ? _roll * c.tilt.thirdPersonTiltScale : _roll;
+            float roll = _roll * (thirdPerson ? c.tilt.thirdPersonTiltScale : 1f) * motion;
 
             // Breathing sway (fades as you move) and a footstep bob on the ground.
             float speed = motor.HorizontalSpeed;
-            float swayScale = thirdPerson ? c.sway.thirdPersonScale : 1f;
+            float swayScale = (thirdPerson ? c.sway.thirdPersonScale : 1f) * motion;
             float idle = 1f - 0.7f * Mathf.Clamp01(speed / 3f);
             float swayPitch = c.sway.idleSwayAngle * idle * Mathf.Sin(_time * 2f * Mathf.PI * c.sway.idleSwayFrequency);
             float swayYaw = c.sway.idleSwayAngle * 0.6f * idle * Mathf.Sin(_time * 2f * Mathf.PI * c.sway.idleSwayFrequency * 0.71f + 1.3f);
@@ -155,10 +148,9 @@ namespace ZeroPoint.Player
             // FOV: base (zooms when aiming) + speed boost.
             float speedT = Mathf.InverseLerp(ms.walkSpeed, ms.sprintSpeed * 1.5f, speed);
             _fovBoost = Mathf.Lerp(_fovBoost, speedT * c.view.speedFovBoost, 1f - Mathf.Exp(-c.view.fovSmoothing * dt));
-            float baseFov = thirdPerson
-                ? Mathf.Lerp(c.view.thirdPersonFov, c.view.thirdPersonAimFov, _aim)
-                : Mathf.Lerp(c.view.firstPersonFov, c.view.firstPersonAimFov, _aim);
-            _cam.fieldOfView = Camera.HorizontalToVerticalFieldOfView(baseFov + _fovBoost * (1f - _aim), _cam.aspect);
+            float baseFov = prefs.BaseHorizontalFov(c.view, thirdPerson, _aim);
+            float sprintFov = _fovBoost * prefs.CameraMotion * (1f - _aim);
+            _cam.fieldOfView = Camera.HorizontalToVerticalFieldOfView(baseFov + sprintFov, _cam.aspect);
 
             Quaternion aim = Quaternion.Euler(input.Pitch, input.Yaw, 0f);
             Quaternion effects = Quaternion.Euler(
@@ -171,7 +163,7 @@ namespace ZeroPoint.Player
             {
                 _pivotInit = false;
                 _camDist = -1f;
-                transform.SetPositionAndRotation(eye + Vector3.up * (_dip + bob) + aim * shakePos, aim * effects);
+                transform.SetPositionAndRotation(eye + Vector3.up * (_dip * motion + bob) + aim * shakePos, aim * effects);
                 return;
             }
 
@@ -206,7 +198,7 @@ namespace ZeroPoint.Player
                 if (lag.magnitude > f.maxLagDistance) _pivot = eye + lag.normalized * f.maxLagDistance;
             }
 
-            Vector3 pivot = _pivot + Vector3.up * (_dip * 0.5f + bob);
+            Vector3 pivot = _pivot + Vector3.up * (_dip * motion * 0.5f + bob);
             Vector3 offset = Vector3.Lerp(f.shoulderOffset, f.aimShoulderOffset, _aim);
             Vector3 toCam = aim * offset;
             float full = toCam.magnitude;
@@ -226,6 +218,26 @@ namespace ZeroPoint.Player
             _camDist = Mathf.Min(_camDist, full);
 
             transform.SetPositionAndRotation(pivot + dir * _camDist + aim * shakePos, aim * effects);
+        }
+
+        void UpdateFeedbackSprings(CameraSettings c, float deltaTime)
+        {
+            // Small steps keep recoil and vertical dip stable during slow frames.
+            float elapsed = Mathf.Min(deltaTime, 0.1f);
+            int steps = Mathf.Max(1, Mathf.CeilToInt(elapsed * 240f));
+            float step = elapsed / steps;
+            float recoilSpeed = Mathf.Max(0.1f, c.recoil.returnSpeed);
+            for (int i = 0; i < steps; i++)
+            {
+                float dipAcceleration = -c.dip.dipStiffness * _dip - c.dip.dipDamping * _dipVel;
+                _dipVel += dipAcceleration * step;
+                _dip = Mathf.Max(_dip + _dipVel * step, -c.dip.maxLandingDip);
+
+                Vector2 recoilAcceleration = -recoilSpeed * recoilSpeed * _recoil
+                    - 2f * c.recoil.damping * recoilSpeed * _recoilVel;
+                _recoilVel += recoilAcceleration * step;
+                _recoil += _recoilVel * step;
+            }
         }
 
         float Noise(float t, int channel) => (Mathf.PerlinNoise(_seed + channel * 13.7f, t) - 0.5f) * 2f;

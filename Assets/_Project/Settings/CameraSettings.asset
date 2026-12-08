@@ -14,18 +14,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ZeroPoint.Player.CameraSettings
   view:
     firstPersonFov: 100
-    thirdPersonFov: 70
+    thirdPersonFov: 78
     firstPersonAimFov: 80
-    thirdPersonAimFov: 55
+    thirdPersonAimFov: 60
     aimZoomSpeed: 12
     speedFovBoost: 6
     fovSmoothing: 8
   thirdPerson:
-    shoulderOffset: {x: 0.6, y: 0.3, z: -1.95}
-    aimShoulderOffset: {x: 0.5, y: 0.18, z: -1.2}
+    shoulderOffset: {x: 0.88, y: 0.2, z: -2.65}
+    aimShoulderOffset: {x: 0.67, y: 0.12, z: -1.5}
     followLagHorizontal: 0.07
     followLagVertical: 0.12
     maxLagDistance: 0.6
+    traversalFollowsBody: 1
+    traversalBlendSpeed: 8
+    traversalHeadOffset: 0.05
   collision:
     radius: 0.2
     mask:
