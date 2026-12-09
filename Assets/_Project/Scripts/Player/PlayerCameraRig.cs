@@ -92,16 +92,20 @@ namespace ZeroPoint.Player
 
         // ------------------------------------------------------------------ update
 
+        void Update()
+        {
+            if (!input || input.SettingsOpen) return;
+            var kb = Keyboard.current;
+            if (kb != null && kb.vKey.wasPressedThisFrame)
+                viewMode = viewMode == ViewMode.FirstPerson ? ViewMode.ThirdPersonShoulder : ViewMode.FirstPerson;
+        }
+
         void LateUpdate()
         {
             if (!motor || !input) return;
             var c = settings;
             float dt = Time.deltaTime;
             _time += dt;
-
-            var kb = Keyboard.current;
-            if (!input.SettingsOpen && kb != null && kb.vKey.wasPressedThisFrame)
-                viewMode = viewMode == ViewMode.FirstPerson ? ViewMode.ThirdPersonShoulder : ViewMode.FirstPerson;
             bool thirdPerson = viewMode == ViewMode.ThirdPersonShoulder;
 
             // Aim zoom.

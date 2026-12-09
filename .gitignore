@@ -62,3 +62,7 @@ __pycache__/
 
 # Local safety copies made before tool changes
 /Temp_Backup_Editor/
+
+# Locally supplied M4 model
+/Assets/_Project/Art/Weapons/Resources/M4_Carbine.fbx
+/Assets/_Project/Art/Weapons/Resources/M4_Carbine.fbx.meta

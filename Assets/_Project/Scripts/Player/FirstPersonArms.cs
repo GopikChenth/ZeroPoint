@@ -39,6 +39,8 @@ namespace ZeroPoint.Player
         Vector2 _sway;
         Quaternion _lastLook;
         bool _visible = true, _hasLook;
+        RifleHoldPose _riflePose;
+        bool _triedRiflePose;
 
         void Awake()
         {
@@ -52,6 +54,11 @@ namespace ZeroPoint.Player
             _eyeLocal = cameraBone ? transform.InverseTransformPoint(cameraBone.position) : Vector3.zero;
         }
 
+        void OnDisable()
+        {
+            _riflePose?.SetVisible(false);
+        }
+
         void LateUpdate()
         {
             bool show = cameraRig && cameraRig.viewMode == PlayerCameraRig.ViewMode.FirstPerson;
@@ -63,6 +70,13 @@ namespace ZeroPoint.Player
                 _hasLook = false;
                 _sway = Vector2.zero;
             }
+            bool showRifle = show && transform.parent && cameraRig.input && cameraRig.input.IsWeaponEquipped;
+            if (showRifle && !_triedRiflePose)
+            {
+                _triedRiflePose = true;
+                _riflePose = RifleHoldPose.CreateViewmodel(transform, _eyeLocal);
+            }
+            _riflePose?.SetVisible(showRifle);
             if (!show || !transform.parent) return;
             if (viewCamera) viewCamera.fieldOfView = fieldOfView;
 
@@ -84,6 +98,7 @@ namespace ZeroPoint.Player
             Quaternion q = Quaternion.Euler(_sway.x, _sway.y, _sway.y * 0.4f);
             transform.localRotation = q;
             transform.localPosition = q * -Vector3.Scale(_eyeLocal, transform.localScale) + offset;
+            if (showRifle) _riflePose?.Apply(Time.time);
         }
     }
 }

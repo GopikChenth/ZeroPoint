@@ -28,6 +28,7 @@ namespace ZeroPoint.Player
         public bool ResetPressedThisFrame { get; private set; }
         public PlayerAimSettings AimSettings { get; private set; }
         public bool SettingsOpen { get; private set; }
+        public bool IsWeaponEquipped { get; private set; }
 
         InputAction _move, _lookMouse, _lookStick, _jump, _crouch, _sprint, _reset, _aim;
         bool _jumpLatched, _crouchLatched, _sprintLatched, _discardMouseDelta;
@@ -100,6 +101,12 @@ namespace ZeroPoint.Player
                 return;
             }
             if (SettingsOpen) return;
+
+            if (kb != null)
+            {
+                if (kb.digit3Key.wasPressedThisFrame) IsWeaponEquipped = false;
+                else if (kb.digit1Key.wasPressedThisFrame) IsWeaponEquipped = true;
+            }
 
             // Esc releases the cursor. Clicking back in captures it again.
             var mouse = Mouse.current;
