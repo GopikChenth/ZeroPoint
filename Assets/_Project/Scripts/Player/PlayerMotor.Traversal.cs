@@ -26,13 +26,10 @@ namespace ZeroPoint.Player
         public Vector3 TraversalDirection => _travDir;
 
         TraversalType _traversal;
-        Vector3 _travStart, _travControl, _travMid, _travEnd, _travDir;
+        Vector3 _travStart, _travDir;
         float _travTime, _travDuration, _travExitSpeed, _travCooldown;
-        bool _travEndCrouched;
-
-        // Ledge hang
-        Ledge _hangLedge;
-        Vector3 _hangPos;
+        Ledge _ledge;
+        Vector3 _frontLocal, _backLocal, _hangLocal;
         bool _climbQueued;
 
         /// <summary>True while hanging from a ledge (waiting for jump to climb).</summary>
@@ -44,6 +41,9 @@ namespace ZeroPoint.Player
         struct Ledge
         {
             public TraversalType type;
+            public Collider wall, top, floor;
+            public Vector3 localWall, localInto, localTop, localLand;
+
             public float height;     // ledge top above the feet
             public float topY;
             public Vector3 wallPoint;
@@ -72,10 +72,8 @@ namespace ZeroPoint.Player
 
             if (ledge.type == TraversalType.Mantle && s.ledgeHangEnabled && ledge.height >= s.ledgeHangMinHeight &&
                 FindHangPosition(ledge, out Vector3 hangPos))
-                BeginHang(ledge, hangPos);
-            else
-                BeginTraversal(ledge);
-            return true;
+                return BeginHang(ledge, hangPos);
+            return BeginTraversal(ledge);
         }
 
         /// <summary>Where the feet go while hanging: against the wall, ledge at ledgeHangHeight above them.</summary>
@@ -94,68 +92,49 @@ namespace ZeroPoint.Player
             return CapsuleFits(pos, s.standHeight);
         }
 
-        void BeginHang(Ledge ledge, Vector3 hangPos)
+        bool BeginHang(Ledge ledge, Vector3 hangPos)
         {
-            _traversal = TraversalType.Hang;
-            _hangLedge = ledge;
-            _hangPos = hangPos;
+            if (!ClearSegment(transform.position, hangPos, settings.standHeight)) return false;
+            _hangLocal = ledge.top.transform.InverseTransformPoint(hangPos);
             _climbQueued = false;
-            _travTime = 0f;
             _travDuration = 0f;
-            _travDir = ledge.into;
-            _travStart = transform.position;
-
-            if (_crouching)
-            {
-                _crouching = false;
-                ApplyCapsuleHeight(settings.standHeight);
-            }
-            StopTacticalSprint();
-            _cc.enabled = false;
-            _velocity = Vector3.zero;
-            _grounded = false;
-            _jumpBuffer = 0f;
-            _coyote = 0f;
-            TraversalStarted?.Invoke(TraversalType.Hang, ledge.height);
+            StartPath(ledge, TraversalType.Hang, false);
+            return true;
         }
 
         void TickHang(PlayerInputState input, Vector3 wishDir, float dt)
         {
             var s = settings;
-            _travTime += dt;
-            Vector3 prev = transform.position;
-
-            // Move into the hang, then hold still.
             float k = s.ledgeHangEnterTime > 0f ? Mathf.Clamp01(_travTime / s.ledgeHangEnterTime) : 1f;
-            k = k * k * (3f - 2f * k);
-            transform.position = Vector3.Lerp(_travStart, _hangPos, k);
-            _velocity = (transform.position - prev) / Mathf.Max(dt, 0.0001f);
-
-            // A second jump press climbs (a press during the grab-in is remembered).
-            if (input.JumpPressed && _travTime >= s.ledgeHangMinTime) _climbQueued = true;
-            if (k < 1f) return;
-            _velocity = Vector3.zero;
-
-            if (_climbQueued)
+            Vector3 hang = _ledge.top.transform.TransformPoint(_hangLocal);
+            if (!MoveTo(Vector3.Lerp(_travStart, hang, Mathf.SmoothStep(0f, 1f, k))))
             {
-                var ledge = _hangLedge;
-                ledge.height = ledge.topY - transform.position.y;
-                BeginTraversal(ledge, fromHang: true); // the mantle path, from the hanging position
+                InterruptTraversal();
                 return;
             }
-
-            bool letGo = input.CrouchPressed || (wishDir.sqrMagnitude > 0.01f && Vector3.Dot(wishDir, _travDir) < -0.5f);
-            if (letGo) DropFromLedge();
+            // Ignore the jump that initiated the grab.
+            if (input.JumpPressed && _travTime > dt) _climbQueued = true;
+            if (input.CrouchPressed || Vector3.Dot(wishDir, _travDir) < -0.5f)
+            {
+                InterruptTraversal();
+                _velocity = -_travDir * s.ledgeDropPush;
+                return;
+            }
+            if (!_climbQueued || k < 1f || _travTime < s.ledgeHangMinTime) return;
+            _climbQueued = false;
+            _ledge.height = _ledge.topY - transform.position.y;
+            // A blocked climb leaves the player hanging so they can retry or let go.
+            BeginTraversal(_ledge, true);
         }
 
-        void DropFromLedge()
+        void InterruptTraversal()
         {
             _traversal = TraversalType.None;
-            _cc.enabled = true;
-            _velocity = -_travDir * settings.ledgeDropPush;
-            _fallSpeed = 0f;
-            _jumpBuffer = 0f;
+            _velocity = Vector3.zero;
+            _fallSpeed = _jumpBuffer = _coyote = 0f;
             _travCooldown = settings.ledgeRegrabCooldown;
+            // Let the active controller resolve objects that moved into us this tick.
+            _cc.Move(Vector3.zero);
         }
 
         bool FindLedge(Vector3 fwd, out Ledge ledge)
@@ -199,6 +178,11 @@ namespace ZeroPoint.Player
                 Physics.Raycast(new Vector3(feet.x, headY - 0.05f, feet.z), Vector3.up, climbTo - headY + 0.05f, collisionMask, QueryTriggerInteraction.Ignore))
                 return false;
 
+            ledge.wall = wall.collider;
+            ledge.top = top.collider;
+            ledge.localWall = wall.collider.transform.InverseTransformPoint(wall.point);
+            ledge.localInto = wall.collider.transform.InverseTransformDirection(into);
+            ledge.localTop = top.collider.transform.InverseTransformPoint(top.point);
             ledge.height = height;
             ledge.topY = top.point.y;
             ledge.wallPoint = wall.point;
@@ -227,6 +211,8 @@ namespace ZeroPoint.Player
                         {
                             ledge.type = TraversalType.Vault;
                             ledge.depth = depth;
+                            ledge.floor = ground.collider;
+                            ledge.localLand = ground.collider.transform.InverseTransformPoint(land);
                             ledge.land = land;
                             return true;
                         }
@@ -246,108 +232,184 @@ namespace ZeroPoint.Player
             else return false;
 
             ledge.type = TraversalType.Mantle;
+            ledge.floor = floor.collider;
+            ledge.localLand = floor.collider.transform.InverseTransformPoint(onLedge);
             ledge.land = onLedge;
             return true;
         }
 
-        bool CapsuleFits(Vector3 feetPos, float height)
+        // Use the same skin allowance for occupancy and travel. Casts alone miss
+        // overlaps at the origin, especially when another collider moved this tick.
+        bool CapsuleFits(Vector3 feet, float height)
         {
-            float r = _cc.radius * 0.95f;
-            return IsFree(feetPos + Vector3.up * (r + 0.02f), feetPos + Vector3.up * (height - r), r);
+            float r = _cc.radius;
+            return IsFree(feet + Vector3.up * r, feet + Vector3.up * (height - r), r - _cc.skinWidth);
         }
 
-        void BeginTraversal(Ledge ledge, bool fromHang = false)
+        bool ClearSegment(Vector3 start, Vector3 end, float height)
+        {
+            if (!CapsuleFits(start, height) || !CapsuleFits(end, height)) return false;
+            Vector3 delta = end - start;
+            float r = _cc.radius;
+            return delta.sqrMagnitude < 1e-10f ||
+                !Physics.CapsuleCast(start + Vector3.up * r, start + Vector3.up * (height - r),
+                    r - _cc.skinWidth, delta.normalized, delta.magnitude, collisionMask, QueryTriggerInteraction.Ignore);
+        }
+
+        bool MoveTo(Vector3 target)
+        {
+            Vector3 start = transform.position;
+            if (!ClearSegment(start, target, _cc.height)) return false;
+            _cc.Move(target - start);
+            // A flush start can move from one skin width inside the surface
+            // to one outside it during Unity's overlap recovery.
+            float tolerance = 2f * _cc.skinWidth + 0.001f;
+            return (transform.position - target).sqrMagnitude <= tolerance * tolerance &&
+                   CapsuleFits(transform.position, _cc.height);
+        }
+
+        static bool Available(Collider c) => c && c.enabled && !c.isTrigger && c.gameObject.activeInHierarchy;
+
+        bool Supported(Collider surface, Vector3 point)
+        {
+            return Available(surface) &&
+                Physics.Raycast(point + Vector3.up * 0.06f, Vector3.down, out var hit, 0.12f,
+                    collisionMask, QueryTriggerInteraction.Ignore) &&
+                hit.collider == surface && IsWalkable(hit.normal);
+        }
+
+        bool RefreshLedge()
+        {
+            if (!Available(_ledge.wall) || !Available(_ledge.top)) return false;
+            Transform wall = _ledge.wall.transform;
+            _ledge.wallPoint = wall.TransformPoint(_ledge.localWall);
+            _ledge.into = Vector3.ProjectOnPlane(wall.TransformDirection(_ledge.localInto), Vector3.up).normalized;
+            Vector3 top = _ledge.top.transform.TransformPoint(_ledge.localTop);
+            _ledge.topY = top.y;
+            _travDir = _ledge.into;
+            if (!Supported(_ledge.top, top) ||
+                !Physics.Raycast(_ledge.wallPoint - _travDir * 0.05f, _travDir, out var face, 0.1f,
+                    collisionMask, QueryTriggerInteraction.Ignore) || face.collider != _ledge.wall)
+                return false;
+            Vector3 separation = top - _ledge.wallPoint;
+            separation.y = 0f;
+            if ((separation - _travDir * 0.2f).sqrMagnitude > 0.01f) return false;
+            if (!Available(_ledge.floor)) return false;
+            _ledge.land = _ledge.floor.transform.TransformPoint(_ledge.localLand);
+            return true;
+        }
+
+        bool LandingClear(Ledge ledge, float height) =>
+            Supported(ledge.floor, ledge.land) && CapsuleFits(ledge.land, height);
+
+        bool BeginTraversal(Ledge ledge, bool fromHang = false)
         {
             var s = settings;
-            _traversal = ledge.type;
-            _travFromHang = fromHang;
-            _travTime = 0f;
-            _travDir = ledge.into;
-            _travStart = transform.position;
-            _travEnd = ledge.land;
-            _travEndCrouched = ledge.crouched;
-            float speed = HorizontalSpeed;
-            float r = _cc.radius;
+            float height = ledge.crouched ? s.crouchHeight : s.standHeight;
+            bool vault = ledge.type == TraversalType.Vault;
+            Vector3 front = ledge.wallPoint - ledge.into * (_cc.radius + 0.02f);
+            front.y = ledge.topY + (vault ? s.vaultClearance : 0.05f);
+            Vector3 back = front + ledge.into * (ledge.depth + 2f * (_cc.radius + 0.02f));
+            Vector3 start = transform.position;
 
-            if (ledge.type == TraversalType.Vault)
+            // The capsule must clear both lips before descending. Check the same
+            // straight segments used at runtime, including the climb from a hang.
+            if (!LandingClear(ledge, height) || !ClearSegment(start, front, height) ||
+                (vault && !ClearSegment(front, back, height)) ||
+                !ClearSegment(vault ? back : front, ledge.land, height)) return false;
+
+            _frontLocal = ledge.top.transform.InverseTransformPoint(front);
+            _backLocal = ledge.top.transform.InverseTransformPoint(back);
+            if (vault)
             {
-                // One smooth arc over the middle of the obstacle (quadratic Bezier through the apex).
-                Vector3 mid = new Vector3(ledge.wallPoint.x, ledge.topY + s.vaultClearance, ledge.wallPoint.z) + ledge.into * (ledge.depth * 0.5f);
-                _travControl = 2f * mid - 0.5f * (_travStart + _travEnd);
-                float length = Vector3.Distance(_travStart, mid) + Vector3.Distance(mid, _travEnd);
-                _travExitSpeed = Mathf.Max(speed, s.vaultMinSpeed);
+                _travExitSpeed = Mathf.Max(HorizontalSpeed, s.vaultMinSpeed);
+                float length = Vector3.Distance(start, front) + Vector3.Distance(front, back) + Vector3.Distance(back, ledge.land);
                 _travDuration = Mathf.Clamp(length / _travExitSpeed, s.vaultMinDuration, s.vaultMaxDuration);
             }
             else
             {
-                // Rise up in front of the wall, then move over the edge onto the top.
-                Vector3 front = ledge.wallPoint - ledge.into * (r + 0.02f);
-                _travMid = new Vector3(front.x, ledge.topY + 0.05f, front.z);
                 float t = Mathf.InverseLerp(s.mantleMinHeight, s.mantleMaxHeight, ledge.height);
                 _travDuration = fromHang ? s.ledgeClimbDuration : s.mantleDuration * Mathf.Lerp(0.75f, 1.25f, t);
                 _travExitSpeed = s.walkSpeed * 0.4f;
-                StopTacticalSprint();
             }
+            StartPath(ledge, ledge.type, fromHang);
+            return true;
+        }
 
-            _cc.enabled = false; // the path is pre-checked; collisions resume at the end
+        void StartPath(Ledge ledge, TraversalType type, bool fromHang)
+        {
+            _ledge = ledge;
+            _traversal = type;
+            _travFromHang = fromHang;
+            _travTime = 0f;
+            _travDir = ledge.into;
+            _travStart = transform.position;
+            _crouching = type == TraversalType.Mantle && ledge.crouched;
+            ApplyCapsuleHeight(_crouching ? settings.crouchHeight : settings.standHeight);
+            _cc.stepOffset = 0f;
+            if (type != TraversalType.Vault) StopTacticalSprint();
             _velocity = Vector3.zero;
             _grounded = false;
-            _jumpBuffer = 0f;
-            _coyote = 0f;
-            TraversalStarted?.Invoke(ledge.type, ledge.height);
+            _jumpBuffer = _coyote = 0f;
+            TraversalStarted?.Invoke(type, ledge.height);
         }
 
         void TickTraversal(PlayerInputState input, Vector3 wishDir, float dt)
         {
-            if (_traversal == TraversalType.Hang)
+            if (!RefreshLedge())
+            {
+                InterruptTraversal();
+                return;
+            }
+            Vector3 prev = transform.position;
+            _travTime += dt;
+            if (IsHanging)
             {
                 TickHang(input, wishDir, dt);
+                if (IsHanging) _velocity = (transform.position - prev) / dt;
                 return;
             }
 
-            _travTime += dt;
-            float t = Mathf.Clamp01(_travTime / Mathf.Max(0.01f, _travDuration));
-            Vector3 prev = transform.position;
-            Vector3 p;
-
-            if (_traversal == TraversalType.Vault)
+            float duration = Mathf.Max(0.01f, _travDuration);
+            float t = Mathf.Clamp01(_travTime / duration);
+            if (!LandingClear(_ledge, _cc.height) || !AdvancePath((_travTime - dt) / duration, t))
             {
-                float u = 1f - t;
-                p = u * u * _travStart + 2f * u * t * _travControl + t * t * _travEnd;
+                InterruptTraversal();
+                return;
             }
-            else
+            _velocity = (transform.position - prev) / dt;
+            if (t < 1f) return;
+            if (!Supported(_ledge.floor, transform.position))
             {
-                const float rise = 0.6f; // first 60%: pull up; last 40%: move over the edge
-                if (t < rise)
-                {
-                    float k = t / rise;
-                    k = 1f - (1f - k) * (1f - k); // ease out
-                    p = Vector3.Lerp(_travStart, _travMid, k);
-                }
-                else
-                {
-                    float k = (t - rise) / (1f - rise);
-                    k = k * k * (3f - 2f * k); // ease in-out
-                    p = Vector3.Lerp(_travMid, _travEnd, k);
-                }
-            }
-
-            transform.position = p;
-            _velocity = (p - prev) / Mathf.Max(dt, 0.0001f);
-            if (t >= 1f) EndTraversal();
-        }
-
-        void EndTraversal()
-        {
-            if (_travEndCrouched && !_crouching)
-            {
-                _crouching = true;
-                ApplyCapsuleHeight(settings.crouchHeight);
+                InterruptTraversal();
+                return;
             }
             _traversal = TraversalType.None;
-            _cc.enabled = true;
             _velocity = _travDir * _travExitSpeed;
             _fallSpeed = 0f;
+        }
+
+        bool AdvancePath(float previous, float t)
+        {
+            bool vault = _traversal == TraversalType.Vault;
+            float rise = vault ? 0.33f : 0.6f;
+            Vector3 front = _ledge.top.transform.TransformPoint(_frontLocal);
+            if (t < rise)
+            {
+                float u = 1f - t / rise;
+                return MoveTo(Vector3.Lerp(_travStart, front, 1f - u * u));
+            }
+            // Visit corners exactly even when a single tick crosses a phase boundary.
+            if (previous < rise && !MoveTo(front)) return false;
+            if (!vault)
+                return MoveTo(Vector3.Lerp(front, _ledge.land, Mathf.SmoothStep(0f, 1f, (t - rise) / (1f - rise))));
+
+            const float descent = 0.67f;
+            Vector3 back = _ledge.top.transform.TransformPoint(_backLocal);
+            if (t < descent) return MoveTo(Vector3.Lerp(front, back, (t - rise) / (descent - rise)));
+            if (previous < descent && !MoveTo(back)) return false;
+            float fall = (t - descent) / (1f - descent);
+            return MoveTo(Vector3.Lerp(back, _ledge.land, fall * fall));
         }
     }
 }
