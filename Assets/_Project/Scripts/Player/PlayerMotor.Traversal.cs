@@ -35,6 +35,7 @@ namespace ZeroPoint.Player
 
         /// <summary>True while hanging from a ledge (waiting for jump to climb).</summary>
         public bool IsHanging => _traversal == TraversalType.Hang;
+        public bool ClimbBlocked { get; private set; }
         /// <summary>True while climbing up from a ledge hang (a mantle that started hanging).</summary>
         public bool ClimbingFromHang => _traversal == TraversalType.Mantle && _travFromHang;
         bool _travFromHang;
@@ -103,6 +104,7 @@ namespace ZeroPoint.Player
         {
             if (!ClearSegment(transform.position, hangPos, settings.standHeight)) return false;
             _hangLocal = ledge.top.transform.InverseTransformPoint(hangPos);
+            ClimbBlocked = false;
             _climbQueued = false;
             _travDuration = 0f;
             StartPath(ledge, TraversalType.Hang, false);
@@ -132,7 +134,7 @@ namespace ZeroPoint.Player
             // Check the landing anew. A thin lip or occupied top can still support a hang.
             var climb = _ledge;
             climb.height = climb.topY - transform.position.y;
-            if (FindMantleLanding(ref climb)) BeginTraversal(climb, true);
+            ClimbBlocked = !FindMantleLanding(ref climb) || !BeginTraversal(climb, true);
         }
 
         void ResetTraversal()
@@ -141,12 +143,14 @@ namespace ZeroPoint.Player
             _travTime = _travDuration = _travExitSpeed = _travCooldown = 0f;
             _takeoffHeight = null;
             _travFromHang = _climbQueued = false;
+            ClimbBlocked = false;
             _ledge = default;
             _travStart = _travDir = _frontLocal = _backLocal = _hangLocal = Vector3.zero;
         }
 
         void InterruptTraversal()
         {
+            ClimbBlocked = false;
             _traversal = TraversalType.None;
             _velocity = Vector3.zero;
             _fallSpeed = _jumpBuffer = _coyote = 0f;
@@ -230,7 +234,7 @@ namespace ZeroPoint.Player
                     if (Physics.Raycast(landProbe, Vector3.down, out RaycastHit ground, height + 1.8f, collisionMask, QueryTriggerInteraction.Ignore) &&
                         Vector3.Angle(ground.normal, Vector3.up) <= s.slopeLimit)
                     {
-                        land.y = ground.point.y + 0.02f;
+                        land.y = LandingHeight(ground);
                         if (CapsuleFits(land, s.standHeight))
                         {
                             ledge.type = TraversalType.Vault;
@@ -255,7 +259,7 @@ namespace ZeroPoint.Player
             if (!Physics.Raycast(onLedge + Vector3.up * 0.3f, Vector3.down, out RaycastHit floor, 0.6f, collisionMask, QueryTriggerInteraction.Ignore) ||
                 floor.point.y < ledge.topY - 0.15f || !IsWalkable(floor.normal))
                 return false;
-            onLedge.y = floor.point.y + 0.02f;
+            onLedge.y = LandingHeight(floor);
 
             if (CapsuleFits(onLedge, s.standHeight)) ledge.crouched = false;
             else if (CapsuleFits(onLedge, s.crouchHeight)) ledge.crouched = true;
@@ -300,12 +304,19 @@ namespace ZeroPoint.Player
 
         static bool Available(Collider c) => c && c.enabled && !c.isTrigger && c.gameObject.activeInHierarchy;
 
+        // The capsule's lower sphere touches a slope uphill from the vertical
+        // probe. Its centre needs one radius of clearance along the normal.
+        float LandingHeight(RaycastHit floor) =>
+            floor.point.y + _cc.radius * (1f / floor.normal.y - 1f) + 0.02f;
+
         bool Supported(Collider surface, Vector3 point)
         {
+            float maxLift = _cc.radius * (1f / Mathf.Cos(settings.slopeLimit * Mathf.Deg2Rad) - 1f);
             return Available(surface) &&
-                Physics.Raycast(point + Vector3.up * 0.06f, Vector3.down, out var hit, 0.12f,
+                Physics.Raycast(point + Vector3.up * 0.06f, Vector3.down, out var hit, 0.12f + maxLift,
                     collisionMask, QueryTriggerInteraction.Ignore) &&
-                hit.collider == surface && IsWalkable(hit.normal);
+                hit.collider == surface && IsWalkable(hit.normal) &&
+                Mathf.Abs(point.y - LandingHeight(hit)) <= 0.04f;
         }
 
         bool RefreshLedge()
@@ -341,7 +352,7 @@ namespace ZeroPoint.Player
             float height = ledge.crouched ? s.crouchHeight : s.standHeight;
             bool vault = ledge.type == TraversalType.Vault;
             Vector3 front = ledge.wallPoint - ledge.into * (_cc.radius + 0.02f);
-            front.y = ledge.topY + (vault ? s.vaultClearance : 0.05f);
+            front.y = vault ? ledge.topY + s.vaultClearance : Mathf.Max(ledge.topY + 0.05f, ledge.land.y);
             Vector3 back = front + ledge.into * (ledge.depth + 2f * (_cc.radius + 0.02f));
             Vector3 start = transform.position;
 

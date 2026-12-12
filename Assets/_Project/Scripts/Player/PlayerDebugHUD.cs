@@ -121,6 +121,18 @@ namespace ZeroPoint.Player
             const float dot = 4f;
             GUI.DrawTexture(new Rect(Screen.width * 0.5f - dot * 0.5f, Screen.height * 0.5f - dot * 0.5f, dot, dot), Texture2D.whiteTexture);
 
+            if (motor.IsHanging)
+            {
+                string prompt = motor.ClimbBlocked
+                    ? "Climb blocked · Jump to retry"
+                    : "Jump again to climb";
+                Vector2 size = _style.CalcSize(new GUIContent(prompt));
+                GUI.Box(new Rect((Screen.width - size.x) * 0.5f - 12f, Screen.height * 0.68f - 4f,
+                    size.x + 24f, size.y + 8f), GUIContent.none);
+                GUI.Label(new Rect((Screen.width - size.x) * 0.5f, Screen.height * 0.68f,
+                    size.x + 1f, size.y), prompt, _style);
+            }
+
             float speed = motor.HorizontalSpeed;
             string text =
                 $"<b>Speed</b>  {speed:0.00} m/s\n" +

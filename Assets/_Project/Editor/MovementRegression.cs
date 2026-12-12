@@ -219,6 +219,39 @@ public static class MovementRegression
 
     static void CheckTraversal()
     {
+        foreach (int angle in new[] { 15, 30, 44, 55 })
+        {
+            Setup(2, 3);
+            obstacle.transform.rotation = Quaternion.Euler(0, 0, angle);
+            obstacle.transform.position = new Vector3(0, 1.9f, 1.5f) - obstacle.transform.up * 0.25f;
+            obstacle.GetComponent<BoxCollider>().size = new Vector3(8, 0.5f, 3);
+            Step(20, true);
+            if (angle > motor.settings.slopeLimit)
+            {
+                Check(!motor.IsTraversing, "reject steep ramp");
+                continue;
+            }
+            Check(motor.IsHanging, $"grab {angle} degree ramp side");
+            Step(1, true);
+            Check(motor.ClimbingFromHang, $"start climb onto {angle} degree ramp");
+            Step(65);
+            Check(motor.IsGrounded && motor.transform.position.z > 0.35f,
+                $"finish climb onto {angle} degree ramp");
+        }
+
+        Setup(2, 3);
+        var grab = new PlayerInputState { Move = Vector2.up, JumpHeld = true, JumpPressed = true };
+        Drive(grab);
+        grab.JumpPressed = false;
+        Drive(grab, 44);
+        Check(motor.IsHanging, "holding jump does not climb");
+        Step();
+        Check(motor.IsHanging, "releasing jump keeps grip");
+        Step(1, true);
+        Check(motor.ClimbingFromHang, "second jump climbs without forward input");
+        Step(65);
+        Check(motor.IsGrounded && motor.transform.position.y > 1.95f, "second jump lands on top");
+
         Setup(2, 3);
         Step(1, true);
         Step(1, true);
@@ -247,7 +280,7 @@ public static class MovementRegression
         Drive(new PlayerInputState { Move = Vector2.up, Yaw = 180 }, 6);
         Check(motor.IsHanging, "turning camera does not drop");
         Step(2, true);
-        Check(motor.IsHanging, "blocked top holds grip");
+        Check(motor.IsHanging && motor.ClimbBlocked, "blocked top holds grip");
         cover.SetActive(false);
         Step(2, true);
         Check(motor.ClimbingFromHang, "reprobe landing on retry");
