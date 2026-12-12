@@ -12002,6 +12002,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 865766ef2e8e5e943aefc3b432babc06, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ZeroPoint.Player.PlayerMotor
+  profile: {fileID: 11400000, guid: 04b1df101ec04ee69ad61bfb78acb086, type: 2}
   settings:
     tickRate: 64
     radius: 0.35
@@ -12013,6 +12014,9 @@ MonoBehaviour:
     stepOffset: 0.4
     slopeLimit: 46
     walkSpeed: 5
+    strafeMultiplier: 0.84
+    backwardMultiplier: 0.72
+    aimSpeed: 2.9
     sprintSpeed: 7.5
     crouchSpeed: 2.6
     groundAccel: 10

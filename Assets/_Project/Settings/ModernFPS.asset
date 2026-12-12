@@ -1,0 +1,87 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 09e2e20b43af465ea097dab01d612dea, type: 3}
+  m_Name: ModernFPS
+  m_EditorClassIdentifier: Assembly-CSharp::ZeroPoint.Player.MovementProfile
+  settings:
+    tickRate: 64
+    radius: 0.35
+    standHeight: 1.8
+    crouchHeight: 1.1
+    standEyeHeight: 1.62
+    crouchEyeHeight: 0.95
+    eyeHeightSpeed: 7
+    stepOffset: 0.4
+    slopeLimit: 46
+    walkSpeed: 5
+    strafeMultiplier: 0.84
+    backwardMultiplier: 0.72
+    aimSpeed: 2.9
+    sprintSpeed: 7.5
+    crouchSpeed: 2.6
+    groundAccel: 10
+    groundFriction: 6
+    releaseFriction: 24
+    stopSpeed: 1.9
+    groundStickSpeed: 5
+    groundCheckDistance: 0.08
+    gravity: 18
+    jumpSpeed: 6
+    airAccel: 12
+    airSpeedCap: 0.6
+    maxFallSpeed: 50
+    fallRespawnDepth: 50
+    maxHorizontalSpeed: 25
+    jumpBufferTime: 0.1
+    coyoteTime: 0.1
+    autoBhop: 0
+    slideInputMode: 0
+    slideMinStartSpeed: 5
+    slideBoost: 2.5
+    slideBoostCap: 10
+    slideFriction: 1.2
+    slideSlopeGravity: 15
+    slideEndSpeed: 3
+    slideCooldown: 0.6
+    slideMaxDuration: 1.1
+    slideCancelWithSprint: 1
+    slideCancelWithCrouch: 1
+    slideReleaseCancels: 0
+    slideCancelMinTime: 0.1
+    slideCancelCooldown: 0.2
+    slideCancelRefreshesTacticalSprint: 1
+    tacticalSprintEnabled: 1
+    tacticalSprintSpeed: 9.5
+    tacticalSprintDuration: 3
+    tacticalSprintRecharge: 4
+    doubleTapWindow: 0.3
+    traversalEnabled: 1
+    autoVaultWhenSprinting: 0
+    grabLedgeWhileHoldingJump: 0
+    traversalReach: 0.6
+    mantleMinHeight: 0.45
+    mantleMaxHeight: 2.1
+    mantleDuration: 0.6
+    vaultMaxHeight: 1.2
+    vaultMaxDepth: 1
+    vaultClearance: 0.15
+    vaultMinSpeed: 4
+    vaultMinDuration: 0.3
+    vaultMaxDuration: 0.7
+    ledgeHangEnabled: 1
+    ledgeHangMinHeight: 1.6
+    ledgeHangHeight: 1.5
+    ledgeHangEnterTime: 0.2
+    ledgeHangMinTime: 0.15
+    ledgeClimbDuration: 0.9
+    ledgeDropPush: 1.5
+    ledgeRegrabCooldown: 0.5

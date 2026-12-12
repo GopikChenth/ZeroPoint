@@ -17,6 +17,8 @@ namespace ZeroPoint.Player
     [RequireComponent(typeof(PlayerInputReader))]
     public partial class PlayerMotor : MonoBehaviour
     {
+        [Tooltip("Optional preset copied into Settings at startup. Leave empty to use inline settings.")]
+        public MovementProfile profile;
         public PlayerMovementSettings settings = new PlayerMovementSettings();
         [Tooltip("What counts as ground/ceiling for checks. The player's own layer is removed automatically.")]
         public LayerMask collisionMask = Physics.DefaultRaycastLayers;
@@ -90,6 +92,7 @@ namespace ZeroPoint.Player
 
         void Awake()
         {
+            if (profile) settings = profile.settings.Copy();
             _cc = GetComponent<CharacterController>();
             _input = GetComponent<PlayerInputReader>();
 
@@ -140,11 +143,29 @@ namespace ZeroPoint.Player
             _cc.enabled = false;
             transform.SetPositionAndRotation(position, Quaternion.Euler(0f, yaw, 0f));
             _cc.enabled = true;
-            _velocity = Vector3.zero;
-            _sliding = false;
-            _tacSprinting = false;
-            _traversal = TraversalType.None;
             _input.SetLook(yaw, 0f);
+            ResetMovementState();
+        }
+
+        void ResetMovementState()
+        {
+            _input.ClearPendingPresses();
+            _velocity = Vector3.zero;
+            _groundNormal = Vector3.up;
+            _grounded = _sprinting = _sliding = _crouchBlocked = _tacSprinting = false;
+            _jumpBuffer = _coyote = _slideCooldown = _slideTime = _fallSpeed = 0f;
+            _simTime = _tacTime = _accumulator = _alpha = 0f;
+            _lastSprintPressTime = float.NegativeInfinity;
+            _tacCharge = 1f;
+            PushRootMotion(Vector3.zero, 0f, false);
+            ResetTraversal();
+
+            // A custom teleport destination may only have crouching clearance.
+            _crouching = !CapsuleFits(transform.position, settings.standHeight) &&
+                          CapsuleFits(transform.position, settings.crouchHeight);
+            ApplyCapsuleHeight(_crouching ? settings.crouchHeight : settings.standHeight);
+            _cc.stepOffset = settings.stepOffset;
+            _eyeHeight = _crouching ? settings.crouchEyeHeight : settings.standEyeHeight;
             SnapInterpolation();
         }
 
@@ -186,10 +207,12 @@ namespace ZeroPoint.Player
             _coyote = _grounded ? s.coyoteTime : _coyote - dt;
 
             // Uses last tick's crouch state, so pressing crouch while sprinting can start a slide.
-            _sprinting = _grounded && !_crouching && input.SprintHeld && input.Move.y > 0.1f;
+            bool aiming = input.AimHeld && s.aimSpeed > 0f;
+            _sprinting = _grounded && !_crouching && !aiming && input.SprintHeld && input.Move.y > 0.1f;
 
             UpdateTacticalSprint(input, dt);
             UpdateCrouchAndSlide(input, dt);
+            if (_crouching) StopSprinting();
 
             // Jump near a ledge = vault / mantle / ledge hang instead of a jump.
             if (TryStartTraversal(input, wishDir, wishAmount))
@@ -209,7 +232,7 @@ namespace ZeroPoint.Player
             else if (_grounded)
             {
                 if (RootMotionDriving) RootMotionMove();
-                else GroundMove(wishDir, wishAmount, dt);
+                else GroundMove(wishDir, wishAmount, input.Move, aiming, dt);
             }
             else
             {
@@ -283,7 +306,7 @@ namespace ZeroPoint.Player
 
         bool IsWalkable(Vector3 normal) => Vector3.Angle(normal, Vector3.up) <= settings.slopeLimit;
 
-        void GroundMove(Vector3 wishDir, float wishAmount, float dt)
+        void GroundMove(Vector3 wishDir, float wishAmount, Vector2 localMove, bool aiming, float dt)
         {
             var s = settings;
             _velocity.y = 0f;
@@ -302,6 +325,8 @@ namespace ZeroPoint.Player
                     : _sprinting && _tacSprinting ? s.tacticalSprintSpeed
                     : _sprinting ? s.sprintSpeed
                     : s.walkSpeed;
+                maxSpeed *= s.DirectionMultiplier(localMove);
+                if (aiming) maxSpeed = Mathf.Min(maxSpeed, s.aimSpeed);
                 ApplyFriction(wishAmount > 0.0001f ? s.groundFriction : s.releaseFriction, dt);
                 Accelerate(wishDir, maxSpeed * wishAmount, s.groundAccel, dt);
             }
@@ -359,6 +384,7 @@ namespace ZeroPoint.Player
 
         void Jump()
         {
+            StopSprinting();
             _velocity.y = settings.jumpSpeed;
             _grounded = false;
             _coyote = 0f;
@@ -452,7 +478,7 @@ namespace ZeroPoint.Player
             var s = settings;
             if (!_grounded || HorizontalSpeed < s.slideEndSpeed) return true;
             if (s.slideMaxDuration > 0f && _slideTime >= s.slideMaxDuration) return true;
-            return s.slideInputMode == SlideInputMode.Hold && !input.CrouchHeld;
+            return s.slideInputMode == SlideInputMode.Hold && !input.CrouchHeld && _slideTime >= s.slideCancelMinTime;
         }
 
         /// <summary>Slide cancel: pop straight back up, keep the momentum, sprint again.</summary>
@@ -472,7 +498,12 @@ namespace ZeroPoint.Player
         void UpdateTacticalSprint(PlayerInputState input, float dt)
         {
             var s = settings;
-            if (input.SprintPressed)
+            if (!_grounded)
+            {
+                StopSprinting();
+                return; // Preserve remaining charge until grounded.
+            }
+            if (input.SprintPressed && _sprinting)
             {
                 bool doubleTap = _simTime - _lastSprintPressTime <= s.doubleTapWindow;
                 _lastSprintPressTime = _simTime;
@@ -488,13 +519,19 @@ namespace ZeroPoint.Player
             if (_tacSprinting)
             {
                 _tacTime += dt;
-                if (_tacTime >= s.tacticalSprintDuration || !input.SprintHeld || input.Move.y < 0.5f || _crouching || _sliding)
+                if (_tacTime >= s.tacticalSprintDuration || !_sprinting || input.Move.y < 0.5f)
                     StopTacticalSprint();
             }
             else if (_tacCharge < 1f)
             {
                 _tacCharge = Mathf.Min(1f, _tacCharge + dt / Mathf.Max(0.01f, s.tacticalSprintRecharge));
             }
+        }
+
+        void StopSprinting()
+        {
+            _sprinting = false;
+            StopTacticalSprint();
         }
 
         void StopTacticalSprint()

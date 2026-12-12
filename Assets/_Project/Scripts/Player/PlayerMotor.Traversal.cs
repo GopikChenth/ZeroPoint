@@ -127,6 +127,15 @@ namespace ZeroPoint.Player
             BeginTraversal(_ledge, true);
         }
 
+        void ResetTraversal()
+        {
+            _traversal = TraversalType.None;
+            _travTime = _travDuration = _travExitSpeed = _travCooldown = 0f;
+            _travFromHang = _climbQueued = false;
+            _ledge = default;
+            _travStart = _travDir = _frontLocal = _backLocal = _hangLocal = Vector3.zero;
+        }
+
         void InterruptTraversal()
         {
             _traversal = TraversalType.None;
@@ -347,7 +356,7 @@ namespace ZeroPoint.Player
             _crouching = type == TraversalType.Mantle && ledge.crouched;
             ApplyCapsuleHeight(_crouching ? settings.crouchHeight : settings.standHeight);
             _cc.stepOffset = 0f;
-            if (type != TraversalType.Vault) StopTacticalSprint();
+            StopSprinting();
             _velocity = Vector3.zero;
             _grounded = false;
             _jumpBuffer = _coyote = 0f;

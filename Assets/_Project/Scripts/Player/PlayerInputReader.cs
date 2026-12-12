@@ -161,6 +161,7 @@ namespace ZeroPoint.Player
                 Move = Vector2.ClampMagnitude(_move.ReadValue<Vector2>(), 1f),
                 Yaw = Yaw,
                 Pitch = Pitch,
+                AimHeld = this.AimHeld,
                 JumpHeld = _jump.IsPressed(),
                 JumpPressed = _jumpLatched,
                 CrouchHeld = _crouch.IsPressed(),
@@ -170,6 +171,12 @@ namespace ZeroPoint.Player
             };
             _jumpLatched = _crouchLatched = _sprintLatched = false;
             return state;
+        }
+
+        public void ClearPendingPresses()
+        {
+            _jumpLatched = _crouchLatched = _sprintLatched = false;
+            ResetPressedThisFrame = false;
         }
 
         public void SetLook(float yaw, float pitch)
@@ -182,8 +189,7 @@ namespace ZeroPoint.Player
         {
             if (SettingsOpen == open) return;
             SettingsOpen = open;
-            _jumpLatched = _crouchLatched = _sprintLatched = false;
-            ResetPressedThisFrame = false;
+            ClearPendingPresses();
             LockCursor(!open);
             if (open)
             {

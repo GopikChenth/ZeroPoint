@@ -20,6 +20,18 @@ namespace ZeroPoint.Player
     [Serializable]
     public class PlayerMovementSettings
     {
+        // All fields are value types. Runtime changes (e.g. F1) stay per player.
+        public PlayerMovementSettings Copy() => (PlayerMovementSettings)MemberwiseClone();
+
+        public float DirectionMultiplier(Vector2 move)
+        {
+            if (move.sqrMagnitude < 1e-8f) return 1f;
+            Vector2 dir = move.normalized;
+            dir.x *= strafeMultiplier;
+            if (dir.y < 0f) dir.y *= backwardMultiplier;
+            return dir.magnitude;
+        }
+
         [Header("Simulation")]
         [Tooltip("Movement ticks per second. Fixed so movement feels identical at any FPS (and is network-ready).")]
         public int tickRate = 64;
@@ -37,6 +49,10 @@ namespace ZeroPoint.Player
 
         [Header("Ground")]
         public float walkSpeed = 5.0f;
+        [Range(0f, 1f)] public float strafeMultiplier = 0.84f;
+        [Range(0f, 1f)] public float backwardMultiplier = 0.72f;
+        [Tooltip("Maximum grounded aim speed in m/s. Zero disables aim restrictions.")]
+        [Min(0f)] public float aimSpeed = 2.9f;
         public float sprintSpeed = 7.5f;
         public float crouchSpeed = 2.6f;
         [Tooltip("Source-style acceleration (higher = snappier).")]
@@ -93,7 +109,7 @@ namespace ZeroPoint.Player
         public bool slideCancelWithCrouch = true;
         [Tooltip("Hold mode: letting go of crouch counts as a slide cancel (refills tactical sprint, short cooldown) instead of a normal slide end.")]
         public bool slideReleaseCancels = false;
-        [Tooltip("Earliest a slide can be cancelled after it starts.")]
+        [Tooltip("Minimum time before cancelling or ending a Hold slide by release.")]
         public float slideCancelMinTime = 0.1f;
         [Tooltip("Slide cooldown after a cancel (shorter than a full slide's cooldown).")]
         public float slideCancelCooldown = 0.2f;

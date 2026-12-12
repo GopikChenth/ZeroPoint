@@ -12,6 +12,7 @@ namespace ZeroPoint.Player
         public Vector2 Move;        // x = strafe, y = forward, magnitude <= 1
         public float Yaw;           // degrees
         public float Pitch;         // degrees
+        public bool AimHeld;
         public bool JumpHeld;
         public bool JumpPressed;    // pressed at least once since the previous tick
         public bool CrouchHeld;
