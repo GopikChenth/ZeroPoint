@@ -77,6 +77,7 @@ public static class MovementRegression
             CheckSpeeds();
             CheckSprint();
             CheckSlides();
+            CheckRamps();
             CheckReset();
             CheckTraversal();
             Debug.Log($"Movement regression: {checks} checks, {failures} failed");
@@ -176,6 +177,76 @@ public static class MovementRegression
         Check(motor.IsSliding, "tap survives release");
         Drive(new PlayerInputState { CrouchPressed = true });
         Check(!motor.IsSliding && motor.TacticalSprintCharge == 1f, "tap cancel");
+    }
+
+    static void CheckRamps()
+    {
+        foreach (int angle in new[] { 0, 15, 30, 44, 55, 60 })
+        {
+            Setup(1, 1, 6);
+            obstacle.transform.rotation = Quaternion.Euler(-angle, 0, 0);
+            obstacle.transform.position = Vector3.up * 10 - obstacle.transform.up * 0.25f;
+            obstacle.GetComponent<BoxCollider>().size = new Vector3(80, 0.5f, 80);
+            motor.Teleport(Vector3.up * 11.5f, 0);
+            Step(64);
+            Vector3 landed = motor.transform.position;
+            Step(64);
+            Check(motor.IsGrounded && Mathf.Abs(landed.z) < 0.05f &&
+                Vector3.Distance(landed, motor.transform.position) < 0.005f, $"stable landing {angle}");
+            Drive(new PlayerInputState { Move = Vector2.up }, 32);
+            Check(angle > motor.settings.slopeLimit ? motor.transform.position.z < 0.05f : motor.transform.position.z > 1f,
+                $"uphill limit {angle}");
+            var downhill = RunInput;
+            downhill.Yaw = 180;
+            Drive(downhill, 48);
+            Check(motor.IsGrounded && Mathf.Abs(motor.HorizontalSpeed - 7.5f) < 0.01f &&
+                motor.transform.position.z < landed.z, $"downhill sprint {angle}");
+            Vector3 release = motor.transform.position;
+            Step(64);
+            Check(motor.IsGrounded && motor.HorizontalSpeed < 0.01f &&
+                Vector3.Distance(release, motor.transform.position) < 0.16f, $"stop downhill {angle}");
+            Drive(downhill, 32);
+            downhill.CrouchHeld = downhill.CrouchPressed = true;
+            Drive(downhill);
+            downhill.CrouchPressed = false;
+            Drive(downhill, 16);
+            Check(motor.IsSliding && motor.HorizontalSpeed < 5.5f, $"slide slows {angle}");
+            Drive(downhill, 20);
+            Check(!motor.IsSliding && motor.IsCrouching, $"short slide {angle}");
+
+            if (angle == 0) continue;
+            // Run from the flat floor into the foot of a ramp, then let go at takeoff.
+            Setup(1, 1, 4.25f);
+            obstacle.transform.rotation = Quaternion.Euler(-angle, 0, 0);
+            obstacle.transform.position = obstacle.transform.forward * 4 - obstacle.transform.up * 0.25f;
+            obstacle.GetComponent<BoxCollider>().size = new Vector3(8, 0.5f, 8);
+            Drive(RunInput, 27);
+            Step(1, true);
+            for (int i = 0; i < 60 && !motor.IsGrounded; i++) Step();
+            Vector3 contact = motor.transform.position;
+            Check(motor.IsGrounded && contact.y > 0.1f && contact.y <= 1.05f &&
+                motor.HorizontalSpeed < 0.01f, $"jump into ramp {angle}");
+            Step(32);
+            Check(Vector3.Distance(contact, motor.transform.position) < 0.03f, $"no uphill carry {angle}");
+            if (angle > motor.settings.slopeLimit)
+            {
+                Drive(new PlayerInputState { Move = Vector2.up, JumpPressed = true }, 64);
+                Check(motor.transform.position.y <= contact.y + 0.03f, $"no steep jump climbing {angle}");
+            }
+
+            motor.Teleport(new Vector3(0, 0, -4.25f), 0);
+            Drive(RunInput, 27);
+            var jump = RunInput;
+            jump.JumpPressed = true;
+            Drive(jump);
+            for (int i = 0; i < 60 && !motor.IsGrounded; i++) Drive(RunInput);
+            Check(motor.IsGrounded && motor.transform.position.y <= 1.05f &&
+                motor.HorizontalSpeed <= motor.settings.moveAcceleration * motor.TickDelta + 0.01f,
+                $"held sprint landing {angle}");
+            Drive(RunInput, 16);
+            Check(angle > motor.settings.slopeLimit ? motor.HorizontalSpeed < 0.01f : motor.HorizontalSpeed > 7f,
+                $"held sprint recovery {angle}");
+        }
     }
 
     static void CheckReset()

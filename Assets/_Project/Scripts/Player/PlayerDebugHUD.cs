@@ -162,7 +162,9 @@ namespace ZeroPoint.Player
                             : "Tap C while sprinting = slide · tap C or Shift again = slide cancel\n") +
                         "Space at a low wall = vault · Space at a ledge = climb\n" +
                         "Space at a high ledge = hang, Space again = climb, C or back = let go\n" +
-                        "Bhop: jump again the moment you land, hold A or D and turn the mouse the same way\n" +
+                        (motor.settings.directMovement
+                            ? "Ramp landing cancels uphill momentum · Hold forward to walk up gentle slopes\n"
+                            : "Bhop: jump again the moment you land, hold A or D and turn the mouse the same way\n") +
                         "R respawn · F1 auto-bhop · F2 hide help · F3 sample speed\n" +
                         "Wheel cycle · 1 primary · 2 secondary · 3 melee · V change view\n" +
                         "LMB fire animation · RMB aim · F reload · Shift+F tactical reload\n" +

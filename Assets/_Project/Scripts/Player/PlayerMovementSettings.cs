@@ -55,7 +55,12 @@ namespace ZeroPoint.Player
         [Min(0f)] public float aimSpeed = 2.9f;
         public float sprintSpeed = 7.5f;
         public float crouchSpeed = 2.6f;
-        [Tooltip("Source-style acceleration (higher = snappier).")]
+        [Tooltip("Brake toward input directly and prevent ramp surfing.")]
+        public bool directMovement;
+        [Min(1f)] public float moveAcceleration = 60f;
+        [Min(1f)] public float moveBraking = 160f;
+        [Min(0f)] public float airSteering = 4f;
+        [Tooltip("Source-style acceleration when direct movement is off.")]
         public float groundAccel = 10f;
         public float groundFriction = 6f;
         [Tooltip("Ground friction with movement input released. Does not affect slides or air movement.")]

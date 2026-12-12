@@ -6,9 +6,7 @@ namespace ZeroPoint.Player
     public enum MoveState { Grounded, Airborne, Sliding, Traversing }
 
     /// <summary>
-    /// Quake/Source-style first-person movement on a fixed tick:
-    /// ground friction + acceleration, air strafing, bunny hopping (jumping on the landing tick
-    /// skips friction), sprint, crouch, crouch-jump, slide and slide-jump.
+    /// Fixed-tick movement with direct control or momentum-based strafing, selected by profile.
     ///
     /// The simulation only reads a PlayerInputState per tick, so the same code can later run on a
     /// server and be replayed on the client for prediction.
@@ -204,7 +202,8 @@ namespace ZeroPoint.Player
             }
 
             UpdateGround();
-            _coyote = _grounded ? s.coyoteTime : _coyote - dt;
+            bool canJump = _grounded && IsWalkable(_groundNormal);
+            _coyote = canJump ? s.coyoteTime : _coyote - dt;
 
             // Uses last tick's crouch state, so pressing crouch while sprinting can start a slide.
             bool aiming = input.AimHeld && s.aimSpeed > 0f;
@@ -223,7 +222,7 @@ namespace ZeroPoint.Player
             }
 
             bool wantsJump = _jumpBuffer > 0f || (s.autoBhop && input.JumpHeld);
-            if (wantsJump && (_grounded || _coyote > 0f))
+            if (wantsJump && (canJump || _coyote > 0f))
             {
                 // Jumping on the landing tick skips ground friction entirely: this is bunny hopping.
                 Jump();
@@ -282,10 +281,31 @@ namespace ZeroPoint.Player
                 }
             }
 
+            // The lower sphere can already overlap a steep ramp at the cast origin.
+            // Only accept support under the capsule, never a wall beside it.
+            if (!_grounded && settings.directMovement && _velocity.y <= 0.01f)
+            {
+                float radius = _cc.radius;
+                float reach = settings.groundCheckDistance + _cc.skinWidth;
+                float minSupportY = Mathf.Cos(61f * Mathf.Deg2Rad);
+                Vector3 center = transform.position + Vector3.up * radius;
+                if (Physics.Raycast(center, Vector3.down, out var support, radius / minSupportY + reach,
+                    collisionMask, QueryTriggerInteraction.Ignore) &&
+                    support.normal.y >= minSupportY &&
+                    support.distance <= radius / support.normal.y + reach)
+                {
+                    _grounded = true;
+                    _groundNormal = support.normal;
+                }
+            }
+
             if (_grounded) _takeoffHeight = null;
             if (_grounded && !wasGrounded)
             {
                 _velocity.y = 0f;
+                // A jump landing on an incline loses its uphill carry. Held input
+                // can accelerate again on walkable ground in this same tick.
+                if (settings.directMovement) _velocity = RemoveUphill(_velocity, _groundNormal);
                 Landed?.Invoke(_fallSpeed);
                 _fallSpeed = 0f;
             }
@@ -307,6 +327,14 @@ namespace ZeroPoint.Player
 
         bool IsWalkable(Vector3 normal) => Vector3.Angle(normal, Vector3.up) <= settings.slopeLimit;
 
+        static Vector3 RemoveUphill(Vector3 motion, Vector3 normal)
+        {
+            Vector3 downhill = new Vector3(normal.x, 0f, normal.z);
+            if (downhill.sqrMagnitude < 0.0001f) return motion;
+            downhill.Normalize();
+            return motion - downhill * Mathf.Min(0f, Vector3.Dot(motion, downhill));
+        }
+
         void GroundMove(Vector3 wishDir, float wishAmount, Vector2 localMove, bool aiming, float dt)
         {
             var s = settings;
@@ -315,7 +343,9 @@ namespace ZeroPoint.Player
             if (_sliding)
             {
                 ApplyFriction(s.slideFriction, dt);
-                // Pull downhill along the slope so slides speed up on ramps.
+                if (s.directMovement && wishAmount > 0f && Vector3.Dot(_velocity, wishDir) > 0f)
+                    _velocity = Vector3.RotateTowards(_velocity, wishDir, dt * wishAmount, 0f);
+                // HighMobility retains downhill acceleration.
                 Vector3 downhill = Vector3.ProjectOnPlane(Vector3.down, _groundNormal);
                 downhill.y = 0f;
                 _velocity += downhill * (s.slideSlopeGravity * dt);
@@ -328,8 +358,18 @@ namespace ZeroPoint.Player
                     : s.walkSpeed;
                 maxSpeed *= s.DirectionMultiplier(localMove);
                 if (aiming) maxSpeed = Mathf.Min(maxSpeed, s.aimSpeed);
-                ApplyFriction(wishAmount > 0.0001f ? s.groundFriction : s.releaseFriction, dt);
-                Accelerate(wishDir, maxSpeed * wishAmount, s.groundAccel, dt);
+                if (s.directMovement)
+                {
+                    Vector3 target = wishDir * (maxSpeed * wishAmount);
+                    bool braking = Vector3.Dot(_velocity, target - _velocity) < 0f;
+                    _velocity = Vector3.MoveTowards(_velocity, target,
+                        (braking ? s.moveBraking : s.moveAcceleration) * dt);
+                }
+                else
+                {
+                    ApplyFriction(wishAmount > 0.0001f ? s.groundFriction : s.releaseFriction, dt);
+                    Accelerate(wishDir, maxSpeed * wishAmount, s.groundAccel, dt);
+                }
             }
         }
 
@@ -366,7 +406,15 @@ namespace ZeroPoint.Player
         {
             var s = settings;
             float wishSpeed = s.walkSpeed * wishAmount;
-            if (wishSpeed > 0f)
+            if (s.directMovement && wishSpeed > 0f)
+            {
+                Vector3 flat = new Vector3(_velocity.x, 0f, _velocity.z);
+                Vector3 target = wishDir * Mathf.Max(wishSpeed, flat.magnitude);
+                flat = Vector3.MoveTowards(flat, target, s.airSteering * wishAmount * dt);
+                _velocity.x = flat.x;
+                _velocity.z = flat.z;
+            }
+            else if (wishSpeed > 0f)
             {
                 // The low cap on how much speed you can add *in your wish direction* is what makes
                 // air strafing work: turning smoothly while strafing keeps adding speed sideways.
@@ -632,7 +680,15 @@ namespace ZeroPoint.Player
             {
                 // Follow the slope at full speed, and push down a little to stick to stairs/slopes.
                 Vector3 flat = new Vector3(_velocity.x, 0f, _velocity.z);
-                Vector3 along = Vector3.ProjectOnPlane(flat, _groundNormal);
+                if (settings.directMovement && !IsWalkable(_groundNormal))
+                {
+                    // Allow stopping, crossing and descending, without climbing the ramp.
+                    flat = RemoveUphill(flat, _groundNormal);
+                    _velocity = flat;
+                }
+                Vector3 along = settings.directMovement
+                    ? flat - Vector3.up * (Vector3.Dot(flat, _groundNormal) / _groundNormal.y)
+                    : Vector3.ProjectOnPlane(flat, _groundNormal);
                 if (along.sqrMagnitude > 1e-6f) along = along.normalized * flat.magnitude;
                 displacement = (along + Vector3.down * settings.groundStickSpeed) * dt;
                 _cc.stepOffset = settings.stepOffset;
@@ -641,6 +697,8 @@ namespace ZeroPoint.Player
             {
                 _fallSpeed = Mathf.Max(0f, -_velocity.y);
                 displacement = _velocity * dt;
+                if (settings.directMovement && HorizontalSpeed > 0.01f)
+                    displacement = LimitRampImpact(displacement);
                 _cc.stepOffset = 0f; // no snapping up onto ledges mid-air
             }
 
@@ -649,16 +707,33 @@ namespace ZeroPoint.Player
                 _velocity.y = 0f;
         }
 
+        Vector3 LimitRampImpact(Vector3 delta)
+        {
+            // CharacterController.Move can redirect horizontal travel up a walkable
+            // ramp before OnControllerColliderHit fires. Sweep the lower sphere first.
+            Vector3 center = transform.position + Vector3.up * _cc.radius;
+            float distance = delta.magnitude;
+            if (!Physics.SphereCast(center, _cc.radius, delta / distance, out var hit,
+                    distance + _cc.skinWidth, collisionMask, QueryTriggerInteraction.Ignore) ||
+                hit.normal.y <= 0f || Vector3.Dot(delta, hit.normal) >= 0f)
+                return delta;
+
+            float fraction = Mathf.Clamp01((hit.distance - _cc.skinWidth) / distance);
+            _velocity = RemoveUphill(_velocity, hit.normal);
+            return delta * fraction + RemoveUphill(delta, hit.normal) * (1f - fraction);
+        }
+
         void OnControllerColliderHit(ControllerColliderHit hit)
         {
             Vector3 n = hit.normal;
             bool walkable = IsWalkable(n);
 
-            if (_grounded)
+            // Never redirect falling speed into sideways velocity on a ramp.
+            if (_grounded || (settings.directMovement && n.y >= 0f))
             {
                 if (walkable) return;
                 // Ignore the faces of steps the controller is about to climb.
-                if (hit.point.y - transform.position.y <= settings.stepOffset + 0.05f) return;
+                if (_grounded && hit.point.y - transform.position.y <= settings.stepOffset + 0.05f) return;
                 n.y = 0f;
                 if (n.sqrMagnitude < 1e-6f) return;
                 n.Normalize();

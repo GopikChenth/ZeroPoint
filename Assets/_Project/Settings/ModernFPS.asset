@@ -28,6 +28,10 @@ MonoBehaviour:
     aimSpeed: 2.9
     sprintSpeed: 7.5
     crouchSpeed: 2.6
+    directMovement: 1
+    moveAcceleration: 60
+    moveBraking: 160
+    airSteering: 4
     groundAccel: 10
     groundFriction: 6
     releaseFriction: 24
@@ -46,13 +50,13 @@ MonoBehaviour:
     autoBhop: 0
     slideInputMode: 0
     slideMinStartSpeed: 5
-    slideBoost: 2.5
-    slideBoostCap: 10
-    slideFriction: 1.2
-    slideSlopeGravity: 15
+    slideBoost: 0.75
+    slideBoostCap: 9
+    slideFriction: 1.6
+    slideSlopeGravity: 0
     slideEndSpeed: 3
     slideCooldown: 0.6
-    slideMaxDuration: 1.1
+    slideMaxDuration: 0.55
     slideCancelWithSprint: 1
     slideCancelWithCrouch: 1
     slideReleaseCancels: 0
