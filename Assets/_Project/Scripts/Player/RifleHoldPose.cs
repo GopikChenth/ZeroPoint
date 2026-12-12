@@ -27,7 +27,7 @@ namespace ZeroPoint.Player
         readonly Quaternion[] _baseRotations;
         readonly AnimationClip _ready, _aim, _fire, _reload, _tacticalReload;
         readonly bool _viewmodel;
-        float _aimWeight;
+
 
         RifleHoldPose(GameObject rig, GameObject weapon, Transform mount, Transform[] arms, ArmChain rightArm,
             ArmChain leftArm, bool viewmodel,
@@ -100,7 +100,6 @@ namespace ZeroPoint.Player
             if (_weapon && _weapon.activeSelf != visible)
             {
                 _weapon.SetActive(visible);
-                if (!visible) _aimWeight = 0f;
             }
         }
 
@@ -108,22 +107,24 @@ namespace ZeroPoint.Player
         {
             // Restore the animated mount before solving this frame's aim.
             _weapon.transform.SetLocalPositionAndRotation(Vector3.zero, MountRotation);
-            SamplePose(input);
+            SamplePose(input, cameraRig.AimAmount);
+            // The overlay is already camera-relative. A world ray hit can jump
+            // metres between frames at a corner, dragging the whole pose with it.
+            if (_viewmodel) return;
             Vector3 point = cameraRig.CrosshairTarget(out Ray ray);
             AlignBarrel(ray, point);
         }
 
-        void SamplePose(PlayerInputReader input)
+        void SamplePose(PlayerInputReader input, float aim)
         {
-            _aimWeight = Mathf.MoveTowards(_aimWeight, input.AimHeld ? 1f : 0f, Time.deltaTime * 10f);
-            if (_aimWeight > 0f)
+            // The aim clip is a pitch sweep, not a ready-to-aim transition.
+            // Blend the actual poses using the same weight as the camera zoom.
+            if (aim < 0.999f) _ready.SampleAnimation(_rig, 0f);
+            if (aim > 0.001f)
             {
-                // The first-person camera already follows pitch, so its arms use the center of the aim range.
                 float pitch = _viewmodel ? 0.5f : Mathf.InverseLerp(70f, -60f, input.Pitch);
-                _aim.SampleAnimation(_rig, _aim.length * Mathf.Lerp(0.5f, pitch, _aimWeight));
+                BlendClip(_aim, _aim.length * pitch, aim >= 0.999f ? 1f : aim);
             }
-            else
-                _ready.SampleAnimation(_rig, 0f);
 
             var action = input.WeaponAnimation switch
             {
@@ -138,6 +139,11 @@ namespace ZeroPoint.Player
 
             float enter = input.WeaponAnimation == RifleAnimation.Fire ? 0.025f : 0.12f;
             float blend = Mathf.Min(elapsed / enter, (action.length - elapsed) / 0.12f);
+            BlendClip(action, elapsed, blend);
+        }
+
+        void BlendClip(AnimationClip action, float elapsed, float blend)
+        {
             if (blend >= 1f)
             {
                 action.SampleAnimation(_rig, elapsed);

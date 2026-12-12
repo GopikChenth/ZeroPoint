@@ -37,6 +37,10 @@ namespace ZeroPoint.Player
         Renderer[] _renderers;
         Vector3 _eyeLocal;
         Vector2 _sway;
+        float _stride, _sprint;
+        // Both exported rigs have the same clavicle and arm hierarchy.
+        readonly System.Collections.Generic.List<(Transform body, Transform view, Vector3 rest)> _armPairs = new();
+        bool _wasTraversing;
         Quaternion _lastLook;
         bool _visible = true, _hasLook;
         RifleHoldPose _riflePose;
@@ -53,6 +57,40 @@ namespace ZeroPoint.Player
             _renderers = GetComponentsInChildren<Renderer>(true);
             // Where the eyes are inside the model. The camera bone is never animated, so reading it once is enough.
             _eyeLocal = cameraBone ? transform.InverseTransformPoint(cameraBone.position) : Vector3.zero;
+        }
+
+        void LinkArms(Transform body, Transform view)
+        {
+            if (!body || !view || view.name == "HK416_Anchor") return;
+            _armPairs.Add((body, view, view.localPosition));
+            foreach (Transform child in view)
+                LinkArms(body.Find(child.name), child);
+        }
+
+        void FollowTraversal(PlayerMotor motor)
+        {
+            if (_armPairs.Count == 0)
+            {
+                var player = motor.GetComponent<PlayerAnimator>();
+                if (!player || !player.model) return;
+                const string path = "Armature/root/pelvis/spine_01/spine_02/spine_03/clavicle_";
+                LinkArms(player.model.Find(path + "l"), transform.Find(path + "l"));
+                LinkArms(player.model.Find(path + "r"), transform.Find(path + "r"));
+            }
+            // Parent first. Project the same animated hands through the world
+            // camera's FOV so turning the head does not pull them off the ledge.
+            foreach (var pair in _armPairs)
+                pair.view.SetPositionAndRotation(pair.body.position, pair.body.rotation);
+            _wasTraversing = true;
+        }
+
+        void Update()
+        {
+            // Undo world-space offsets before FP_Idle evaluates again. Its
+            // rotation-only tracks do not restore translated shoulders.
+            if (!_wasTraversing) return;
+            foreach (var pair in _armPairs) pair.view.localPosition = pair.rest;
+            _wasTraversing = false;
         }
 
         void OnDisable()
@@ -72,7 +110,9 @@ namespace ZeroPoint.Player
                 _hasLook = false;
                 _sway = Vector2.zero;
             }
-            bool equipped = show && transform.parent && cameraRig.input;
+            var motor = show ? cameraRig.motor : null;
+            bool traversal = motor && motor.IsTraversing;
+            bool equipped = show && transform.parent && cameraRig.input && !traversal;
             bool showRifle = equipped && cameraRig.input.SelectedSlot == EquipmentSlot.Primary;
             bool showSecondary = equipped && cameraRig.input.SelectedSlot == EquipmentSlot.Secondary;
             if (showSecondary) _secondaryPose.Show(transform, cameraRig.input.Secondary, viewmodel: true);
@@ -84,7 +124,15 @@ namespace ZeroPoint.Player
             }
             _riflePose?.SetVisible(showRifle);
             if (!show || !transform.parent) return;
-            if (viewCamera) viewCamera.fieldOfView = fieldOfView;
+            if (viewCamera) viewCamera.fieldOfView = traversal ? cameraRig.VerticalFov : fieldOfView;
+            if (traversal)
+            {
+                _hasLook = false;
+                _sway = Vector2.zero;
+                _stride = _sprint = 0f;
+                FollowTraversal(motor);
+                return;
+            }
 
             // Look sway: the arms lag a little behind the view and catch up.
             Quaternion look = transform.parent.rotation;
@@ -101,9 +149,24 @@ namespace ZeroPoint.Player
             _lastLook = look;
             _hasLook = true;
 
-            Quaternion q = Quaternion.Euler(_sway.x, _sway.y, _sway.y * 0.4f);
+            // Use the camera's step phase and player motion preference. Dampen
+            // lag as zoom settles instead of swaying twice on every look input.
+            float aim = cameraRig.AimAmount;
+            float motion = cameraRig.input ? cameraRig.input.AimSettings.CameraMotion : 1f;
+            float weight = motion * Mathf.Lerp(0.6f, 0.08f, aim);
+            float k = 1f - Mathf.Exp(-12f * dt);
+            float pace = motor && motor.IsGrounded && !motor.IsSliding
+                ? Mathf.Clamp01(motor.HorizontalSpeed / Mathf.Max(0.1f, motor.settings.sprintSpeed)) : 0f;
+            _stride = Mathf.Lerp(_stride, pace, k);
+            _sprint = Mathf.Lerp(_sprint, motor && motor.IsSprinting && showRifle ? 1f : 0f, k);
+            float phase = cameraRig.StepPhase;
+            Vector3 travel = new Vector3(Mathf.Sin(phase * 0.5f) * 0.009f,
+                -Mathf.Sin(phase) * 0.006f, 0f) * (_stride * motion * (1f - aim));
+            float lower = _sprint * (1f - aim);
+            travel.y -= lower * 0.035f;
+            Quaternion q = Quaternion.Euler(_sway.x * weight + lower * 7f, _sway.y * weight, _sway.y * weight * 0.25f);
             transform.localRotation = q;
-            transform.localPosition = q * -Vector3.Scale(_eyeLocal, transform.localScale) + offset;
+            transform.localPosition = q * -Vector3.Scale(_eyeLocal, transform.localScale) + offset + travel;
             if (showRifle) _riflePose?.Apply(cameraRig.input, cameraRig);
         }
     }

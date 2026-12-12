@@ -39,6 +39,9 @@ namespace ZeroPoint.Player
                 : ray.GetPoint(_cam.farClipPlane);
         }
 
+        internal float VerticalFov => _cam.fieldOfView;
+        internal float StepPhase => _bobPhase;
+        float _traversalHeight;
         Camera _cam;
         float _fovBoost, _roll, _dip, _dipVel, _aim, _trauma, _bobPhase, _bobAmp, _time, _seed;
         float _camDist = -1f;
@@ -118,7 +121,7 @@ namespace ZeroPoint.Player
             bool thirdPerson = viewMode == ViewMode.ThirdPersonShoulder;
 
             // Aim zoom.
-            _aim = Mathf.Lerp(_aim, input.AimHeld ? 1f : 0f, 1f - Mathf.Exp(-c.view.aimZoomSpeed * dt));
+            _aim = Mathf.Lerp(_aim, input.AimHeld && !motor.IsTraversing ? 1f : 0f, 1f - Mathf.Exp(-c.view.aimZoomSpeed * dt));
 
             var prefs = input.AimSettings;
             float motion = prefs.CameraMotion * Mathf.Lerp(1f, 0.25f, _aim);
@@ -147,7 +150,7 @@ namespace ZeroPoint.Player
             float roll = _roll * (thirdPerson ? c.tilt.thirdPersonTiltScale : 1f) * motion;
 
             // Breathing sway (fades as you move) and a footstep bob on the ground.
-            float speed = motor.HorizontalSpeed;
+            float speed = motor.IsTraversing ? 0f : motor.HorizontalSpeed;
             float swayScale = (thirdPerson ? c.sway.thirdPersonScale : 1f) * motion;
             float idle = 1f - 0.7f * Mathf.Clamp01(speed / 3f);
             float swayPitch = c.sway.idleSwayAngle * idle * Mathf.Sin(_time * 2f * Mathf.PI * c.sway.idleSwayFrequency);
@@ -174,12 +177,19 @@ namespace ZeroPoint.Player
 
             if (!thirdPerson)
             {
+                // The animated torso tucks during a climb. Follow the head vertically
+                // without letting head turns or horizontal motion steer the camera.
+                float height = motor.IsTraversing && _head
+                    ? Mathf.Clamp(_head.position.y - eye.y, -0.85f, 0.12f) : 0f;
+                _traversalHeight = Mathf.Lerp(_traversalHeight, height, 1f - Mathf.Exp(-18f * dt));
+                eye.y += _traversalHeight;
                 _pivotInit = false;
                 _camDist = -1f;
                 transform.SetPositionAndRotation(eye + Vector3.up * (_dip * motion + bob) + aim * shakePos, aim * effects);
                 return;
             }
 
+            _traversalHeight = 0f;
             var f = c.thirdPerson;
 
             // Vault / mantle / hang / climb: the motor's feet point travels over the obstacle while the

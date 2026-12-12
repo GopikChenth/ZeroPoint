@@ -198,7 +198,7 @@ namespace ZeroPoint.Player
             // Mantles, vaults and ledge hangs move along their own path and ignore normal movement.
             if (IsTraversing)
             {
-                TickTraversal(input, wishDir, dt);
+                TickTraversal(input, dt);
                 UpdateEye(dt);
                 return;
             }
@@ -217,7 +217,7 @@ namespace ZeroPoint.Player
             // Jump near a ledge = vault / mantle / ledge hang instead of a jump.
             if (TryStartTraversal(input, wishDir, wishAmount))
             {
-                TickTraversal(input, wishDir, dt);
+                TickTraversal(input, dt);
                 UpdateEye(dt);
                 return;
             }
@@ -282,6 +282,7 @@ namespace ZeroPoint.Player
                 }
             }
 
+            if (_grounded) _takeoffHeight = null;
             if (_grounded && !wasGrounded)
             {
                 _velocity.y = 0f;
@@ -385,6 +386,7 @@ namespace ZeroPoint.Player
         void Jump()
         {
             StopSprinting();
+            _takeoffHeight = transform.position.y;
             _velocity.y = settings.jumpSpeed;
             _grounded = false;
             _coyote = 0f;

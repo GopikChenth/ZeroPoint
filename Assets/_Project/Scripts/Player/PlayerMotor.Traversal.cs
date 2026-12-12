@@ -31,6 +31,7 @@ namespace ZeroPoint.Player
         Ledge _ledge;
         Vector3 _frontLocal, _backLocal, _hangLocal;
         bool _climbQueued;
+        float? _takeoffHeight;
 
         /// <summary>True while hanging from a ledge (waiting for jump to climb).</summary>
         public bool IsHanging => _traversal == TraversalType.Hang;
@@ -58,21 +59,27 @@ namespace ZeroPoint.Player
             var s = settings;
             if (!s.traversalEnabled || _sliding || _travCooldown > 0f) return false;
 
-            bool jumpRequest = _jumpBuffer > 0f || (!_grounded && s.grabLedgeWhileHoldingJump && input.JumpHeld);
+            bool jumpRequest = _jumpBuffer > 0f;
+            bool reachForLedge = !_grounded && s.grabLedgeWhileHoldingJump && input.JumpHeld &&
+                                 input.Move.y > 0.1f && !input.CrouchHeld;
             bool autoVault = s.autoVaultWhenSprinting && _sprinting && input.Move.y > 0.5f;
-            if (!jumpRequest && !autoVault) return false;
+            if ((!jumpRequest && !autoVault && !reachForLedge) || input.Move.y < -0.5f) return false;
 
             Vector3 fwd = wishAmount > 0.1f ? wishDir : transform.rotation * Vector3.forward;
             fwd.y = 0f;
             if (fwd.sqrMagnitude < 0.0001f) return false;
             fwd.Normalize();
 
-            if (!FindLedge(fwd, out Ledge ledge)) return false;
-            if (!jumpRequest && ledge.type != TraversalType.Vault) return false; // running into a ledge only auto-vaults
+            // A diagonal approach may miss a wall directly ahead even when it is in reach.
+            if (!FindLedge(fwd, reachForLedge, out Ledge ledge) &&
+                (input.Move.y <= 0.1f || Mathf.Abs(input.Move.x) < 0.1f || !FindLedge(transform.forward, reachForLedge, out ledge)))
+                return false;
 
-            if (ledge.type == TraversalType.Mantle && s.ledgeHangEnabled && ledge.height >= s.ledgeHangMinHeight &&
-                FindHangPosition(ledge, out Vector3 hangPos))
-                return BeginHang(ledge, hangPos);
+            if (ledge.type == TraversalType.Hang)
+                return (jumpRequest || reachForLedge) && FindHangPosition(ledge, out var hang) && BeginHang(ledge, hang);
+
+            // Holding jump to reach a high lip must not trigger low mantles or vaults.
+            if (!jumpRequest && !(autoVault && ledge.type == TraversalType.Vault)) return false;
             return BeginTraversal(ledge);
         }
 
@@ -102,7 +109,7 @@ namespace ZeroPoint.Player
             return true;
         }
 
-        void TickHang(PlayerInputState input, Vector3 wishDir, float dt)
+        void TickHang(PlayerInputState input, float dt)
         {
             var s = settings;
             float k = s.ledgeHangEnterTime > 0f ? Mathf.Clamp01(_travTime / s.ledgeHangEnterTime) : 1f;
@@ -114,7 +121,7 @@ namespace ZeroPoint.Player
             }
             // Ignore the jump that initiated the grab.
             if (input.JumpPressed && _travTime > dt) _climbQueued = true;
-            if (input.CrouchPressed || Vector3.Dot(wishDir, _travDir) < -0.5f)
+            if ((input.CrouchPressed && _travTime > dt) || input.Move.y < -0.5f)
             {
                 InterruptTraversal();
                 _velocity = -_travDir * s.ledgeDropPush;
@@ -122,15 +129,17 @@ namespace ZeroPoint.Player
             }
             if (!_climbQueued || k < 1f || _travTime < s.ledgeHangMinTime) return;
             _climbQueued = false;
-            _ledge.height = _ledge.topY - transform.position.y;
-            // A blocked climb leaves the player hanging so they can retry or let go.
-            BeginTraversal(_ledge, true);
+            // Check the landing anew. A thin lip or occupied top can still support a hang.
+            var climb = _ledge;
+            climb.height = climb.topY - transform.position.y;
+            if (FindMantleLanding(ref climb)) BeginTraversal(climb, true);
         }
 
         void ResetTraversal()
         {
             _traversal = TraversalType.None;
             _travTime = _travDuration = _travExitSpeed = _travCooldown = 0f;
+            _takeoffHeight = null;
             _travFromHang = _climbQueued = false;
             _ledge = default;
             _travStart = _travDir = _frontLocal = _backLocal = _hangLocal = Vector3.zero;
@@ -146,7 +155,7 @@ namespace ZeroPoint.Player
             _cc.Move(Vector3.zero);
         }
 
-        bool FindLedge(Vector3 fwd, out Ledge ledge)
+        bool FindLedge(Vector3 fwd, bool reachForLedge, out Ledge ledge)
         {
             var s = settings;
             ledge = default;
@@ -180,13 +189,6 @@ namespace ZeroPoint.Player
             if (height < s.mantleMinHeight || height > s.mantleMaxHeight) return false;
             if (Vector3.Angle(top.normal, Vector3.up) > s.slopeLimit) return false;
 
-            // Nothing overhead stopping us from climbing up in front of the wall.
-            float headY = feet.y + _cc.height;
-            float climbTo = top.point.y + s.crouchHeight;
-            if (climbTo > headY &&
-                Physics.Raycast(new Vector3(feet.x, headY - 0.05f, feet.z), Vector3.up, climbTo - headY + 0.05f, collisionMask, QueryTriggerInteraction.Ignore))
-                return false;
-
             ledge.wall = wall.collider;
             ledge.top = top.collider;
             ledge.localWall = wall.collider.transform.InverseTransformPoint(wall.point);
@@ -196,6 +198,19 @@ namespace ZeroPoint.Player
             ledge.topY = top.point.y;
             ledge.wallPoint = wall.point;
             ledge.into = into;
+
+            // The actual ascent is swept in BeginHang or BeginTraversal. A ceiling
+            // above the landing should not prevent reaching the face of a high wall.
+            // Keep a high wall grabbable as the feet rise. Limit the downward
+            // correction to one radius so a low obstacle cannot pull us down.
+            bool highAtTakeoff = reachForLedge && _takeoffHeight.HasValue &&
+                top.point.y - _takeoffHeight.Value >= s.ledgeHangMinHeight &&
+                height >= s.ledgeHangHeight - r;
+            if (s.ledgeHangEnabled && (height >= s.ledgeHangMinHeight || highAtTakeoff))
+            {
+                ledge.type = TraversalType.Hang;
+                return true;
+            }
 
             // 3. Low and thin enough to vault? Find the far edge and somewhere to land.
             if (height <= s.vaultMaxHeight)
@@ -229,10 +244,16 @@ namespace ZeroPoint.Player
                 }
             }
 
-            // 4. Otherwise climb onto it: needs a floor on top and room to stand (or at least crouch).
-            Vector3 onLedge = new Vector3(wall.point.x, top.point.y + 0.02f, wall.point.z) + into * (r + 0.1f);
+            return FindMantleLanding(ref ledge);
+        }
+
+        bool FindMantleLanding(ref Ledge ledge)
+        {
+            var s = settings;
+            Vector3 onLedge = ledge.wallPoint + ledge.into * (_cc.radius + 0.1f);
+            onLedge.y = ledge.topY + 0.02f;
             if (!Physics.Raycast(onLedge + Vector3.up * 0.3f, Vector3.down, out RaycastHit floor, 0.6f, collisionMask, QueryTriggerInteraction.Ignore) ||
-                floor.point.y < top.point.y - 0.15f)
+                floor.point.y < ledge.topY - 0.15f || !IsWalkable(floor.normal))
                 return false;
             onLedge.y = floor.point.y + 0.02f;
 
@@ -296,13 +317,16 @@ namespace ZeroPoint.Player
             Vector3 top = _ledge.top.transform.TransformPoint(_ledge.localTop);
             _ledge.topY = top.y;
             _travDir = _ledge.into;
-            if (!Supported(_ledge.top, top) ||
-                !Physics.Raycast(_ledge.wallPoint - _travDir * 0.05f, _travDir, out var face, 0.1f,
-                    collisionMask, QueryTriggerInteraction.Ignore) || face.collider != _ledge.wall)
+            // Probe the original surfaces directly. A neighbouring collider at a seam
+            // can win a global raycast without actually removing the handhold.
+            if (!_ledge.top.Raycast(new Ray(top + Vector3.up * 0.06f, Vector3.down), out var lip, 0.12f) ||
+                !IsWalkable(lip.normal) || !_ledge.wall.Raycast(
+                    new Ray(_ledge.wallPoint - _travDir * 0.05f, _travDir), out _, 0.1f))
                 return false;
             Vector3 separation = top - _ledge.wallPoint;
             separation.y = 0f;
             if ((separation - _travDir * 0.2f).sqrMagnitude > 0.01f) return false;
+            if (IsHanging) return true;
             if (!Available(_ledge.floor)) return false;
             _ledge.land = _ledge.floor.transform.TransformPoint(_ledge.localLand);
             return true;
@@ -347,6 +371,7 @@ namespace ZeroPoint.Player
 
         void StartPath(Ledge ledge, TraversalType type, bool fromHang)
         {
+            _takeoffHeight = null;
             _ledge = ledge;
             _traversal = type;
             _travFromHang = fromHang;
@@ -363,7 +388,7 @@ namespace ZeroPoint.Player
             TraversalStarted?.Invoke(type, ledge.height);
         }
 
-        void TickTraversal(PlayerInputState input, Vector3 wishDir, float dt)
+        void TickTraversal(PlayerInputState input, float dt)
         {
             if (!RefreshLedge())
             {
@@ -374,7 +399,7 @@ namespace ZeroPoint.Player
             _travTime += dt;
             if (IsHanging)
             {
-                TickHang(input, wishDir, dt);
+                TickHang(input, dt);
                 if (IsHanging) _velocity = (transform.position - prev) / dt;
                 return;
             }

@@ -74,7 +74,7 @@ namespace ZeroPoint.Player
         static readonly int TraversalParam = Animator.StringToHash("Traversal");
         static readonly int TraversalSpeed = Animator.StringToHash("TraversalSpeed");
 
-        float _airTime;
+        float _airTime, _cadence = 1f;
         float _facingYaw, _turnVelocity;
         bool _facingInit;
         bool _bodyHidden;
@@ -143,7 +143,10 @@ namespace ZeroPoint.Player
 
             animator.SetFloat(MoveX, move.x, moveDampTime, dt);
             animator.SetFloat(MoveZ, move.y, moveDampTime, dt);
-            animator.SetFloat(AnimSpeed, animSpeed);
+            // Ease playback with the blend tree instead of stepping instantly between gaits.
+            float response = moveDampTime > 0f ? 1f - Mathf.Exp(-dt / moveDampTime) : 1f;
+            _cadence = Mathf.Lerp(_cadence, motor.IsTraversing ? 1f : animSpeed, response);
+            animator.SetFloat(AnimSpeed, _cadence);
             animator.SetBool(IsGrounded, grounded);
             animator.SetBool(IsCrouching, motor.IsCrouching);
             animator.SetBool(IsSliding, motor.IsSliding);
@@ -168,9 +171,10 @@ namespace ZeroPoint.Player
 
             bool firstPerson = cameraRig && cameraRig.viewMode == PlayerCameraRig.ViewMode.FirstPerson;
             float target = _facingYaw;
-            if (motor.IsTraversing && !firstPerson)
+            if (motor.IsTraversing)
                 target = Mathf.Atan2(motor.TraversalDirection.x, motor.TraversalDirection.z) * Mathf.Rad2Deg; // face the obstacle
-            else if (firstPerson || thirdPersonFacing == FacingMode.FaceCamera)
+            else if (firstPerson || thirdPersonFacing == FacingMode.FaceCamera ||
+                     (input.SelectedSlot == EquipmentSlot.Primary && !motor.IsSprinting))
                 target = input.Yaw;
             else if (moveDir.sqrMagnitude > minSpeed * minSpeed)
                 target = Mathf.Atan2(moveDir.x, moveDir.z) * Mathf.Rad2Deg; // keep facing the last way we moved when stopped
