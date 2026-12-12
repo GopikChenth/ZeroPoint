@@ -81,8 +81,7 @@ namespace ZeroPoint.Player
         Renderer[] _renderers;
         RifleHoldPose _riflePose;
         bool _triedRiflePose;
-        SecondaryHoldPose _secondaryPose;
-        bool _triedSecondaryPose;
+        readonly SecondaryHoldPose _secondaryPose = new SecondaryHoldPose();
 
         void Awake()
         {
@@ -104,7 +103,7 @@ namespace ZeroPoint.Player
         {
             if (motor) motor.Jumped -= OnJumped;
             _riflePose?.SetVisible(false);
-            _secondaryPose?.SetVisible(false);
+            _secondaryPose.Hide();
         }
 
         void OnJumped() => _airTime = airborneDelay; // go to the air animation immediately
@@ -212,12 +211,8 @@ namespace ZeroPoint.Player
             bool equipped = !hide && model && input && motor && !motor.IsTraversing;
             bool showRifle = equipped && input.SelectedSlot == EquipmentSlot.Primary;
             bool showSecondary = equipped && input.SelectedSlot == EquipmentSlot.Secondary;
-            if (showSecondary && !_triedSecondaryPose)
-            {
-                _triedSecondaryPose = true;
-                _secondaryPose = SecondaryHoldPose.CreateWorldModel(model);
-            }
-            _secondaryPose?.SetVisible(showSecondary);
+            if (showSecondary) _secondaryPose.Show(model, input.Secondary, viewmodel: false);
+            else _secondaryPose.Hide();
             if (showRifle && !_triedRiflePose)
             {
                 _triedRiflePose = true;
@@ -225,7 +220,6 @@ namespace ZeroPoint.Player
             }
             _riflePose?.SetVisible(showRifle);
             if (showRifle && cameraRig) _riflePose?.Apply(input, cameraRig);
-            if (showSecondary) _secondaryPose?.Apply(Time.time);
         }
     }
 }

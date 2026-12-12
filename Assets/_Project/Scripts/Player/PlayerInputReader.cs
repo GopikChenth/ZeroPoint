@@ -4,6 +4,7 @@ using UnityEngine.InputSystem;
 namespace ZeroPoint.Player
 {
     public enum EquipmentSlot { Primary = 1, Secondary, Melee }
+    public enum SecondaryType { Pistol, RocketLauncher }
 
     /// <summary>
     /// Reads keyboard/mouse and gamepad every frame and hands the movement code one
@@ -12,6 +13,10 @@ namespace ZeroPoint.Player
     [DefaultExecutionOrder(-100)]
     public class PlayerInputReader : MonoBehaviour
     {
+        [Header("Loadout")]
+        [SerializeField] SecondaryType secondary = SecondaryType.Pistol;
+        public SecondaryType Secondary => secondary;
+
         [Header("Look")]
         [Tooltip("Degrees per mouse count.")]
         public float mouseSensitivity = 0.08f;

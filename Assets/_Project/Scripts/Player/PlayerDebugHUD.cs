@@ -130,7 +130,12 @@ namespace ZeroPoint.Player
                 $"<b>Tac sprint</b> {(motor.IsTacticalSprinting ? "<color=#ffd84a>ACTIVE</color>" : motor.TacticalSprintCharge >= 0.999f ? "ready" : "recharging")} {Bar(motor.TacticalSprintCharge)}" +
                 (motor.IsTraversing ? $"   <b>{motor.Traversal}</b>" : "");
 
-            if (_input) text += $"\n<b>Slot</b>  {(int)_input.SelectedSlot}  {_input.SelectedSlot}";
+            if (_input)
+            {
+                text += $"\n<b>Slot</b>  {(int)_input.SelectedSlot}  {_input.SelectedSlot}";
+                if (_input.SelectedSlot == EquipmentSlot.Secondary)
+                    text += _input.Secondary == SecondaryType.Pistol ? " / Pistol" : " / Rocket Launcher";
+            }
 
             if (_sampleResult != null)
                 text += $"\n<b>Speed sample</b>  {_sampleResult}";

@@ -41,8 +41,7 @@ namespace ZeroPoint.Player
         bool _visible = true, _hasLook;
         RifleHoldPose _riflePose;
         bool _triedRiflePose;
-        SecondaryHoldPose _secondaryPose;
-        bool _triedSecondaryPose;
+        readonly SecondaryHoldPose _secondaryPose = new SecondaryHoldPose();
 
         void Awake()
         {
@@ -59,7 +58,7 @@ namespace ZeroPoint.Player
         void OnDisable()
         {
             _riflePose?.SetVisible(false);
-            _secondaryPose?.SetVisible(false);
+            _secondaryPose.Hide();
         }
 
         void LateUpdate()
@@ -76,12 +75,8 @@ namespace ZeroPoint.Player
             bool equipped = show && transform.parent && cameraRig.input;
             bool showRifle = equipped && cameraRig.input.SelectedSlot == EquipmentSlot.Primary;
             bool showSecondary = equipped && cameraRig.input.SelectedSlot == EquipmentSlot.Secondary;
-            if (showSecondary && !_triedSecondaryPose)
-            {
-                _triedSecondaryPose = true;
-                _secondaryPose = SecondaryHoldPose.CreateViewmodel(transform, _eyeLocal);
-            }
-            _secondaryPose?.SetVisible(showSecondary);
+            if (showSecondary) _secondaryPose.Show(transform, cameraRig.input.Secondary, viewmodel: true);
+            else _secondaryPose.Hide();
             if (showRifle && !_triedRiflePose)
             {
                 _triedRiflePose = true;
@@ -110,7 +105,6 @@ namespace ZeroPoint.Player
             transform.localRotation = q;
             transform.localPosition = q * -Vector3.Scale(_eyeLocal, transform.localScale) + offset;
             if (showRifle) _riflePose?.Apply(cameraRig.input, cameraRig);
-            if (showSecondary) _secondaryPose?.Apply(Time.time);
         }
     }
 }
