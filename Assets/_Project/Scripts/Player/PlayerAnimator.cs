@@ -81,6 +81,8 @@ namespace ZeroPoint.Player
         Renderer[] _renderers;
         RifleHoldPose _riflePose;
         bool _triedRiflePose;
+        SecondaryHoldPose _secondaryPose;
+        bool _triedSecondaryPose;
 
         void Awake()
         {
@@ -102,6 +104,7 @@ namespace ZeroPoint.Player
         {
             if (motor) motor.Jumped -= OnJumped;
             _riflePose?.SetVisible(false);
+            _secondaryPose?.SetVisible(false);
         }
 
         void OnJumped() => _airTime = airborneDelay; // go to the air animation immediately
@@ -206,7 +209,15 @@ namespace ZeroPoint.Player
             }
 
             // Leave the animated arms free for vaults, mantles and ledge grabs.
-            bool showRifle = !hide && model && input && input.IsWeaponEquipped && motor && !motor.IsTraversing;
+            bool equipped = !hide && model && input && motor && !motor.IsTraversing;
+            bool showRifle = equipped && input.SelectedSlot == EquipmentSlot.Primary;
+            bool showSecondary = equipped && input.SelectedSlot == EquipmentSlot.Secondary;
+            if (showSecondary && !_triedSecondaryPose)
+            {
+                _triedSecondaryPose = true;
+                _secondaryPose = SecondaryHoldPose.CreateWorldModel(model);
+            }
+            _secondaryPose?.SetVisible(showSecondary);
             if (showRifle && !_triedRiflePose)
             {
                 _triedRiflePose = true;
@@ -214,6 +225,7 @@ namespace ZeroPoint.Player
             }
             _riflePose?.SetVisible(showRifle);
             if (showRifle && cameraRig) _riflePose?.Apply(input, cameraRig);
+            if (showSecondary) _secondaryPose?.Apply(Time.time);
         }
     }
 }

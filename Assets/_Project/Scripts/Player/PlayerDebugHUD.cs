@@ -130,13 +130,15 @@ namespace ZeroPoint.Player
                 $"<b>Tac sprint</b> {(motor.IsTacticalSprinting ? "<color=#ffd84a>ACTIVE</color>" : motor.TacticalSprintCharge >= 0.999f ? "ready" : "recharging")} {Bar(motor.TacticalSprintCharge)}" +
                 (motor.IsTraversing ? $"   <b>{motor.Traversal}</b>" : "");
 
+            if (_input) text += $"\n<b>Slot</b>  {(int)_input.SelectedSlot}  {_input.SelectedSlot}";
+
             if (_sampleResult != null)
                 text += $"\n<b>Speed sample</b>  {_sampleResult}";
 
             if (showHelp)
             {
                 text += "\n\n<size=14>" +
-                        "WASD move · Mouse look · Space / scroll-down jump\n" +
+                        "WASD move · Mouse look · Space jump\n" +
                         "Shift sprint · double-tap Shift = tactical sprint · C or Ctrl crouch\n" +
                         (motor.settings.slideInputMode == SlideInputMode.Hold
                             ? "Hold C while sprinting = slide (release to stand) · Shift mid-slide = slide cancel\n"
@@ -145,7 +147,7 @@ namespace ZeroPoint.Player
                         "Space at a high ledge = hang, Space again = climb, C or back = let go\n" +
                         "Bhop: jump again the moment you land, hold A or D and turn the mouse the same way\n" +
                         "R respawn · F1 auto-bhop · F2 hide help · F3 sample speed\n" +
-                        "1 equip HK416 · 3 empty hands · V change view\n" +
+                        "Wheel cycle · 1 primary · 2 secondary · 3 melee · V change view\n" +
                         "LMB fire animation · RMB aim · F reload · Shift+F tactical reload\n" +
                         "F4 aim settings · Esc free mouse</size>";
             }

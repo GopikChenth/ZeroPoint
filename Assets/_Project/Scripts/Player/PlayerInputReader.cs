@@ -3,6 +3,8 @@ using UnityEngine.InputSystem;
 
 namespace ZeroPoint.Player
 {
+    public enum EquipmentSlot { Primary = 1, Secondary, Melee }
+
     /// <summary>
     /// Reads keyboard/mouse and gamepad every frame and hands the movement code one
     /// PlayerInputState per tick. Look is applied per frame so aiming never lags.
@@ -28,7 +30,7 @@ namespace ZeroPoint.Player
         public bool ResetPressedThisFrame { get; private set; }
         public PlayerAimSettings AimSettings { get; private set; }
         public bool SettingsOpen { get; private set; }
-        public bool IsWeaponEquipped { get; private set; }
+        public EquipmentSlot SelectedSlot { get; private set; } = EquipmentSlot.Primary;
         internal RifleAnimation WeaponAnimation { get; private set; }
         internal float WeaponAnimationStart { get; private set; }
 
@@ -54,7 +56,6 @@ namespace ZeroPoint.Player
 
             _jump = new InputAction("Jump", InputActionType.Button, "<Keyboard>/space");
             _jump.AddBinding("<Gamepad>/buttonSouth");
-            _jump.AddBinding("<Mouse>/scroll/down"); // classic bhop bind
 
             _crouch = new InputAction("Crouch", InputActionType.Button, "<Keyboard>/c");
             _crouch.AddBinding("<Keyboard>/leftCtrl");
@@ -94,6 +95,23 @@ namespace ZeroPoint.Player
             _jump.Dispose(); _crouch.Dispose(); _sprint.Dispose(); _reset.Dispose(); _aim.Dispose();
         }
 
+        void SelectSlot(EquipmentSlot slot)
+        {
+            if (SelectedSlot == slot) return;
+            SelectedSlot = slot;
+            WeaponAnimation = RifleAnimation.None;
+        }
+
+        void CycleSlot(float wheel)
+        {
+            // Different mice report different wheel units. Only use direction.
+            if (wheel == 0f) return;
+            int next = (int)SelectedSlot + (wheel < 0f ? 1 : -1);
+            if (next > (int)EquipmentSlot.Melee) next = (int)EquipmentSlot.Primary;
+            if (next < (int)EquipmentSlot.Primary) next = (int)EquipmentSlot.Melee;
+            SelectSlot((EquipmentSlot)next);
+        }
+
         void Update()
         {
             var kb = Keyboard.current;
@@ -104,20 +122,15 @@ namespace ZeroPoint.Player
             }
             if (SettingsOpen) return;
 
-            if (kb != null)
-            {
-                if (kb.digit3Key.wasPressedThisFrame)
-                {
-                    IsWeaponEquipped = false;
-                    WeaponAnimation = RifleAnimation.None;
-                }
-                else if (kb.digit1Key.wasPressedThisFrame) IsWeaponEquipped = true;
-            }
-
-            // Esc releases the cursor. Clicking back in captures it again.
             var mouse = Mouse.current;
+            if (kb != null && kb.digit1Key.wasPressedThisFrame) SelectSlot(EquipmentSlot.Primary);
+            else if (kb != null && kb.digit2Key.wasPressedThisFrame) SelectSlot(EquipmentSlot.Secondary);
+            else if (kb != null && kb.digit3Key.wasPressedThisFrame) SelectSlot(EquipmentSlot.Melee);
+            else if (mouse != null && Cursor.lockState == CursorLockMode.Locked)
+                CycleSlot(mouse.scroll.ReadValue().y);
+
             var gamepad = Gamepad.current;
-            if (IsWeaponEquipped)
+            if (SelectedSlot == EquipmentSlot.Primary)
             {
                 bool reload = (kb != null && kb.fKey.wasPressedThisFrame)
                            || (gamepad != null && gamepad.buttonWest.wasPressedThisFrame);
