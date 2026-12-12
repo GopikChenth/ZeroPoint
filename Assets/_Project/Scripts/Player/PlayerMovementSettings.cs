@@ -42,6 +42,8 @@ namespace ZeroPoint.Player
         [Tooltip("Source-style acceleration (higher = snappier).")]
         public float groundAccel = 10f;
         public float groundFriction = 6f;
+        [Tooltip("Ground friction with movement input released. Does not affect slides or air movement.")]
+        [Min(0f)] public float releaseFriction = 24f;
         [Tooltip("Below this speed friction acts as if you were moving at this speed, so you stop crisply.")]
         public float stopSpeed = 1.9f;
         [Tooltip("Downward speed used to keep you glued to slopes and stairs.")]

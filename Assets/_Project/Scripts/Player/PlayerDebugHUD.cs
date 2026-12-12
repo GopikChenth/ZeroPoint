@@ -145,7 +145,8 @@ namespace ZeroPoint.Player
                         "Space at a high ledge = hang, Space again = climb, C or back = let go\n" +
                         "Bhop: jump again the moment you land, hold A or D and turn the mouse the same way\n" +
                         "R respawn · F1 auto-bhop · F2 hide help · F3 sample speed\n" +
-                        "1 M4 pose · 3 empty hands · V change view\n" +
+                        "1 equip HK416 · 3 empty hands · V change view\n" +
+                        "LMB fire animation · RMB aim · F reload · Shift+F tactical reload\n" +
                         "F4 aim settings · Esc free mouse</size>";
             }
 

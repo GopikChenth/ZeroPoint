@@ -17,8 +17,6 @@ namespace ZeroPoint.Player
             Off,
             [Tooltip("Only states tagged 'RootMotion' (vaults, melee...) move the player.")]
             ActionsOnly,
-            [Tooltip("Ground walk/run/sprint/crouch are driven by the animation too. Air, jumps and slides stay physics.")]
-            Locomotion,
         }
 
         public PlayerMotor motor;
@@ -37,7 +35,7 @@ namespace ZeroPoint.Player
         }
 
         [Header("Root motion")]
-        public RootMotionMode rootMotionMode = RootMotionMode.Locomotion;
+        public RootMotionMode rootMotionMode = RootMotionMode.ActionsOnly;
 
         [Header("Facing (third person; first person always faces the camera)")]
         public FacingMode thirdPersonFacing = FacingMode.FaceMovement;
@@ -65,7 +63,7 @@ namespace ZeroPoint.Player
         [Tooltip("Stay in the grounded animation this long after leaving the ground (stairs, small bumps).")]
         public float airborneDelay = 0.12f;
         [Tooltip("Animations play faster than normal to match movement, up to this multiplier.")]
-        public float maxAnimSpeed = 2f;
+        public float maxAnimSpeed = 2.5f;
 
         static readonly int MoveX = Animator.StringToHash("MoveX");
         static readonly int MoveZ = Animator.StringToHash("MoveZ");
@@ -116,56 +114,28 @@ namespace ZeroPoint.Player
             // Ground state with a short grace period so stairs don't flicker into the fall pose.
             _airTime = motor.IsGrounded ? 0f : _airTime + dt;
             bool grounded = _airTime < airborneDelay;
-            bool rootMotionGround = rootMotionMode == RootMotionMode.Locomotion && grounded && !motor.IsSliding && !motor.IsTraversing;
-
-            // Where the player wants to go, in world space (WASD is relative to the camera).
-            Vector2 wish = input.CurrentMove;
-            Vector3 wishWorld = Quaternion.Euler(0f, input.Yaw, 0f) * new Vector3(wish.x, 0f, wish.y);
-            Vector3 flatVelocity = motor.Velocity;
+            Vector3 flatVelocity = motor.ResolvedVelocity;
             flatVelocity.y = 0f;
-
-            UpdateFacing(dt, rootMotionGround ? wishWorld : flatVelocity, rootMotionGround ? 0.01f : 0.5f);
+            UpdateFacing(dt, flatVelocity, 0.5f);
 
             // Place the body first, so this frame's animation and foot IK start from the right spot.
             if (model)
                 model.SetPositionAndRotation(motor.InterpolatedPosition, Quaternion.Euler(0f, _facingYaw, 0f));
 
             Quaternion toBody = Quaternion.Euler(0f, -_facingYaw, 0f);
-            Vector2 move;
+            // Blend at the clip's native speed, then scale cadence for faster travel.
+            Vector3 local = toBody * flatVelocity;
+            Vector2 move = new Vector2(local.x, local.z);
+            float speed = move.magnitude;
             float animSpeed = 1f;
-
-            if (rootMotionGround)
+            if (speed > 0.01f)
             {
-                // Root motion: the stick/WASD chooses the clip blend, the clip decides the speed.
-                Vector3 localWish = toBody * wishWorld;
-                Vector2 w = new Vector2(localWish.x, localWish.z);
-                float mag = Mathf.Min(1f, w.magnitude);
-                move = Vector2.zero;
-                if (mag > 0.01f)
+                Vector2 dir = move / speed;
+                float top = TopSpeed(dir, motor.IsCrouching, motor.IsSprinting);
+                if (speed > top)
                 {
-                    Vector2 dir = w.normalized;
-                    bool sprint = input.SprintHeld && dir.y > 0.1f && !motor.IsCrouching;
-                    move = dir * TopSpeed(dir, motor.IsCrouching, sprint) * mag;
-                    // Tactical sprint: play (and therefore move) faster than a normal sprint.
-                    if (sprint && motor.IsTacticalSprinting)
-                        animSpeed = motor.settings.tacticalSprintSpeed / Mathf.Max(0.1f, motor.settings.sprintSpeed);
-                }
-            }
-            else
-            {
-                // Physics-driven: follow the motor's real velocity, speeding clips up instead of sliding feet.
-                Vector3 local = toBody * flatVelocity;
-                move = new Vector2(local.x, local.z);
-                float speed = move.magnitude;
-                if (speed > 0.01f)
-                {
-                    Vector2 dir = move / speed;
-                    float top = TopSpeed(dir, motor.IsCrouching, true);
-                    if (speed > top)
-                    {
-                        animSpeed = Mathf.Min(speed / top, maxAnimSpeed);
-                        move = dir * top;
-                    }
+                    animSpeed = Mathf.Min(speed / top, maxAnimSpeed);
+                    move = dir * top;
                 }
             }
 
@@ -243,7 +213,7 @@ namespace ZeroPoint.Player
                 _riflePose = RifleHoldPose.CreateWorldModel(model);
             }
             _riflePose?.SetVisible(showRifle);
-            if (showRifle) _riflePose?.Apply(Time.time);
+            if (showRifle && cameraRig) _riflePose?.Apply(input, cameraRig);
         }
     }
 }

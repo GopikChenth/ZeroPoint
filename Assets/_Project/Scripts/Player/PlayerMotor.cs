@@ -28,6 +28,8 @@ namespace ZeroPoint.Player
         public event Action TacticalSprintStarted;
 
         public Vector3 Velocity => _velocity;
+        /// <summary>Actual capsule travel per second on the last tick, for presentation only.</summary>
+        public Vector3 ResolvedVelocity { get; private set; }
         public float HorizontalSpeed => new Vector2(_velocity.x, _velocity.z).magnitude;
         public bool IsGrounded => _grounded;
         public bool IsCrouching => _crouching;
@@ -126,6 +128,7 @@ namespace ZeroPoint.Player
                 Tick(_input.ConsumeTickInput(), dt);
 
                 _currPos = transform.position;
+                ResolvedVelocity = (_currPos - _prevPos) / dt;
                 _currEye = _eyeHeight;
                 _accumulator -= dt;
             }
@@ -147,6 +150,7 @@ namespace ZeroPoint.Player
 
         void SnapInterpolation()
         {
+            ResolvedVelocity = Vector3.zero;
             _prevPos = _currPos = transform.position;
             _prevEye = _currEye = _eyeHeight;
         }
@@ -298,7 +302,7 @@ namespace ZeroPoint.Player
                     : _sprinting && _tacSprinting ? s.tacticalSprintSpeed
                     : _sprinting ? s.sprintSpeed
                     : s.walkSpeed;
-                ApplyFriction(s.groundFriction, dt);
+                ApplyFriction(wishAmount > 0.0001f ? s.groundFriction : s.releaseFriction, dt);
                 Accelerate(wishDir, maxSpeed * wishAmount, s.groundAccel, dt);
             }
         }

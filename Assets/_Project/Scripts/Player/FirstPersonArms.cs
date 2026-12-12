@@ -74,7 +74,7 @@ namespace ZeroPoint.Player
             if (showRifle && !_triedRiflePose)
             {
                 _triedRiflePose = true;
-                _riflePose = RifleHoldPose.CreateViewmodel(transform, _eyeLocal);
+                _riflePose = RifleHoldPose.CreateViewmodel(transform);
             }
             _riflePose?.SetVisible(showRifle);
             if (!show || !transform.parent) return;
@@ -98,7 +98,7 @@ namespace ZeroPoint.Player
             Quaternion q = Quaternion.Euler(_sway.x, _sway.y, _sway.y * 0.4f);
             transform.localRotation = q;
             transform.localPosition = q * -Vector3.Scale(_eyeLocal, transform.localScale) + offset;
-            if (showRifle) _riflePose?.Apply(Time.time);
+            if (showRifle) _riflePose?.Apply(cameraRig.input, cameraRig);
         }
     }
 }

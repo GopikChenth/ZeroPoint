@@ -30,6 +30,15 @@ namespace ZeroPoint.Player
         /// <summary>0 = hip, 1 = fully aimed in (smoothed).</summary>
         public float AimAmount => _aim;
 
+        internal Vector3 CrosshairTarget(out Ray ray)
+        {
+            ray = _cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
+            int mask = settings.collision.mask & ~(1 << motor.gameObject.layer);
+            return Physics.Raycast(ray, out RaycastHit hit, _cam.farClipPlane, mask, QueryTriggerInteraction.Ignore)
+                ? hit.point
+                : ray.GetPoint(_cam.farClipPlane);
+        }
+
         Camera _cam;
         float _fovBoost, _roll, _dip, _dipVel, _aim, _trauma, _bobPhase, _bobAmp, _time, _seed;
         float _camDist = -1f;

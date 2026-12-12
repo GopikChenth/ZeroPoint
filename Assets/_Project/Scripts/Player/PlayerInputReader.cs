@@ -29,6 +29,8 @@ namespace ZeroPoint.Player
         public PlayerAimSettings AimSettings { get; private set; }
         public bool SettingsOpen { get; private set; }
         public bool IsWeaponEquipped { get; private set; }
+        internal RifleAnimation WeaponAnimation { get; private set; }
+        internal float WeaponAnimationStart { get; private set; }
 
         InputAction _move, _lookMouse, _lookStick, _jump, _crouch, _sprint, _reset, _aim;
         bool _jumpLatched, _crouchLatched, _sprintLatched, _discardMouseDelta;
@@ -104,12 +106,30 @@ namespace ZeroPoint.Player
 
             if (kb != null)
             {
-                if (kb.digit3Key.wasPressedThisFrame) IsWeaponEquipped = false;
+                if (kb.digit3Key.wasPressedThisFrame)
+                {
+                    IsWeaponEquipped = false;
+                    WeaponAnimation = RifleAnimation.None;
+                }
                 else if (kb.digit1Key.wasPressedThisFrame) IsWeaponEquipped = true;
             }
 
             // Esc releases the cursor. Clicking back in captures it again.
             var mouse = Mouse.current;
+            var gamepad = Gamepad.current;
+            if (IsWeaponEquipped)
+            {
+                bool reload = (kb != null && kb.fKey.wasPressedThisFrame)
+                           || (gamepad != null && gamepad.buttonWest.wasPressedThisFrame);
+                bool fire = (Cursor.lockState == CursorLockMode.Locked && mouse != null && mouse.leftButton.wasPressedThisFrame)
+                         || (gamepad != null && gamepad.rightTrigger.wasPressedThisFrame);
+                if (reload || fire)
+                {
+                    WeaponAnimation = reload ? (SprintHeld ? RifleAnimation.TacticalReload : RifleAnimation.Reload)
+                                             : RifleAnimation.Fire;
+                    WeaponAnimationStart = Time.time;
+                }
+            }
             if (kb != null && kb.escapeKey.wasPressedThisFrame) LockCursor(false);
             else if (mouse != null && mouse.leftButton.wasPressedThisFrame && Cursor.lockState != CursorLockMode.Locked) LockCursor(true);
 

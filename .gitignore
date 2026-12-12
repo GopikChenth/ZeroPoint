@@ -66,3 +66,7 @@ __pycache__/
 # Locally supplied M4 model
 /Assets/_Project/Art/Weapons/Resources/M4_Carbine.fbx
 /Assets/_Project/Art/Weapons/Resources/M4_Carbine.fbx.meta
+
+# External source assets
+/SourceArt/Character/External Weapons/
+/SourceArt/Character/External animations/

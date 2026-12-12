@@ -224,7 +224,7 @@ namespace ZeroPoint.EditorTools
                 runFwd = Measured(Clip("Anim_Run_Fwd"), false, 3.7f),
                 runBwd = Measured(Clip("Anim_Run_Bwd"), false, 3.2f),
                 runSide = Mathf.Max(Measured(Clip("Anim_Run_Left"), true, 4.5f), Measured(Clip("Anim_Run_Right"), true, 4.5f)),
-                sprintFwd = Measured(Clip("Anim_Sprint_Fwd"), false, 6.2f),
+                sprintFwd = 5.20606f, // Keep the authored sprint speed when reusing the run loop.
                 crouchFwd = Measured(Clip("Anim_Crouch_Walk"), false, 1.4f),
                 vaultLength = vault ? vault.length : 0f,
                 mantleLength = mantle ? mantle.length : 0f,
@@ -246,7 +246,6 @@ namespace ZeroPoint.EditorTools
             var runB = Clip("Anim_Run_Bwd");
             var runL = Clip("Anim_Run_Left");
             var runR = Clip("Anim_Run_Right");
-            var sprint = Clip("Anim_Sprint_Fwd");
             var crouchIdle = Clip("Anim_Crouch_Idle");
             var crouchWalk = Clip("Anim_Crouch_Walk");
             var fall = Clip("Anim_Fall_Loop");
@@ -299,10 +298,13 @@ namespace ZeroPoint.EditorTools
             if (runB) loco.AddChild(runB, new Vector2(0, -sp.runBwd));
             if (runL) loco.AddChild(runL, new Vector2(-sp.runSide, 0));
             if (runR) loco.AddChild(runR, new Vector2(sp.runSide, 0));
-            if (sprint) loco.AddChild(sprint, new Vector2(0, sp.sprintFwd));
+            loco.AddChild(runF, new Vector2(0, sp.sprintFwd));
+            var standingClips = loco.children;
+            standingClips[standingClips.Length - 1].timeScale = sp.sprintFwd / sp.runFwd;
+            loco.children = standingClips;
             locoState.speedParameterActive = true;
             locoState.speedParameter = "AnimSpeed";
-            locoState.tag = "Locomotion";   // root motion in Locomotion mode
+            locoState.tag = "Locomotion";
             locoState.iKOnFeet = true;
 
             // Crouch: only a forward crouch walk exists, so it is reused (reversed for backwards).

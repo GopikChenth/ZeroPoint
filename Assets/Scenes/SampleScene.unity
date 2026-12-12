@@ -3037,7 +3037,7 @@ MonoBehaviour:
   cameraRig: {fileID: 330585548}
   animator: {fileID: 302725777}
   model: {fileID: 302725776}
-  rootMotionMode: 2
+  rootMotionMode: 1
   thirdPersonFacing: 1
   turnSmoothTime: 0.1
   maxTurnSpeed: 900
@@ -3051,7 +3051,7 @@ MonoBehaviour:
   ledgeClimbClipLength: 0.90000004
   moveDampTime: 0.08
   airborneDelay: 0.12
-  maxAnimSpeed: 2
+  maxAnimSpeed: 2.5
 --- !u!114 &2011568494
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3093,6 +3093,7 @@ MonoBehaviour:
     crouchSpeed: 2.6
     groundAccel: 10
     groundFriction: 6
+    releaseFriction: 24
     stopSpeed: 1.9
     groundStickSpeed: 5
     groundCheckDistance: 0.08

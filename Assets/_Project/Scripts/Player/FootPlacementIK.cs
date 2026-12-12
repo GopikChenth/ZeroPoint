@@ -31,7 +31,18 @@ namespace ZeroPoint.Player
         [Tooltip("How fast IK blends in on landing / out when airborne (per second).")]
         public float weightSpeed = 8f;
 
+        [Tooltip("Maximum horizontal correction for a planted foot, in metres. Zero disables it.")]
+        [Range(0f, 0.1f)] public float plantCorrection = 0.045f;
         public bool debugDraw;
+
+        struct Plant
+        {
+            public Collider surface;
+            public Vector3 localPoint;
+        }
+        Plant _left, _right;
+
+        void OnDisable() => _left = _right = default;
 
         Animator _anim;
         float _weight, _pelvis, _offsetL, _offsetR;
@@ -51,13 +62,14 @@ namespace ZeroPoint.Player
             _weight = Mathf.MoveTowards(_weight, grounded ? 1f : 0f, weightSpeed * dt);
             if (_weight <= 0.001f)
             {
+                _left = _right = default;
                 _pelvis = _offsetL = _offsetR = 0f;
                 return;
             }
 
             float groundY = transform.position.y;
-            Solve(AvatarIKGoal.LeftFoot, _anim.leftFeetBottomHeight, groundY, dt, ref _offsetL, out Vector3 lPos, out Quaternion lRot);
-            Solve(AvatarIKGoal.RightFoot, _anim.rightFeetBottomHeight, groundY, dt, ref _offsetR, out Vector3 rPos, out Quaternion rRot);
+            Solve(AvatarIKGoal.LeftFoot, _anim.leftFeetBottomHeight, groundY, dt, ref _offsetL, ref _left, out Vector3 lPos, out Quaternion lRot);
+            Solve(AvatarIKGoal.RightFoot, _anim.rightFeetBottomHeight, groundY, dt, ref _offsetR, ref _right, out Vector3 rPos, out Quaternion rRot);
 
             // Drop the hips so the lower foot can reach its step (never raise them).
             float targetPelvis = Mathf.Min(_offsetL, _offsetR, 0f);
@@ -68,7 +80,7 @@ namespace ZeroPoint.Player
             Apply(AvatarIKGoal.RightFoot, rPos, rRot);
         }
 
-        void Solve(AvatarIKGoal goal, float feetBottom, float groundY, float dt, ref float offset, out Vector3 pos, out Quaternion rot)
+        void Solve(AvatarIKGoal goal, float feetBottom, float groundY, float dt, ref float offset, ref Plant plant, out Vector3 pos, out Quaternion rot)
         {
             Vector3 animPos = _anim.GetIKPosition(goal);
             Quaternion animRot = _anim.GetIKRotation(goal);
@@ -87,6 +99,25 @@ namespace ZeroPoint.Player
 
             offset = Mathf.Lerp(offset, target, 1f - Mathf.Exp(-footSmoothing * dt));
             pos = animPos + Vector3.up * offset;
+
+            // Hold only the contact portion of the stride. Fade out on toe-off
+            // and bound the correction so a pivot cannot drag the leg behind.
+            if (plantCorrection <= 0f || !hit.collider || lift >= 0.06f ||
+                (motor && (!motor.IsGrounded || motor.IsSliding || motor.IsTraversing)))
+                plant = default;
+            else if (plant.surface != hit.collider)
+            {
+                plant.surface = hit.collider;
+                plant.localPoint = hit.transform.InverseTransformPoint(pos);
+            }
+            else
+            {
+                Vector3 delta = hit.transform.TransformPoint(plant.localPoint) - pos;
+                delta.y = 0f;
+                if (delta.sqrMagnitude > 0.25f) plant = default;
+                else pos += Vector3.ClampMagnitude(delta, plantCorrection) *
+                            (1f - Mathf.InverseLerp(0.015f, 0.06f, lift));
+            }
 
             float tilt = alignToSlope ? 1f - Mathf.Clamp01(lift / Mathf.Max(0.01f, liftForNoTilt)) : 0f;
             rot = Quaternion.Slerp(animRot, Quaternion.FromToRotation(Vector3.up, normal) * animRot, tilt);
