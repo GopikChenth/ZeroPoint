@@ -14,7 +14,7 @@ namespace ZeroPoint.Player
     public class PlayerInputReader : MonoBehaviour
     {
         [Header("Loadout")]
-        [SerializeField] SecondaryType secondary = SecondaryType.Pistol;
+        [SerializeField] SecondaryType secondary = SecondaryType.RocketLauncher;
         public SecondaryType Secondary => secondary;
 
         [Header("Look")]

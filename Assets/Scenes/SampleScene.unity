@@ -3167,6 +3167,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e1fca3c5f541d9040bf83b42a711b9a2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ZeroPoint.Player.PlayerInputReader
+  secondary: 1
   mouseSensitivity: 0.08
   gamepadLookSpeed: 220
   invertY: 0
