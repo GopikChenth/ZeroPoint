@@ -47,6 +47,17 @@ namespace ZeroPoint.Player
         public float FacingYaw => _facingYaw;
 
         public const float TacticalBlendSpeed = 6.6f;
+        public const float JogBlendSpeed = 5f;
+        public const float CrouchBlendSpeed = 2.6f;
+        static readonly int BodySet = Animator.StringToHash("BodySet");
+
+        int BodyMotionSet()
+        {
+            if (cameraRig && cameraRig.viewMode == PlayerCameraRig.ViewMode.FirstPerson) return 0;
+            if (input.SelectedSlot == EquipmentSlot.Melee) return 1;
+            if (input.SelectedSlot == EquipmentSlot.Secondary && input.Secondary == SecondaryType.Pistol) return 3;
+            return 2; // Primary and launcher use the two-handed set.
+        }
 
         [Header("Blend tree speeds (m/s) - filled in by the setup tool")]
         public float standForwardTop = 5.2f;   // sprint
@@ -130,9 +141,25 @@ namespace ZeroPoint.Player
             // Blend at the clip's native speed, then scale cadence for faster travel.
             Vector3 local = toBody * flatVelocity;
             Vector2 move = new Vector2(local.x, local.z);
+            int bodySet = BodyMotionSet();
+            animator.SetFloat(BodySet, bodySet);
             float speed = move.magnitude;
             float animSpeed = 1f;
-            if (speed > 0.01f)
+            if (bodySet != 0 && motor.IsCrouching)
+            {
+                move = Vector2.ClampMagnitude(move, CrouchBlendSpeed);
+                animSpeed = Mathf.Clamp(speed / CrouchBlendSpeed, 1f, maxAnimSpeed);
+            }
+            else if (bodySet != 0 && speed > 0.01f)
+            {
+                // W selects the walk even at full stick. Both sprint modes use
+                // the kit's jog, with cadence driven by resolved ground travel.
+                float radius = motor.IsSprinting ? JogBlendSpeed : 3f;
+                float nativeSpeed = motor.IsSprinting ? 6f : 3f;
+                move = Vector2.ClampMagnitude(move, radius);
+                animSpeed = Mathf.Clamp(speed / nativeSpeed, 1f, maxAnimSpeed);
+            }
+            else if (speed > 0.01f)
             {
                 Vector2 dir = move / speed;
                 float top = TopSpeed(dir, motor.IsCrouching, motor.IsSprinting);

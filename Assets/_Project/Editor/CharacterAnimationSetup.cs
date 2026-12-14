@@ -147,8 +147,10 @@ namespace ZeroPoint.EditorTools
                 bool motorRelative = traversalClip && ueSkeleton;
                 c.lockRootHeightY = !traversalClip || motorRelative; // bake vertical motion (keeps crouch height)
                 c.keepOriginalPositionY = true;
-                c.lockRootPositionXZ = motorRelative;   // otherwise extract travel so the clip plays in place
-                c.keepOriginalPositionXZ = motorRelative;
+                bool inPlace = motorRelative || name.StartsWith("Anim_Unarmed_") ||
+                    name.StartsWith("Anim_Rifle_") || name.StartsWith("Anim_Pistol_") || name == "Anim_TPS_Slide";
+                c.lockRootPositionXZ = inPlace;
+                c.keepOriginalPositionXZ = inPlace;
                 imp.clipAnimations = new[] { c };
                 imp.SaveAndReimport();
                 Debug.Log($"[Zero_Point] Imported {name} ({(ueSkeleton ? "Blender/UE skeleton" : "Mixamo skeleton")}, {(c.loopTime ? "loops" : "plays once")})");
@@ -261,14 +263,92 @@ namespace ZeroPoint.EditorTools
             tree.children = children.ToArray();
         }
 
+        // Keep the original first-person shadow motion at 0. The other branches
+        // share MoveX/Z but have independent full-body poses for each loadout.
+        static void SetBodyMotions(AnimatorController ctrl, ClipSpeeds sp)
+        {
+            var states = ctrl.layers[0].stateMachine.states;
+            var standing = states.Single(s => s.state.name == "Locomotion").state;
+            var slide = states.Single(s => s.state.name == "Slide").state;
+            var assets = AssetDatabase.LoadAllAssetsAtPath(ControllerPath).OfType<BlendTree>().ToList();
+            BlendTree Tree(string name, bool directional = false)
+            {
+                var t = assets.FirstOrDefault(x => x.name == name);
+                if (!t)
+                {
+                    t = new BlendTree { name = name, hideFlags = HideFlags.HideInHierarchy };
+                    AssetDatabase.AddObjectToAsset(t, ctrl);
+                }
+                t.blendType = directional ? BlendTreeType.FreeformDirectional2D : BlendTreeType.Simple1D;
+                t.blendParameter = directional ? "MoveX" : "BodySet";
+                t.blendParameterY = "MoveZ";
+                t.useAutomaticThresholds = false;
+                EditorUtility.SetDirty(t);
+                return t;
+            }
+            if (!ctrl.parameters.Any(p => p.name == "BodySet"))
+                ctrl.AddParameter("BodySet", AnimatorControllerParameterType.Float);
+            AnimationClip BodyClip(string suffix)
+            {
+                string name = "ZeroPoint/Anim_ZP_" + suffix;
+                return Clip(name) ?? throw new FileNotFoundException(name);
+            }
+
+            BlendTree Directional(string group, bool low)
+            {
+                string prefix = group + (low ? "_Crouch_" : "_");
+                var tree = Tree((low ? "TPS Crouch " : "TPS ") + group, true);
+                var clips = new List<ChildMotion>();
+                void Add(string suffix, Vector2 position)
+                {
+                    clips.Add(new ChildMotion { motion = BodyClip(prefix + suffix), position = position,
+                        timeScale = 1, directBlendParameter = "MoveX" });
+                }
+                Add("Idle", Vector2.zero);
+                foreach (var (dir, axis) in new[] { ("Fwd", Vector2.up), ("Bwd", Vector2.down),
+                                                   ("Left", Vector2.left), ("Right", Vector2.right) })
+                {
+                    Add("Walk_" + dir, axis * (low ? PlayerAnimator.CrouchBlendSpeed : 3f));
+                    if (!low) Add("Run_" + dir, axis * PlayerAnimator.JogBlendSpeed);
+                }
+                tree.children = clips.ToArray();
+                return tree;
+            }
+
+            void SetBranches(AnimatorState state, string name, System.Func<string, Motion> motion)
+            {
+                var sets = Tree(name);
+                var original = state.motion == sets ? sets.children[0].motion : state.motion;
+                if (state == standing) SetLocomotion((BlendTree)original, sp);
+                var groups = new[] { "", "Unarmed", "Rifle", "Pistol" };
+                sets.children = groups.Select((group, i) => new ChildMotion {
+                    motion = i == 0 ? original : motion(group), threshold = i,
+                    timeScale = 1, directBlendParameter = "BodySet"
+                }).ToArray();
+                state.motion = sets;
+                EditorUtility.SetDirty(state);
+            }
+
+            SetBranches(standing, "Standing Sets", group => Directional(group, false));
+            SetBranches(states.Single(s => s.state.name == "Crouch").state, "Crouch Sets", group => Directional(group, true));
+            SetBranches(states.Single(s => s.state.name == "Fall").state, "Fall Sets", group => BodyClip(group + "_Jump_Fall_Loop"));
+            var slides = Tree("Slide Sets");
+            var tpsSlide = BodyClip("Slide");
+            slides.children = new[] {
+                new ChildMotion { motion = Clip("Anim_Slide"), timeScale = 1, directBlendParameter = "BodySet" },
+                new ChildMotion { motion = tpsSlide, threshold = 1, timeScale = tpsSlide.length / 0.55f, directBlendParameter = "BodySet" }
+            };
+            slide.motion = slides;
+            EditorUtility.SetDirty(slide);
+        }
+
         [MenuItem("Zero_Point/Animation Steps/Refresh Standing Locomotion")]
         public static void RefreshStandingLocomotion()
         {
             var ctrl = AssetDatabase.LoadAssetAtPath<AnimatorController>(ControllerPath);
-            var tree = (BlendTree)ctrl.layers[0].stateMachine.states.Single(s => s.state.name == "Locomotion").state.motion;
-            SetLocomotion(tree, MeasureClipSpeeds());
-            EditorUtility.SetDirty(tree);
-            AssetDatabase.SaveAssetIfDirty(tree);
+            SetBodyMotions(ctrl, MeasureClipSpeeds());
+            EditorUtility.SetDirty(ctrl);
+            AssetDatabase.SaveAssetIfDirty(ctrl);
         }
 
         [MenuItem("Zero_Point/Animation Steps/3 Build Animator Controller", priority = 42)]
@@ -278,7 +358,6 @@ namespace ZeroPoint.EditorTools
             var crouchIdle = Clip("Anim_Crouch_Idle");
             var crouchWalk = Clip("Anim_Crouch_Walk");
             var fall = Clip("Anim_Fall_Loop");
-            var slide = Clip("Anim_Slide");
 
             if (!idle || !crouchIdle || !fall)
             {
@@ -318,7 +397,6 @@ namespace ZeroPoint.EditorTools
             loco.blendParameter = "MoveX";
             loco.blendParameterY = "MoveZ";
             loco.useAutomaticThresholds = false;
-            SetLocomotion(loco, sp);
             locoState.speedParameterActive = true;
             locoState.speedParameter = "AnimSpeed";
             locoState.tag = "Locomotion";
@@ -350,9 +428,9 @@ namespace ZeroPoint.EditorTools
             var fallState = sm.AddState("Fall");
             fallState.motion = fall;
 
-            // Slide plays once and holds its low pose; falls back to the crouch pose if the clip is missing.
+            // Both slides play once and hold the low pose until the motor exits.
             var slideState = sm.AddState("Slide");
-            slideState.motion = slide ? slide : crouchIdle;
+            SetBodyMotions(ctrl, sp);
 
             // Vault / mantle: proper clips if downloaded (Anim_Vault / Anim_Mantle), placeholder poses otherwise.
             var vaultClip = Clip("Anim_Vault");
