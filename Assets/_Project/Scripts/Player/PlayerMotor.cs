@@ -202,7 +202,7 @@ namespace ZeroPoint.Player
             }
 
             UpdateGround();
-            bool canJump = _grounded && IsWalkable(_groundNormal);
+            bool canJump = _grounded;
             _coyote = canJump ? s.coyoteTime : _coyote - dt;
 
             // Uses last tick's crouch state, so pressing crouch while sprinting can start a slide.
@@ -287,11 +287,11 @@ namespace ZeroPoint.Player
             {
                 float radius = _cc.radius;
                 float reach = settings.groundCheckDistance + _cc.skinWidth;
-                float minSupportY = Mathf.Cos(61f * Mathf.Deg2Rad);
+                float minSupportY = Mathf.Cos(settings.slopeLimit * Mathf.Deg2Rad);
                 Vector3 center = transform.position + Vector3.up * radius;
                 if (Physics.Raycast(center, Vector3.down, out var support, radius / minSupportY + reach,
                     collisionMask, QueryTriggerInteraction.Ignore) &&
-                    support.normal.y >= minSupportY &&
+                    IsWalkable(support.normal) &&
                     support.distance <= radius / support.normal.y + reach)
                 {
                     _grounded = true;
@@ -680,12 +680,6 @@ namespace ZeroPoint.Player
             {
                 // Follow the slope at full speed, and push down a little to stick to stairs/slopes.
                 Vector3 flat = new Vector3(_velocity.x, 0f, _velocity.z);
-                if (settings.directMovement && !IsWalkable(_groundNormal))
-                {
-                    // Allow stopping, crossing and descending, without climbing the ramp.
-                    flat = RemoveUphill(flat, _groundNormal);
-                    _velocity = flat;
-                }
                 Vector3 along = settings.directMovement
                     ? flat - Vector3.up * (Vector3.Dot(flat, _groundNormal) / _groundNormal.y)
                     : Vector3.ProjectOnPlane(flat, _groundNormal);
@@ -728,8 +722,10 @@ namespace ZeroPoint.Player
             Vector3 n = hit.normal;
             bool walkable = IsWalkable(n);
 
-            // Never redirect falling speed into sideways velocity on a ramp.
-            if (_grounded || (settings.directMovement && n.y >= 0f))
+            // Walkable landings stop the fall. On steep faces keep the full normal
+            // so the projection below converts gravity into downhill motion.
+            if (settings.directMovement && walkable) return;
+            if (_grounded)
             {
                 if (walkable) return;
                 // Ignore the faces of steps the controller is about to climb.

@@ -181,20 +181,36 @@ public static class MovementRegression
 
     static void CheckRamps()
     {
-        foreach (int angle in new[] { 0, 15, 30, 44, 55, 60 })
+        foreach (int angle in new[] { 0, 15, 30, 44, 47, 55, 60, 70 })
         {
             Setup(1, 1, 6);
             obstacle.transform.rotation = Quaternion.Euler(-angle, 0, 0);
             obstacle.transform.position = Vector3.up * 10 - obstacle.transform.up * 0.25f;
             obstacle.GetComponent<BoxCollider>().size = new Vector3(80, 0.5f, 80);
             motor.Teleport(Vector3.up * 11.5f, 0);
+            if (angle > motor.settings.slopeLimit)
+            {
+                Step(32);
+                Vector3 start = motor.transform.position;
+                Step(16);
+                Vector3 end = motor.transform.position;
+                Check(!motor.IsGrounded && end.y < start.y && end.z < start.z - 0.25f,
+                    $"slide from rest {angle}");
+                Drive(new PlayerInputState { Move = Vector2.up, JumpPressed = true }, 8);
+                Check(motor.transform.position.y < end.y && motor.transform.position.z < end.z,
+                    $"no steep jump climbing {angle}");
+                Step(100);
+                Check(motor.IsGrounded && motor.transform.position.y < 0.1f && motor.HorizontalSpeed < 0.01f,
+                    $"stop on flat ground {angle}");
+                continue;
+            }
             Step(64);
             Vector3 landed = motor.transform.position;
             Step(64);
             Check(motor.IsGrounded && Mathf.Abs(landed.z) < 0.05f &&
                 Vector3.Distance(landed, motor.transform.position) < 0.005f, $"stable landing {angle}");
             Drive(new PlayerInputState { Move = Vector2.up }, 32);
-            Check(angle > motor.settings.slopeLimit ? motor.transform.position.z < 0.05f : motor.transform.position.z > 1f,
+            Check(motor.transform.position.z > 1f,
                 $"uphill limit {angle}");
             var downhill = RunInput;
             downhill.Yaw = 180;
@@ -228,11 +244,6 @@ public static class MovementRegression
                 motor.HorizontalSpeed < 0.01f, $"jump into ramp {angle}");
             Step(32);
             Check(Vector3.Distance(contact, motor.transform.position) < 0.03f, $"no uphill carry {angle}");
-            if (angle > motor.settings.slopeLimit)
-            {
-                Drive(new PlayerInputState { Move = Vector2.up, JumpPressed = true }, 64);
-                Check(motor.transform.position.y <= contact.y + 0.03f, $"no steep jump climbing {angle}");
-            }
 
             motor.Teleport(new Vector3(0, 0, -4.25f), 0);
             Drive(RunInput, 27);
@@ -244,7 +255,7 @@ public static class MovementRegression
                 motor.HorizontalSpeed <= motor.settings.moveAcceleration * motor.TickDelta + 0.01f,
                 $"held sprint landing {angle}");
             Drive(RunInput, 16);
-            Check(angle > motor.settings.slopeLimit ? motor.HorizontalSpeed < 0.01f : motor.HorizontalSpeed > 7f,
+            Check(motor.HorizontalSpeed > 7f,
                 $"held sprint recovery {angle}");
         }
     }
