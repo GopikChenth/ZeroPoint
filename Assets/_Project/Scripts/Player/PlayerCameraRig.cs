@@ -155,7 +155,7 @@ namespace ZeroPoint.Player
             float idle = 1f - 0.7f * Mathf.Clamp01(speed / 3f);
             float swayPitch = c.sway.idleSwayAngle * idle * Mathf.Sin(_time * 2f * Mathf.PI * c.sway.idleSwayFrequency);
             float swayYaw = c.sway.idleSwayAngle * 0.6f * idle * Mathf.Sin(_time * 2f * Mathf.PI * c.sway.idleSwayFrequency * 0.71f + 1.3f);
-            bool onFeet = motor.IsGrounded && !motor.IsSliding && !motor.IsTraversing;
+            bool onFeet = motor.IsGrounded && !motor.IsSliding && !motor.IsTraversing && !motor.IsDodging;
             float targetBob = onFeet ? c.sway.moveBobHeight * Mathf.Clamp01(speed / 5f) : 0f;
             _bobAmp = Mathf.Lerp(_bobAmp, targetBob, 1f - Mathf.Exp(-8f * dt));
             if (onFeet) _bobPhase += speed * c.sway.moveBobFrequencyPerMps * 2f * Mathf.PI * dt;

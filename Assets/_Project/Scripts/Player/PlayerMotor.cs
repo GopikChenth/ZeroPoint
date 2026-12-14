@@ -34,6 +34,14 @@ namespace ZeroPoint.Player
         public bool IsGrounded => _grounded;
         public bool IsCrouching => _crouching;
         public bool IsSliding => _sliding;
+        public bool IsDodging => _dodgeTime > 0f;
+        public bool IsDiving { get; private set; }
+        public Vector2 DodgeAxis { get; private set; }
+        public float DodgeYaw { get; private set; }
+        public float DodgeProgress => 1f - Mathf.Clamp01(_dodgeTime / DodgeDuration);
+        float DodgeDuration => IsDiving ? 0.88f : 0.64f;
+        float _dodgeTime, _dodgeCooldown;
+        Vector3 _dodgeDirection;
         public bool IsSprinting => _sprinting;
         public bool IsTacticalSprinting => _tacSprinting;
         /// <summary>0..1, tactical sprint needs a full charge to start.</summary>
@@ -152,6 +160,8 @@ namespace ZeroPoint.Player
             _groundNormal = Vector3.up;
             _grounded = _sprinting = _sliding = _crouchBlocked = _tacSprinting = false;
             _jumpBuffer = _coyote = _slideCooldown = _slideTime = _fallSpeed = 0f;
+            _dodgeTime = _dodgeCooldown = 0f;
+            IsDiving = false;
             _simTime = _tacTime = _accumulator = _alpha = 0f;
             _lastSprintPressTime = float.NegativeInfinity;
             _tacCharge = 1f;
@@ -191,6 +201,7 @@ namespace ZeroPoint.Player
             _simTime += dt;
             _jumpBuffer = input.JumpPressed ? s.jumpBufferTime : _jumpBuffer - dt;
             _slideCooldown -= dt;
+            _dodgeCooldown -= dt;
             _travCooldown -= dt;
 
             // Mantles, vaults and ledge hangs move along their own path and ignore normal movement.
@@ -202,6 +213,41 @@ namespace ZeroPoint.Player
             }
 
             UpdateGround();
+            if (!_grounded) _dodgeTime = 0f;
+            if (input.DodgePressed && _grounded && !_sliding && !_crouching &&
+                _dodgeCooldown <= 0f && !input.JumpPressed && !input.CrouchPressed)
+            {
+                Vector2 axis = input.Move;
+                DodgeAxis = axis.sqrMagnitude < 0.01f ? Vector2.up :
+                    Mathf.Abs(axis.x) > Mathf.Abs(axis.y) ? Vector2.right * Mathf.Sign(axis.x)
+                    : Vector2.up * Mathf.Sign(axis.y);
+                DodgeYaw = input.Yaw;
+                _dodgeDirection = yawRot * new Vector3(DodgeAxis.x, 0f, DodgeAxis.y);
+                IsDiving = input.SprintHeld;
+                _dodgeTime = DodgeDuration;
+                _dodgeCooldown = DodgeDuration + 0.35f;
+                StopSprinting();
+                Crouch();
+            }
+            if (IsDodging)
+            {
+                _jumpBuffer = 0f;
+                _coyote = 0f;
+                // Integrate a smooth speed envelope over this tick, including the last fraction.
+                float t0 = DodgeProgress;
+                _dodgeTime = Mathf.Max(0f, _dodgeTime - dt);
+                float t1 = DodgeProgress;
+                float travel = (IsDiving ? 4f : 2.6f) * (Mathf.SmoothStep(0, 1, t1) - Mathf.SmoothStep(0, 1, t0));
+                _velocity = _dodgeDirection * (travel / dt);
+                Move(dt);
+                if (!IsDodging)
+                {
+                    _velocity = Vector3.zero;
+                    if (!input.CrouchHeld) TryStand();
+                }
+                UpdateEye(dt);
+                return;
+            }
             bool canJump = _grounded;
             _coyote = canJump ? s.coyoteTime : _coyote - dt;
 

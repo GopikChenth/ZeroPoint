@@ -155,7 +155,7 @@ namespace ZeroPoint.Player
             if (showHelp)
             {
                 text += "\n\n<size=14>" +
-                        "WASD move · Mouse look · Space jump\n" +
+                        "WASD move · Mouse look · Space jump · Q roll · Shift + Q dive roll\n" +
                         "Shift sprint · double-tap Shift = tactical sprint · C or Ctrl crouch\n" +
                         (motor.settings.slideInputMode == SlideInputMode.Hold
                             ? "Hold C while sprinting = slide (release to stand) · Shift mid-slide = slide cancel\n"

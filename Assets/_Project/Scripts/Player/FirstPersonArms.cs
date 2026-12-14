@@ -37,7 +37,9 @@ namespace ZeroPoint.Player
         Renderer[] _renderers;
         Vector3 _eyeLocal;
         Vector2 _sway;
-        float _stride, _sprint;
+        float _stride, _sprint, _tactical, _air, _landing, _switch, _slide;
+        EquipmentSlot _shownSlot;
+        bool _wasAirborne;
         // Both exported rigs have the same clavicle and arm hierarchy.
         readonly System.Collections.Generic.List<(Transform body, Transform view, Vector3 rest)> _armPairs = new();
         bool _wasTraversing;
@@ -112,7 +114,14 @@ namespace ZeroPoint.Player
             }
             var motor = show ? cameraRig.motor : null;
             bool traversal = motor && motor.IsTraversing;
-            bool equipped = show && transform.parent && cameraRig.input && !traversal;
+            bool rolling = motor && motor.IsDodging;
+            if (show && cameraRig.input)
+            {
+                var slot = cameraRig.input.SelectedSlot;
+                if (_shownSlot != 0 && _shownSlot != slot) _switch = 1f;
+                _shownSlot = slot;
+            }
+            bool equipped = show && transform.parent && cameraRig.input && !traversal && !rolling;
             bool showRifle = equipped && cameraRig.input.SelectedSlot == EquipmentSlot.Primary;
             bool showSecondary = equipped && cameraRig.input.SelectedSlot == EquipmentSlot.Secondary;
             if (showSecondary) _secondaryPose.Show(transform, cameraRig.input.Secondary, viewmodel: true);
@@ -129,7 +138,8 @@ namespace ZeroPoint.Player
             {
                 _hasLook = false;
                 _sway = Vector2.zero;
-                _stride = _sprint = 0f;
+                _stride = _sprint = _air = _tactical = _slide = _switch = _landing = 0f;
+                _wasAirborne = false;
                 FollowTraversal(motor);
                 return;
             }
@@ -155,7 +165,7 @@ namespace ZeroPoint.Player
             float motion = cameraRig.input ? cameraRig.input.AimSettings.CameraMotion : 1f;
             float weight = motion * Mathf.Lerp(0.6f, 0.08f, aim);
             float k = 1f - Mathf.Exp(-12f * dt);
-            float pace = motor && motor.IsGrounded && !motor.IsSliding
+            float pace = motor && motor.IsGrounded && !motor.IsSliding && !rolling
                 ? Mathf.Clamp01(motor.HorizontalSpeed / Mathf.Max(0.1f, motor.settings.sprintSpeed)) : 0f;
             _stride = Mathf.Lerp(_stride, pace, k);
             _sprint = Mathf.Lerp(_sprint, motor && motor.IsSprinting && showRifle ? 1f : 0f, k);
@@ -164,7 +174,24 @@ namespace ZeroPoint.Player
                 -Mathf.Sin(phase) * 0.006f, 0f) * (_stride * motion * (1f - aim));
             float lower = _sprint * (1f - aim);
             travel.y -= lower * 0.035f;
-            Quaternion q = Quaternion.Euler(_sway.x * weight + lower * 7f, _sway.y * weight, _sway.y * weight * 0.25f);
+            // These offsets belong to the overlay only. The world camera stays level.
+            bool airborne = motor && !motor.IsGrounded;
+            if (_wasAirborne && !airborne) _landing = 1f;
+            _wasAirborne = airborne;
+            _landing = Mathf.MoveTowards(_landing, 0f, dt * 5f);
+            _switch = Mathf.MoveTowards(_switch, 0f, dt * 3f);
+            _slide = Mathf.Lerp(_slide, motor && motor.IsSliding ? 1f : 0f, k);
+            _air = Mathf.Lerp(_air, airborne ? Mathf.Clamp(motor.Velocity.y / 6f, -1f, 1f) : 0f, k);
+            _tactical = Mathf.Lerp(_tactical, motor && motor.IsTacticalSprinting ? 1f : 0f, k);
+            float dip = Mathf.SmoothStep(0f, 1f, _switch);
+            float roll = rolling ? Mathf.Sin(Mathf.PI * motor.DodgeProgress) : 0f;
+            float effect = motion * (1f - aim);
+            travel += new Vector3(-0.03f * _tactical, 0.065f * _tactical - 0.04f * _slide
+                - 0.04f * _landing - 0.025f * _air - 0.12f * roll, -0.025f * _tactical) * effect;
+            travel.y -= 0.14f * dip;
+            Quaternion q = Quaternion.Euler(_sway.x * weight + lower * 7f + 15f * dip
+                + (5f * _air + 6f * _landing - 18f * _tactical) * effect, _sway.y * weight,
+                _sway.y * weight * 0.25f + (12f * _tactical - 6f * _slide + 12f * roll) * effect);
             transform.localRotation = q;
             transform.localPosition = q * -Vector3.Scale(_eyeLocal, transform.localScale) + offset + travel;
             if (showRifle) _riflePose?.Apply(cameraRig.input, cameraRig);

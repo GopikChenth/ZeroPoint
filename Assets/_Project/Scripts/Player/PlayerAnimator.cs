@@ -104,22 +104,145 @@ namespace ZeroPoint.Player
             if (!model && animator) model = animator.transform;
             if (!cameraRig) cameraRig = FindAnyObjectByType<PlayerCameraRig>();
             if (animator) animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+            _actions = animator ? animator.GetLayerIndex("Actions") : -1;
+            _equipment = animator ? animator.GetLayerIndex("Equipment") : -1;
             _renderers = model ? model.GetComponentsInChildren<Renderer>() : new Renderer[0];
+        }
+
+        void Start()
+        {
+            if (!input || !input.useTPSKit || !animator || !cameraRig || !motor) return;
+            if (!TPSKit.PlayerSetup.Activate(this)) input.useTPSKit = false;
         }
 
         void OnEnable()
         {
-            if (motor) motor.Jumped += OnJumped;
+            if (motor) { motor.Jumped += OnJumped; motor.Landed += OnLanded; }
         }
 
         void OnDisable()
         {
-            if (motor) motor.Jumped -= OnJumped;
+            if (motor) { motor.Jumped -= OnJumped; motor.Landed -= OnLanded; }
             _riflePose?.SetVisible(false);
             _secondaryPose.Hide();
         }
 
-        void OnJumped() => _airTime = airborneDelay; // go to the air animation immediately
+        void OnJumped()
+        {
+            _airTime = airborneDelay;
+            _jumping = true;
+            _land = false;
+        }
+
+        int _actions, _equipment;
+        string _action;
+        float _actionWeight, _actionClock, _actionLength, _equipClock;
+        float _turnStart, _turnAngle;
+        bool _previousLow, _previousSlide, _previousDodge, _jumping, _land, _started;
+        EquipmentSlot _lastSlot;
+        bool _holster;
+        public bool Turning => _turnAngle != 0f;
+
+        void OnLanded(float speed)
+        {
+            _land = _started && !motor.IsTraversing && (_jumping || speed > 3f);
+            _jumping = false;
+        }
+
+        void AnimateActions(int bodySet, float speed, float dt)
+        {
+            if (motor.IsTraversing) animator.SetFloat("PathTime", motor.TraversalProgress);
+            if (_actions < 0 || _equipment < 0) return;
+            bool low = motor.IsCrouching;
+            bool blocked = motor.IsTraversing || motor.IsSliding || motor.IsDodging;
+            bool third = bodySet != 0;
+            string next = null;
+            float phase = 0f;
+            _actionClock += dt;
+            if (_started && input.SelectedSlot != _lastSlot && third && !blocked)
+            {
+                _holster = input.SelectedSlot == EquipmentSlot.Melee;
+                var slot = _holster ? _lastSlot : input.SelectedSlot;
+                bool pistol = slot == EquipmentSlot.Secondary && input.Secondary == SecondaryType.Pistol;
+                animator.Play(pistol ? "Equipment.Pistol" : "Equipment.Rifle", _equipment, 0);
+                _equipClock = 0.48f;
+            }
+            _lastSlot = input.SelectedSlot;
+            _equipClock = blocked || !third || motor.IsTacticalSprinting ? 0f : Mathf.Max(0f, _equipClock - dt);
+            float equip = 1f - _equipClock / 0.48f;
+            animator.SetFloat("EquipTime", _holster ? 1f - equip : equip);
+            animator.SetLayerWeight(_equipment, Mathf.Clamp01(Mathf.Min(equip, 1f - equip) * 6f));
+
+            if (blocked || !third || !motor.IsGrounded) _actionLength = 0f;
+            if (motor.IsTraversing) _jumping = false;
+            if (motor.IsDodging)
+            {
+                var axis = motor.DodgeAxis;
+                string dir = axis.x < 0 ? "L" : axis.x > 0 ? "R" : axis.y < 0 ? "B" : "F";
+                next = (motor.IsDiving ? "Dive" : "Roll") + dir;
+                phase = motor.DodgeProgress;
+            }
+            else if (third && !blocked)
+            {
+                if (!motor.IsGrounded && _jumping)
+                {
+                    float v = motor.Velocity.y;
+                    float apex = motor.settings.jumpSpeed * 0.5f;
+                    if (v > apex)
+                    {
+                        next = "Jump_Start";
+                        phase = Mathf.InverseLerp(motor.settings.jumpSpeed, apex, v);
+                    }
+                    else if (v > -apex)
+                    {
+                        next = "Jump_Apex";
+                        phase = Mathf.InverseLerp(apex, -apex, v);
+                    }
+                }
+                else if (motor.IsGrounded)
+                {
+                    if (_land) StartPose("Jump_Fall_Land", speed > 1f ? 0.12f : 0.19f);
+                    else if (_started && low != _previousLow && !_previousSlide && !_previousDodge)
+                        StartPose(low ? "Crouch_Entry" : "Crouch_Exit", speed > 1f ? 0.14f : 0.24f);
+                    if (motor.IsTacticalSprinting) next = "Tactical";
+                    else if (_actionClock < _actionLength)
+                    {
+                        next = _pose;
+                        phase = _actionClock / _actionLength;
+                        // Landed fires at ground contact. Skip the airborne lead-in.
+                        if (next == "Jump_Fall_Land")
+                            phase = Mathf.Lerp(bodySet == 3 ? 0.45f : 0.55f, 1f, phase);
+                    }
+                }
+            }
+
+            if (next != null && _action != next)
+            {
+                // Both jump clips meet at the same pose. A shared time parameter
+                // would rewind the outgoing clip during a crossfade.
+                if (_action != "Jump_Start" || next != "Jump_Apex") _actionWeight = 0f;
+                animator.Play("Actions." + next, _actions, 0f);
+            }
+            if (next != null) animator.SetFloat("ActionTime", phase);
+            _actionWeight = Mathf.MoveTowards(_actionWeight, next == null ? 0f : 1f, dt * 18f);
+            animator.SetLayerWeight(_actions, motor.IsTraversing || (!third && !motor.IsDodging) ? 0f : _actionWeight);
+            _action = next;
+            _previousLow = low;
+            _previousSlide = motor.IsSliding;
+            _previousDodge = motor.IsDodging;
+            _started = true;
+            _land = false;
+        }
+
+        string _pose;
+        void StartPose(string name, float seconds)
+        {
+            _pose = name;
+            _actionClock = 0f;
+            _actionLength = seconds;
+        }
+
+
 
         void Update()
         {
@@ -143,6 +266,7 @@ namespace ZeroPoint.Player
             Vector2 move = new Vector2(local.x, local.z);
             int bodySet = BodyMotionSet();
             animator.SetFloat(BodySet, bodySet);
+            AnimateActions(bodySet, flatVelocity.magnitude, dt);
             float speed = move.magnitude;
             float animSpeed = 1f;
             if (bodySet != 0 && motor.IsCrouching)
@@ -199,10 +323,38 @@ namespace ZeroPoint.Player
             }
 
             bool firstPerson = cameraRig && cameraRig.viewMode == PlayerCameraRig.ViewMode.FirstPerson;
+            if (motor.IsDodging)
+            {
+                _turnAngle = _turnVelocity = 0f;
+                _facingYaw = motor.DodgeYaw;
+                return;
+            }
+            bool idle = !firstPerson && motor.IsGrounded && !motor.IsSliding && !motor.IsTraversing &&
+                !input.AimHeld && moveDir.sqrMagnitude < minSpeed * minSpeed;
+            if (idle && !(_started && motor.IsCrouching != _previousLow) && !_land)
+            {
+                float delta = Mathf.DeltaAngle(_facingYaw, input.Yaw);
+                if (!Turning && Mathf.Abs(delta) >= 65f && _actionClock >= _actionLength)
+                {
+                    _turnStart = _facingYaw;
+                    _turnAngle = Mathf.Sign(delta) * 90f;
+                    StartPose((motor.IsCrouching ? "Crouch_" : "") +
+                        (delta > 0 ? "TurnRight_90" : "TurnLeft_90"), 0.4f);
+                }
+                if (Turning)
+                {
+                    float t = Mathf.Clamp01((_actionClock + dt) / 0.4f);
+                    _facingYaw = _turnStart + _turnAngle * Mathf.SmoothStep(0f, 1f, t);
+                    if (t >= 1f) _turnAngle = 0f;
+                }
+                _turnVelocity = 0f;
+                return;
+            }
+            if (Turning) { _turnAngle = 0f; _actionLength = 0f; }
             float target = _facingYaw;
             if (motor.IsTraversing)
                 target = Mathf.Atan2(motor.TraversalDirection.x, motor.TraversalDirection.z) * Mathf.Rad2Deg; // face the obstacle
-            else if (firstPerson || thirdPersonFacing == FacingMode.FaceCamera ||
+            else if (firstPerson || input.AimHeld || thirdPersonFacing == FacingMode.FaceCamera ||
                      (input.SelectedSlot == EquipmentSlot.Primary && !motor.IsSprinting))
                 target = input.Yaw;
             else if (moveDir.sqrMagnitude > minSpeed * minSpeed)
@@ -242,7 +394,7 @@ namespace ZeroPoint.Player
             }
 
             // Leave the animated arms free for vaults, mantles and ledge grabs.
-            bool equipped = !hide && model && input && motor && !motor.IsTraversing;
+            bool equipped = !hide && model && input && motor && !motor.IsTraversing && !motor.IsDodging;
             bool showRifle = equipped && input.SelectedSlot == EquipmentSlot.Primary;
             bool showSecondary = equipped && input.SelectedSlot == EquipmentSlot.Secondary;
             if (showSecondary) _secondaryPose.Show(model, input.Secondary, viewmodel: false);
@@ -253,7 +405,8 @@ namespace ZeroPoint.Player
                 _riflePose = RifleHoldPose.CreateWorldModel(model);
             }
             _riflePose?.SetVisible(showRifle);
-            if (showRifle && cameraRig) _riflePose?.Apply(input, cameraRig);
+            if (showRifle && cameraRig && _equipClock <= 0f && !motor.IsTacticalSprinting)
+                _riflePose?.Apply(input, cameraRig);
         }
     }
 }

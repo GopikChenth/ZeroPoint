@@ -205,11 +205,25 @@ namespace ZeroPoint.Player
             weapon.SetPositionAndRotation(weaponPosition, rotation);
         }
 
-        readonly struct ArmChain
+        internal readonly struct ArmChain
         {
             readonly Transform _upper, _elbow;
             public Transform Wrist { get; }
             public bool IsValid => _upper && _elbow && Wrist;
+
+            // Swing the entire animated chain around its shoulder, preserving
+            // the elbow bend and the wrist's orientation relative to the forearm.
+            public void Swing(Quaternion delta)
+            {
+                _upper.rotation = delta * _upper.rotation;
+            }
+
+            public Vector3 ClampReach(Vector3 target)
+            {
+                float reach = Vector3.Distance(_upper.position, _elbow.position)
+                            + Vector3.Distance(_elbow.position, Wrist.position);
+                return _upper.position + Vector3.ClampMagnitude(target - _upper.position, reach - .002f);
+            }
 
             public ArmChain(Transform clavicle, string side)
             {

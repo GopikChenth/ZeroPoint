@@ -77,6 +77,7 @@ public static class MovementRegression
             CheckSpeeds();
             CheckSprint();
             CheckSlides();
+            CheckDodges();
             CheckRamps();
             CheckReset();
             CheckTraversal();
@@ -92,6 +93,29 @@ public static class MovementRegression
 
     static readonly Vector3 spawn = new Vector3(0, 0.02f, -6);
     static PlayerInputState RunInput => new PlayerInputState { Move = Vector2.up, SprintHeld = true };
+
+    static void CheckDodges()
+    {
+        foreach (bool dive in new[] { false, true })
+        foreach (Vector2 dir in new[] { Vector2.left, Vector2.right, Vector2.up, Vector2.down, Vector2.zero })
+        {
+            bool wall = dir == Vector2.zero;
+            Setup(2, 1, wall ? 1.5f : 5f);
+            Step();
+            Vector3 start = motor.transform.position;
+            var press = new PlayerInputState { DodgePressed = true, Move = dir, SprintHeld = dive };
+            Drive(press);
+            Check(motor.IsDodging && motor.IsCrouching && motor.IsDiving == dive, "dodge start");
+            Step(60);
+            Vector3 delta = motor.transform.position - start;
+            Vector2 travel = new Vector2(delta.x, delta.z);
+            Check(wall ? delta.z > 0.5f && delta.z < 1.2f :
+                Vector2.Distance(travel, dir * (dive ? 4f : 2.6f)) < 0.02f, $"dodge travel {dir} dive={dive}");
+            Check(!motor.IsDodging && !motor.IsCrouching && motor.HorizontalSpeed < 0.01f, "dodge recovery");
+            Drive(press);
+            Check(!motor.IsDodging, "dodge cooldown");
+        }
+    }
 
     static void CheckSpeeds()
     {

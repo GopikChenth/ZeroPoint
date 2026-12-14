@@ -116,7 +116,7 @@ namespace ZeroPoint.EditorTools
             {
                 float z = 4f + i * 6f;
                 Box($"Ledge {ledgeSet[i].name}", ledges, new Vector3(14f, ledgeSet[i].h * 0.5f, z), new Vector3(3f, ledgeSet[i].h, 3f), Quaternion.identity, _platform);
-                Label(ledges, ledgeSet[i].name, new Vector3(14f, ledgeSet[i].h + 0.8f, z - 1.6f));
+                Label(ledges, ledgeSet[i].h == 2.2f ? "2.2 m jump grab" : ledgeSet[i].name, new Vector3(14f, ledgeSet[i].h + 0.8f, z - 1.6f));
             }
 
             // Stairs: 10 steps of 20 cm.

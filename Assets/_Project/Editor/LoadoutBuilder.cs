@@ -1,0 +1,95 @@
+using System;
+using System.Linq;
+using TPSKit;
+using UnityEditor;
+using UnityEditor.Animations;
+using UnityEngine;
+
+namespace ZeroPoint.EditorTools
+{
+    public static class LoadoutBuilder
+    {
+        const string Root = "Assets/TPSKit/";
+        static readonly string[] Labels = { "Rifle", "Pistol", "Shotgun" };
+        static T Load<T>(string path) where T : UnityEngine.Object =>
+            AssetDatabase.LoadAssetAtPath<T>(Root + path) ?? throw new Exception(path);
+
+        static Quaternion Grip(string group)
+        {
+            // Capture the prop's neutral orientation in animated wrist space.
+            // Sample an isolated instance so the saved rig retains its bind pose.
+            var rig = UnityEngine.Object.Instantiate(Load<GameObject>("Player/Alpha.fbx"));
+            try
+            {
+                var clip = AssetDatabase.LoadAllAssetsAtPath(Root+"Player/"+group+"_Idle_Hipfire.fbx")
+                    .OfType<AnimationClip>().First(c => !c.name.StartsWith("__preview"));
+                clip.SampleAnimation(rig, 0);
+                var hand = rig.GetComponentsInChildren<Transform>().First(t => t.name == "hand_r");
+                return Quaternion.Inverse(hand.rotation) * rig.transform.rotation;
+            }
+            finally { UnityEngine.Object.DestroyImmediate(rig); }
+        }
+
+        [MenuItem("Zero_Point/Build TPS Loadout")]
+        public static void Build()
+        {
+
+            var root = new GameObject("ZeroPointLoadout");
+            try
+            {
+                var combat = root.AddComponent<KitCombat>();
+                root.GetComponent<AudioSource>().playOnAwake = false;
+                combat.effects = Load<Material>("Generated/Orange.mat");
+                combat.effects.shader = Shader.Find("Universal Render Pipeline/Unlit");
+                combat.effects.color = new Color(1,.55f,.09f);
+                EditorUtility.SetDirty(combat.effects);
+                var avatar = UnityEngine.Object.Instantiate(Load<GameObject>("Player/Alpha.fbx"),root.transform);
+                avatar.name = "Alpha";
+                if (!avatar.TryGetComponent<Animator>(out var body)) body = avatar.AddComponent<Animator>();
+                body.runtimeAnimatorController = Load<AnimatorController>("Generated/Player.controller");
+                body.applyRootMotion = false;
+                body.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+                combat.body = body;
+                combat.hand = avatar.GetComponentsInChildren<Transform>().First(t => t.name == "hand_r");
+                var rifle = Grip("Rifle");
+                var pistolGrip = Grip("Pistol");
+                combat.items = new KitItem[3];
+                for (int i = 0; i < Labels.Length; i++)
+                {
+                    string label = Labels[i];
+                    string prefix = label + "/" + label;
+                    var go = UnityEngine.Object.Instantiate(Load<GameObject>(prefix + ".fbx"),root.transform);
+                    go.name = label;
+                    var anim = go.GetComponent<Animator>();
+                    if (!anim) anim = go.AddComponent<Animator>();
+                    anim.runtimeAnimatorController = Load<RuntimeAnimatorController>("Generated/"+label+".controller");
+                    anim.applyRootMotion = false;
+                    anim.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+                    var material = Load<Material>("Generated/"+label+".mat");
+                    material.shader = Shader.Find("Universal Render Pipeline/Lit");
+                    string texture = label+"/T_"+label;
+                    material.SetTexture("_BaseMap",Load<Texture2D>(texture+"_D.png"));
+                    material.SetTexture("_BumpMap",Load<Texture2D>(texture+(i==0?"_Combined_N.png":"_N.png")));
+                    material.EnableKeyword("_NORMALMAP");
+                    EditorUtility.SetDirty(material);
+                    foreach(var r in go.GetComponentsInChildren<Renderer>()) r.sharedMaterial=material;
+                    bool shotgun=i==2, pistol=i==1;
+                    string sound=pistol?"Pistol":"Rifle";
+                    string audio=sound+"/Audio/Weapons_"+sound+"_";
+                    int cap=shotgun?8:pistol?12:30;
+                    combat.items[i]=new KitItem{label=label,visual=go,animator=anim,automatic=i==0,capacity=cap,ammo=cap,reserve=cap*3,
+                        shot=Load<AudioClip>(audio+"Punch-Close_01.wav"),empty=Load<AudioClip>(audio+"DryFire_01.wav"),reload=Load<AudioClip>(audio+"ClipIn_01.wav"),
+                        handToModel=pistol?pistolGrip:rifle,interval=shotgun?.15f:.1f,rays=shotgun?5:1,spread=shotgun?5:2,range=shotgun?15:50,points=shotgun?50:pistol?20:30,
+                        kick=shotgun?2:pistol?.7f:1,tip=shotgun?.44f:pistol?.19f:.70f,reloadTime=shotgun?2.83f:pistol?2:2.2f};
+                    go.SetActive(i==0);
+                }
+                foreach (var child in root.GetComponentsInChildren<Transform>(true)) child.gameObject.layer = 2;
+                if(!AssetDatabase.IsValidFolder(Root+"Resources")) AssetDatabase.CreateFolder("Assets/TPSKit","Resources");
+                if(!PrefabUtility.SaveAsPrefabAsset(root, Root+"Resources/ZeroPointLoadout.prefab")) throw new Exception("Prefab save failed");
+                AssetDatabase.SaveAssets();
+            }
+            finally { UnityEngine.Object.DestroyImmediate(root); }
+        }
+    }
+}
+

@@ -21,7 +21,9 @@ namespace ZeroPoint.Player
         public bool IsTraversing => _traversal != TraversalType.None;
         public TraversalType Traversal => _traversal;
         public float TraversalDuration => _travDuration;
-        public float TraversalProgress => _travDuration > 0f ? Mathf.Clamp01(_travTime / _travDuration) : 0f;
+        public float TraversalProgress => IsHanging
+            ? Mathf.Clamp01(_travTime / Mathf.Max(0.001f, settings.ledgeHangEnterTime))
+            : _travDuration > 0f ? Mathf.Clamp01(_travTime / _travDuration) : 0f;
         /// <summary>Horizontal direction of the current vault/mantle (into the obstacle).</summary>
         public Vector3 TraversalDirection => _travDir;
 

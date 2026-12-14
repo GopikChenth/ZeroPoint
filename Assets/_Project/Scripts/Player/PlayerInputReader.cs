@@ -15,6 +15,13 @@ namespace ZeroPoint.Player
     {
         [Header("Loadout")]
         [SerializeField] SecondaryType secondary = SecondaryType.RocketLauncher;
+        [Tooltip("Use the TPS Kit third-person motor, camera, animation and combat. Disable before Play for the legacy controller.")]
+        public bool useTPSKit = true;
+        [Tooltip("Airborne steering as a fraction of ground acceleration. Basic = 0.35.")]
+        [Range(0,1)] public float kitAirControl = .35f;
+        public bool kitFootIK = true;
+        [InspectorName("TPS Slide")]
+        public TPSKit.KitSlideSettings tpsSlide = new TPSKit.KitSlideSettings();
         public SecondaryType Secondary => secondary;
 
         [Header("Look")]
@@ -40,7 +47,7 @@ namespace ZeroPoint.Player
         internal float WeaponAnimationStart { get; private set; }
 
         InputAction _move, _lookMouse, _lookStick, _jump, _crouch, _sprint, _reset, _aim;
-        bool _jumpLatched, _crouchLatched, _sprintLatched, _discardMouseDelta;
+        bool _jumpLatched, _crouchLatched, _sprintLatched, _dodgeLatched, _discardMouseDelta;
         PlayerAimMenu _aimMenu;
 
         void Awake()
@@ -111,9 +118,10 @@ namespace ZeroPoint.Player
         {
             // Different mice report different wheel units. Only use direction.
             if (wheel == 0f) return;
+            int last = (int)EquipmentSlot.Melee;
             int next = (int)SelectedSlot + (wheel < 0f ? 1 : -1);
-            if (next > (int)EquipmentSlot.Melee) next = (int)EquipmentSlot.Primary;
-            if (next < (int)EquipmentSlot.Primary) next = (int)EquipmentSlot.Melee;
+            if (next > last) next = (int)EquipmentSlot.Primary;
+            if (next < (int)EquipmentSlot.Primary) next = last;
             SelectSlot((EquipmentSlot)next);
         }
 
@@ -151,6 +159,10 @@ namespace ZeroPoint.Player
             if (kb != null && kb.escapeKey.wasPressedThisFrame) LockCursor(false);
             else if (mouse != null && mouse.leftButton.wasPressedThisFrame && Cursor.lockState != CursorLockMode.Locked) LockCursor(true);
 
+            if (Cursor.lockState == CursorLockMode.Locked &&
+                ((kb != null && kb.qKey.wasPressedThisFrame) ||
+                 (gamepad != null && gamepad.rightShoulder.wasPressedThisFrame)))
+                _dodgeLatched = true;
             if (_jump.WasPressedThisFrame()) _jumpLatched = true;
             if (_crouch.WasPressedThisFrame()) _crouchLatched = true;
             if (_sprint.WasPressedThisFrame()) _sprintLatched = true;
@@ -182,18 +194,19 @@ namespace ZeroPoint.Player
                 AimHeld = this.AimHeld,
                 JumpHeld = _jump.IsPressed(),
                 JumpPressed = _jumpLatched,
+                DodgePressed = _dodgeLatched,
                 CrouchHeld = _crouch.IsPressed(),
                 CrouchPressed = _crouchLatched,
                 SprintHeld = _sprint.IsPressed(),
                 SprintPressed = _sprintLatched,
             };
-            _jumpLatched = _crouchLatched = _sprintLatched = false;
+            _jumpLatched = _crouchLatched = _sprintLatched = _dodgeLatched = false;
             return state;
         }
 
         public void ClearPendingPresses()
         {
-            _jumpLatched = _crouchLatched = _sprintLatched = false;
+            _jumpLatched = _crouchLatched = _sprintLatched = _dodgeLatched = false;
             ResetPressedThisFrame = false;
         }
 

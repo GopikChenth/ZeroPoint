@@ -13,6 +13,7 @@ namespace ZeroPoint.Player
         public float Yaw;           // degrees
         public float Pitch;         // degrees
         public bool AimHeld;
+        public bool DodgePressed;
         public bool JumpHeld;
         public bool JumpPressed;    // pressed at least once since the previous tick
         public bool CrouchHeld;

@@ -58,7 +58,7 @@ namespace ZeroPoint.Player
         {
             if (layerIndex != 0) return;
             float dt = Time.deltaTime;
-            bool grounded = !motor || motor.IsGrounded;
+            bool grounded = !motor || (motor.IsGrounded && !motor.IsDodging && !motor.IsSliding && !motor.IsTraversing);
             _weight = Mathf.MoveTowards(_weight, grounded ? 1f : 0f, weightSpeed * dt);
             if (_weight <= 0.001f)
             {
@@ -103,7 +103,7 @@ namespace ZeroPoint.Player
             // Hold only the contact portion of the stride. Fade out on toe-off
             // and bound the correction so a pivot cannot drag the leg behind.
             if (plantCorrection <= 0f || !hit.collider || lift >= 0.06f ||
-                (motor && (!motor.IsGrounded || motor.IsSliding || motor.IsTraversing)))
+                (motor && (!motor.IsGrounded || motor.IsSliding || motor.IsDodging || motor.IsTraversing)))
                 plant = default;
             else if (plant.surface != hit.collider)
             {

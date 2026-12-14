@@ -1845,7 +1845,7 @@ TextMesh:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 133011741}
-  m_Text: 2.2 m too high
+  m_Text: 2.2 m jump grab
   m_OffsetZ: 0
   m_CharacterSize: 0.05
   m_LineSpacing: 1
@@ -11987,6 +11987,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ZeroPoint.Player.PlayerInputReader
   secondary: 1
+  useTPSKit: 1
+  kitAirControl: 0.35
+  kitFootIK: 1
+  tpsSlide:
+    cruiseSpeed: 5.8
+    duration: 1.15
+    entryTime: 0.45
+    recoveryTime: 0.6
+    steeringRate: 360
   mouseSensitivity: 0.08
   gamepadLookSpeed: 220
   invertY: 0
@@ -12020,6 +12029,10 @@ MonoBehaviour:
     aimSpeed: 2.9
     sprintSpeed: 7.5
     crouchSpeed: 2.6
+    directMovement: 0
+    moveAcceleration: 60
+    moveBraking: 160
+    airSteering: 4
     groundAccel: 10
     groundFriction: 6
     releaseFriction: 24
@@ -17655,6 +17668,7 @@ MonoBehaviour:
   footSmoothing: 20
   pelvisSmoothing: 12
   weightSpeed: 8
+  plantCorrection: 0.045
   debugDraw: 0
 --- !u!1 &2008218333
 GameObject:

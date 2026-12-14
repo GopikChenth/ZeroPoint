@@ -265,6 +265,107 @@ namespace ZeroPoint.EditorTools
 
         // Keep the original first-person shadow motion at 0. The other branches
         // share MoveX/Z but have independent full-body poses for each loadout.
+        static void ConfigureActions(AnimatorController ctrl)
+        {
+            var trees = AssetDatabase.LoadAllAssetsAtPath(ControllerPath).OfType<BlendTree>().ToList();
+            void Parameter(string name)
+            {
+                if (!ctrl.parameters.Any(p => p.name == name))
+                    ctrl.AddParameter(name, AnimatorControllerParameterType.Float);
+            }
+            Parameter("ActionTime");
+            Parameter("EquipTime");
+            Parameter("PathTime");
+            AnimationClip Required(string name) => Clip(name) ?? throw new FileNotFoundException(name);
+            AnimatorStateMachine Layer(string name)
+            {
+                if (!ctrl.layers.Any(l => l.name == name)) ctrl.AddLayer(name);
+                return ctrl.layers.Single(l => l.name == name).stateMachine;
+            }
+            var actions = Layer("Actions");
+            var equipment = Layer("Equipment");
+            var layers = ctrl.layers;
+            var equipLayer = layers.Single(l => l.name == "Equipment");
+            if (!equipLayer.avatarMask)
+            {
+                var mask = new AvatarMask { name = "Equipment upper body" };
+                for (int i = 0; i < (int)AvatarMaskBodyPart.LastBodyPart; i++)
+                {
+                    var part = (AvatarMaskBodyPart)i;
+                    mask.SetHumanoidBodyPartActive(part, part == AvatarMaskBodyPart.LeftArm ||
+                        part == AvatarMaskBodyPart.RightArm || part == AvatarMaskBodyPart.LeftFingers ||
+                        part == AvatarMaskBodyPart.RightFingers);
+                }
+                AssetDatabase.AddObjectToAsset(mask, ctrl);
+                equipLayer.avatarMask = mask;
+                ctrl.layers = layers;
+            }
+            void State(AnimatorStateMachine machine, string name, Motion motion, bool timed = true)
+            {
+                var state = machine.states.FirstOrDefault(s => s.state.name == name).state;
+                if (!state)
+                {
+                    int n = machine.states.Length;
+                    state = machine.AddState(name, new Vector3(300 + 260 * (n % 3), 85 * (n / 3)));
+                }
+                state.motion = motion;
+                state.timeParameter = machine == equipment ? "EquipTime" : "ActionTime";
+                state.timeParameterActive = timed;
+                EditorUtility.SetDirty(state);
+                EditorUtility.SetDirty(machine);
+            }
+            foreach (string suffix in new[] { "Jump_Start", "Jump_Apex", "Jump_Fall_Land",
+                "Crouch_Entry", "Crouch_Exit", "TurnLeft_90", "TurnRight_90",
+                "Crouch_TurnLeft_90", "Crouch_TurnRight_90" })
+            {
+                string name = "Action " + suffix;
+                var tree = trees.FirstOrDefault(t => t.name == name);
+                if (!tree)
+                {
+                    tree = new BlendTree { name = name, hideFlags = HideFlags.HideInHierarchy };
+                    AssetDatabase.AddObjectToAsset(tree, ctrl);
+                }
+                tree.blendType = BlendTreeType.Simple1D;
+                tree.blendParameter = "BodySet";
+                tree.useAutomaticThresholds = false;
+                tree.children = new[] { "Unarmed", "Rifle", "Pistol" }.Select((group, i) =>
+                    new ChildMotion { motion = Required($"ZeroPoint/Anim_ZP_{group}_{suffix}"),
+                        threshold = i + 1, timeScale = 1f, directBlendParameter = "BodySet" }).ToArray();
+                EditorUtility.SetDirty(tree);
+                State(actions, suffix, tree);
+            }
+            foreach (var (dir, key) in new[] { ("Forward", "F"), ("Backward", "B"), ("Left", "L"), ("Right", "R") })
+            {
+                State(actions, "Roll" + key, Required($"ZeroPoint/Anim_ZP_Roll{dir}_Root"));
+                State(actions, "Dive" + key, Required("ZeroPoint/Anim_ZP_DiveRoll_" + key));
+            }
+            State(actions, "Tactical", Required("Anim_Sprint_Tactical_Fwd"), false);
+            foreach (string group in new[] { "Rifle", "Pistol" })
+                State(equipment, group, Required($"ZeroPoint/Anim_ZP_{group}_Equip"));
+
+            foreach (var entry in ctrl.layers[0].stateMachine.states)
+            {
+                var state = entry.state;
+                if (state.name != "Vault" && state.name != "Mantle" && state.name != "LedgeClimb" &&
+                    state.name != "LedgeGrab") continue;
+                state.timeParameter = "PathTime";
+                state.timeParameterActive = true;
+                state.speedParameterActive = false;
+                if (state.name == "LedgeGrab")
+                {
+                    var settle = state.transitions.Single(t => t.destinationState.name == "Hang");
+                    settle.hasExitTime = false;
+                    settle.hasFixedDuration = true;
+                    settle.duration = 0.06f;
+                    settle.conditions = new AnimatorCondition[0];
+                    settle.AddCondition(AnimatorConditionMode.Greater, 0.95f, "PathTime");
+                    settle.AddCondition(AnimatorConditionMode.Equals, 3f, "Traversal");
+                    EditorUtility.SetDirty(settle);
+                }
+                EditorUtility.SetDirty(state);
+            }
+        }
+
         static void SetBodyMotions(AnimatorController ctrl, ClipSpeeds sp)
         {
             var states = ctrl.layers[0].stateMachine.states;
@@ -347,6 +448,7 @@ namespace ZeroPoint.EditorTools
         {
             var ctrl = AssetDatabase.LoadAssetAtPath<AnimatorController>(ControllerPath);
             SetBodyMotions(ctrl, MeasureClipSpeeds());
+            ConfigureActions(ctrl);
             EditorUtility.SetDirty(ctrl);
             AssetDatabase.SaveAssetIfDirty(ctrl);
         }
@@ -507,6 +609,7 @@ namespace ZeroPoint.EditorTools
             layers[0].iKPass = true;
             ctrl.layers = layers;
             PlaceStates(sm);
+            ConfigureActions(ctrl);
 
             const AnimatorConditionMode T = AnimatorConditionMode.If, F = AnimatorConditionMode.IfNot;
             Link(locoState, crouchState, 0.15f, (T, "IsCrouching"), (F, "IsSliding"), (T, "IsGrounded"));
