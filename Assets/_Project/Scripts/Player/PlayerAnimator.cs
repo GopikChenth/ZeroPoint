@@ -46,7 +46,9 @@ namespace ZeroPoint.Player
         /// <summary>World yaw the body is facing (degrees).</summary>
         public float FacingYaw => _facingYaw;
 
-        [Header("Natural clip speeds (m/s) - filled in by the setup tool")]
+        public const float TacticalBlendSpeed = 6.6f;
+
+        [Header("Blend tree speeds (m/s) - filled in by the setup tool")]
         public float standForwardTop = 5.2f;   // sprint
         public float standRunTop = 3.3f;       // run forward
         public float standBackTop = 3.0f;
@@ -193,7 +195,8 @@ namespace ZeroPoint.Player
         float TopSpeed(Vector2 dir, bool crouching, bool allowSprint)
         {
             if (crouching) return Mathf.Max(0.1f, crouchTop);
-            float fwd = dir.y >= 0f ? (allowSprint ? standForwardTop : standRunTop) : standBackTop;
+            if (allowSprint) return motor.IsTacticalSprinting ? TacticalBlendSpeed : standForwardTop;
+            float fwd = dir.y >= 0f ? standRunTop : standBackTop;
             // Ellipse between the forward/back and sideways top speeds.
             float a = dir.x / Mathf.Max(0.1f, standSideTop);
             float b = dir.y / Mathf.Max(0.1f, fwd);

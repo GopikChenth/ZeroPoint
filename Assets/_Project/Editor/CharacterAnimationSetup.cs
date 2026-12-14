@@ -221,10 +221,9 @@ namespace ZeroPoint.EditorTools
                 walkFwd = Measured(Clip("Anim_Walk_Fwd"), false, 1.8f),
                 walkBwd = Measured(walkB, false, 1.1f),
                 walkSide = Mathf.Max(Measured(Clip("Anim_Walk_Left"), true, 1.7f), Measured(Clip("Anim_Walk_Right"), true, 1.7f)),
-                runFwd = Measured(Clip("Anim_Run_Fwd"), false, 3.7f),
-                runBwd = Measured(Clip("Anim_Run_Bwd"), false, 3.2f),
-                runSide = Mathf.Max(Measured(Clip("Anim_Run_Left"), true, 4.5f), Measured(Clip("Anim_Run_Right"), true, 4.5f)),
-                sprintFwd = 5.20606f, // Keep the authored sprint speed when reusing the run loop.
+                // In-place loops have no travel to measure. Keep MovementTest's blend radii.
+                runFwd = 3.2851143f, runBwd = 3.0085764f, runSide = 4.337309f,
+                sprintFwd = 5.20606f,
                 crouchFwd = Measured(Clip("Anim_Crouch_Walk"), false, 1.4f),
                 vaultLength = vault ? vault.length : 0f,
                 mantleLength = mantle ? mantle.length : 0f,
@@ -233,27 +232,57 @@ namespace ZeroPoint.EditorTools
             return sp;
         }
 
+        static void SetLocomotion(BlendTree tree, ClipSpeeds sp)
+        {
+            var children = new List<ChildMotion>();
+            void Add(string name, Vector2 position, float rate = 1f)
+            {
+                var clip = Clip(name);
+                if (!clip) throw new FileNotFoundException($"Missing locomotion clip {name}");
+                children.Add(new ChildMotion { motion = clip, position = position, timeScale = rate,
+                    directBlendParameter = "MoveX" });
+            }
+
+            Add("Anim_Idle", Vector2.zero);
+            // PlayerAnimator scales cadence by resolved speed / blend radius above each gait.
+            // At 5 m/s the sprint cycle runs at 0.8x, at 7.5 m/s it runs at 1.2x.
+            void Direction(string suffix, Vector2 axis, float walk, float run)
+            {
+                Add("Anim_Walk_" + suffix, axis * walk);
+                Add("Anim_Sprint_" + suffix, axis * run, run / 6.25f);
+                Add("Anim_Sprint_" + suffix, axis * sp.sprintFwd, sp.sprintFwd / 6.25f);
+                Add("Anim_Sprint_Tactical_" + suffix, axis * PlayerAnimator.TacticalBlendSpeed,
+                    PlayerAnimator.TacticalBlendSpeed * 1.2f / 9.5f);
+            }
+            Direction("Fwd", Vector2.up, sp.walkFwd, sp.runFwd);
+            Direction("Bwd", Vector2.down, sp.walkBwd, sp.runBwd);
+            Direction("Left", Vector2.left, sp.walkSide, sp.runSide);
+            Direction("Right", Vector2.right, sp.walkSide, sp.runSide);
+            tree.children = children.ToArray();
+        }
+
+        [MenuItem("Zero_Point/Animation Steps/Refresh Standing Locomotion")]
+        public static void RefreshStandingLocomotion()
+        {
+            var ctrl = AssetDatabase.LoadAssetAtPath<AnimatorController>(ControllerPath);
+            var tree = (BlendTree)ctrl.layers[0].stateMachine.states.Single(s => s.state.name == "Locomotion").state.motion;
+            SetLocomotion(tree, MeasureClipSpeeds());
+            EditorUtility.SetDirty(tree);
+            AssetDatabase.SaveAssetIfDirty(tree);
+        }
+
         [MenuItem("Zero_Point/Animation Steps/3 Build Animator Controller", priority = 42)]
         public static ClipSpeeds BuildController()
         {
             var idle = Clip("Anim_Idle");
-            var walkF = Clip("Anim_Walk_Fwd");
-            var walkB = Clip("Anim_Walk_Bwd");
-            if (!walkB) walkB = Clip("Anim_Walk_Bwd_Slow");
-            var walkL = Clip("Anim_Walk_Left");
-            var walkR = Clip("Anim_Walk_Right");
-            var runF = Clip("Anim_Run_Fwd");
-            var runB = Clip("Anim_Run_Bwd");
-            var runL = Clip("Anim_Run_Left");
-            var runR = Clip("Anim_Run_Right");
             var crouchIdle = Clip("Anim_Crouch_Idle");
             var crouchWalk = Clip("Anim_Crouch_Walk");
             var fall = Clip("Anim_Fall_Loop");
             var slide = Clip("Anim_Slide");
 
-            if (!idle || !runF || !crouchIdle || !fall)
+            if (!idle || !crouchIdle || !fall)
             {
-                Debug.LogError("[Zero_Point] Missing required clips (Idle, Run_Fwd, Crouch_Idle, Fall_Loop). Run steps 1 and 2 first.");
+                Debug.LogError("[Zero_Point] Missing required clips (Idle, Crouch_Idle, Fall_Loop). Run steps 1 and 2 first.");
                 return null;
             }
 
@@ -289,19 +318,7 @@ namespace ZeroPoint.EditorTools
             loco.blendParameter = "MoveX";
             loco.blendParameterY = "MoveZ";
             loco.useAutomaticThresholds = false;
-            loco.AddChild(idle, Vector2.zero);
-            if (walkF) loco.AddChild(walkF, new Vector2(0, sp.walkFwd));
-            if (walkB) loco.AddChild(walkB, new Vector2(0, -sp.walkBwd));
-            if (walkL) loco.AddChild(walkL, new Vector2(-sp.walkSide, 0));
-            if (walkR) loco.AddChild(walkR, new Vector2(sp.walkSide, 0));
-            loco.AddChild(runF, new Vector2(0, sp.runFwd));
-            if (runB) loco.AddChild(runB, new Vector2(0, -sp.runBwd));
-            if (runL) loco.AddChild(runL, new Vector2(-sp.runSide, 0));
-            if (runR) loco.AddChild(runR, new Vector2(sp.runSide, 0));
-            loco.AddChild(runF, new Vector2(0, sp.sprintFwd));
-            var standingClips = loco.children;
-            standingClips[standingClips.Length - 1].timeScale = sp.sprintFwd / sp.runFwd;
-            loco.children = standingClips;
+            SetLocomotion(loco, sp);
             locoState.speedParameterActive = true;
             locoState.speedParameter = "AnimSpeed";
             locoState.tag = "Locomotion";
