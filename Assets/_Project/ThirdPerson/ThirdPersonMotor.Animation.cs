@@ -1,8 +1,8 @@
 using UnityEngine;
 
-namespace TPSKit
+namespace ZeroPoint.ThirdPerson
 {
-    public sealed partial class KitMotor
+    public sealed partial class ThirdPersonMotor
     {
         [Header("Landing")]
         [Min(3)] public float heavyLandingSpeed=7f;
@@ -75,7 +75,7 @@ namespace TPSKit
             if(InAction)return moveSpecial;
             if(air) {
                 if(vertical>1.1f)return group+(airTime<.105f?"_Jump_Start":"_Jump_Start_Loop");
-                if(vertical>=-1.1f)return group+"_Jump_Apex";
+                if(catchDuringJump && vertical>=-1.1f)return group+"_Jump_Apex";
                 return group+"_Jump_Fall_Loop";
             }
             if(stanceTime>(moving?.10f:0))return group+(crouched?"_Crouch_Entry":"_Crouch_Exit");

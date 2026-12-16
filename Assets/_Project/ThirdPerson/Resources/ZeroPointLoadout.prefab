@@ -1417,7 +1417,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9b44eea365fde2a4ea0b6605a76c4d6b, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::TPSKit.KitCombat
+  m_EditorClassIdentifier: Assembly-CSharp::ZeroPoint.ThirdPerson.ThirdPersonCombat
   items:
   - label: Rifle
     visual: {fileID: 5433739133991619941}
@@ -1437,8 +1437,10 @@ MonoBehaviour:
     kick: 1
     tip: 0.7
     automatic: 1
-    localOffset: {x: 0, y: 0, z: 0}
+    localOffset: {x: 0, y: 0, z: 0.09900124}
     rotation: {x: 0, y: 0, z: 0}
+    supportOffset: {x: -0, y: -0, z: -0.09900124}
+    supportRotation: {x: 0, y: 0, z: 0}
     handToModel: {x: -0.45080078, y: 0.38932142, z: 0.46998486, w: 0.6513997}
   - label: Pistol
     visual: {fileID: 1320686137725204190}
@@ -1458,8 +1460,10 @@ MonoBehaviour:
     kick: 0.7
     tip: 0.19
     automatic: 0
-    localOffset: {x: 0, y: 0, z: 0}
+    localOffset: {x: 0, y: 0, z: 0.12135875}
     rotation: {x: 0, y: 0, z: 0}
+    supportOffset: {x: -0, y: -0, z: -0.12135875}
+    supportRotation: {x: 0, y: 0, z: 0}
     handToModel: {x: -0.38475424, y: 0.38150477, z: 0.53923476, w: 0.64470494}
   - label: Shotgun
     visual: {fileID: 5408482529989572097}
@@ -1479,8 +1483,10 @@ MonoBehaviour:
     kick: 2
     tip: 0.44
     automatic: 0
-    localOffset: {x: 0, y: 0, z: 0}
+    localOffset: {x: 0, y: 0, z: 0.09071338}
     rotation: {x: 0, y: 0, z: 0}
+    supportOffset: {x: -0, y: -0, z: -0.09071338}
+    supportRotation: {x: 0, y: 0, z: 0}
     handToModel: {x: -0.45080078, y: 0.38932142, z: 0.46998486, w: 0.6513997}
   body: {fileID: 4689491515353538117}
   hand: {fileID: 939319057651398359}

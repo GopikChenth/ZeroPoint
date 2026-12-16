@@ -1,6 +1,6 @@
 using UnityEngine;
-namespace TPSKit {
-public sealed class KitTarget:MonoBehaviour {
+namespace ZeroPoint.ThirdPerson {
+public sealed class ThirdPersonTarget:MonoBehaviour {
     public float maximum=100;
     public float points {get;private set;}
     Vector3 origin;

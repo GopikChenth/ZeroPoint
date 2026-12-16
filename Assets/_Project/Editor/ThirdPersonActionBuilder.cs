@@ -6,16 +6,16 @@ using UnityEditor.Animations;
 
 namespace ZeroPoint.EditorTools
 {
-    public static class KitActionBuilder
+    public static class ThirdPersonActionBuilder
     {
-        const string Folder = "Assets/TPSKit/Actions/";
-        const string Generated = "Assets/TPSKit/Generated/";
+        const string Folder = "Assets/_Project/ThirdPerson/Actions/";
+        const string Generated = "Assets/_Project/ThirdPerson/Generated/";
 
         static AnimationClip Clip(string key)
         {
             var clip = AssetDatabase.LoadAssetAtPath<AnimationClip>(Folder + key + ".fbx");
             if (!clip || !AnimationUtility.GetCurveBindings(clip).Any(b => b.path == "Armature/root/pelvis"))
-                throw new InvalidOperationException("Missing kit pelvis binding in " + key);
+                throw new InvalidOperationException("Missing character pelvis binding in " + key);
             return clip;
         }
 

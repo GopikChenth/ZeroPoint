@@ -15,13 +15,15 @@ namespace ZeroPoint.Player
     {
         [Header("Loadout")]
         [SerializeField] SecondaryType secondary = SecondaryType.RocketLauncher;
-        [Tooltip("Use the TPS Kit third-person motor, camera, animation and combat. Disable before Play for the legacy controller.")]
-        public bool useTPSKit = true;
+        [Tooltip("Use the Zero Point third-person motor, camera, animation and combat. Disable before Play for the legacy controller.")]
+        public bool useThirdPerson = true;
         [Tooltip("Airborne steering as a fraction of ground acceleration. Basic = 0.35.")]
-        [Range(0,1)] public float kitAirControl = .35f;
-        public bool kitFootIK = true;
+        [Range(0,1)] public float thirdPersonAirControl = .35f;
+        public bool thirdPersonFootIK = true;
         [InspectorName("TPS Slide")]
-        public TPSKit.KitSlideSettings tpsSlide = new TPSKit.KitSlideSettings();
+        public ZeroPoint.ThirdPerson.ThirdPersonSlideSettings tpsSlide = new ZeroPoint.ThirdPerson.ThirdPersonSlideSettings();
+        [InspectorName("COD TPP Camera")]
+        public ZeroPoint.ThirdPerson.ThirdPersonCameraSettings tpsCamera = new ZeroPoint.ThirdPerson.ThirdPersonCameraSettings();
         public SecondaryType Secondary => secondary;
 
         [Header("Look")]

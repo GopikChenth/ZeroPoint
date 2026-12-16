@@ -1,7 +1,7 @@
 using UnityEngine;
 using ZeroPoint.Player;
 
-namespace TPSKit
+namespace ZeroPoint.ThirdPerson
 {
     // Run from PlayerAnimator.Start, after the scene references have been resolved
     // but before the first movement tick. Only one controller owns the capsule.
@@ -9,7 +9,7 @@ namespace TPSKit
     {
         public static bool Activate(PlayerAnimator owner)
         {
-            var prefab = Resources.Load<KitCombat>("ZeroPointLoadout");
+            var prefab = Resources.Load<ThirdPersonCombat>("ZeroPointLoadout");
             var view = owner.cameraRig.GetComponent<Camera>();
             var cc = owner.GetComponent<CharacterController>();
             if (!prefab || !prefab.body || !prefab.hand || !view || !cc)
@@ -45,12 +45,12 @@ namespace TPSKit
             cc.slopeLimit = 45f;
             cc.minMoveDistance = .001f;
             view.nearClipPlane = .03f;
-            var motor = owner.gameObject.AddComponent<KitMotor>();
+            var motor = owner.gameObject.AddComponent<ThirdPersonMotor>();
             motor.body = combat.body;
             motor.combat = combat;
             motor.view = view;
-            motor.airControl = owner.input.kitAirControl;
-            if (owner.input.kitFootIK) combat.body.gameObject.AddComponent<KitFootIK>();
+            motor.airControl = owner.input.thirdPersonAirControl;
+            if (owner.input.thirdPersonFootIK) combat.body.gameObject.AddComponent<ThirdPersonFootIK>();
             return true;
         }
     }

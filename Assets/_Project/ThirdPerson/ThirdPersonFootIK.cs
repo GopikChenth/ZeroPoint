@@ -1,20 +1,20 @@
 using UnityEngine;
 
-namespace TPSKit
+namespace ZeroPoint.ThirdPerson
 {
     // Generic clips have no Humanoid IK pass. Apply after animation and before
-    // KitMotor.LateUpdate reads the wrist for the held prop.
+    // ThirdPersonMotor.LateUpdate reads the wrist for the held prop.
     [DefaultExecutionOrder(-20)]
-    public sealed class KitFootIK : MonoBehaviour
+    public sealed class ThirdPersonFootIK : MonoBehaviour
     {
-        KitMotor motor;
+        ThirdPersonMotor motor;
         Transform pelvis;
         Leg left, right;
         Vector3 original;
         float weight, drop;
         bool applied;
 
-        public void Bind(KitMotor owner)
+        public void Bind(ThirdPersonMotor owner)
         {
             motor = owner;
             pelvis = transform.Find("Armature/root/pelvis");
@@ -26,7 +26,7 @@ namespace TPSKit
         void OnEnable()
         {
             if (left != null && right != null) return;
-            var owner = GetComponentInParent<KitMotor>();
+            var owner = GetComponentInParent<ThirdPersonMotor>();
             if (owner) Bind(owner);
         }
 
@@ -46,7 +46,7 @@ namespace TPSKit
         {
             if (!motor || !pelvis || left == null || right == null) return;
             float dt = Time.deltaTime;
-            weight = Mathf.MoveTowards(weight, motor.CanPlantFeet ? 1 : 0, dt * 12);
+            weight = motor.CanPlantFeet ? Mathf.MoveTowards(weight, 1, dt * 12) : 0;
             if (weight <= .001f)
             {
                 drop = left.offset = right.offset = 0;

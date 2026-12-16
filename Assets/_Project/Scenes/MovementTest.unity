@@ -11987,15 +11987,28 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ZeroPoint.Player.PlayerInputReader
   secondary: 1
-  useTPSKit: 1
-  kitAirControl: 0.35
-  kitFootIK: 1
+  useThirdPerson: 1
+  thirdPersonAirControl: 0.35
+  thirdPersonFootIK: 1
   tpsSlide:
     cruiseSpeed: 5.8
     duration: 1.15
     entryTime: 0.45
     recoveryTime: 0.6
     steeringRate: 360
+  tpsCamera:
+    leftShoulder: 0
+    sensitivity: 1
+    height: 1.56
+    distance: 1.75
+    sprintDistance: 1.94
+    aimDistance: 1.05
+    shoulder: 0.58
+    aimShoulder: 0.43
+    hipFov: 62
+    sprintFov: 66
+    aimFov: 48
+    slideDrop: 0.4
   mouseSensitivity: 0.08
   gamepadLookSpeed: 220
   invertY: 0

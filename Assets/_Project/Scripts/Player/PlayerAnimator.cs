@@ -111,8 +111,8 @@ namespace ZeroPoint.Player
 
         void Start()
         {
-            if (!input || !input.useTPSKit || !animator || !cameraRig || !motor) return;
-            if (!TPSKit.PlayerSetup.Activate(this)) input.useTPSKit = false;
+            if (!input || !input.useThirdPerson || !animator || !cameraRig || !motor) return;
+            if (!ZeroPoint.ThirdPerson.PlayerSetup.Activate(this)) input.useThirdPerson = false;
         }
 
         void OnEnable()
@@ -277,7 +277,7 @@ namespace ZeroPoint.Player
             else if (bodySet != 0 && speed > 0.01f)
             {
                 // W selects the walk even at full stick. Both sprint modes use
-                // the kit's jog, with cadence driven by resolved ground travel.
+                // the character's jog, with cadence driven by resolved ground travel.
                 float radius = motor.IsSprinting ? JogBlendSpeed : 3f;
                 float nativeSpeed = motor.IsSprinting ? 6f : 3f;
                 move = Vector2.ClampMagnitude(move, radius);

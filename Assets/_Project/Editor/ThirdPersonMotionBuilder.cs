@@ -6,14 +6,14 @@ using UnityEngine;
 
 namespace ZeroPoint.EditorTools
 {
-    public static class KitMotionBuilder
+    public static class ThirdPersonMotionBuilder
     {
-        const string Path = "Assets/TPSKit/Generated/Player.controller";
+        const string Path = "Assets/_Project/ThirdPerson/Generated/Player.controller";
 
         // Keep the original Humanoid files intact for the legacy player.
         static AnimationClip Import(string name, bool loop)
         {
-            string target = "Assets/TPSKit/Player/" + name + ".fbx";
+            string target = "Assets/_Project/ThirdPerson/Player/" + name + ".fbx";
             if (!AssetImporter.GetAtPath(target) &&
                 !AssetDatabase.CopyAsset("Assets/_Project/Art/Character/Animations/Anim_" + name + ".fbx", target))
                 throw new InvalidOperationException(target);
@@ -110,7 +110,7 @@ namespace ZeroPoint.EditorTools
                 state.speedParameterActive = true;
                 EditorUtility.SetDirty(state);
             }
-            var rig = UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/TPSKit/Player/Alpha.fbx"));
+            var rig = UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/ThirdPerson/Player/Alpha.fbx"));
             try
             {
                 foreach (string group in new[] {"Rifle", "Pistol", "Unarmed"})
@@ -160,7 +160,7 @@ namespace ZeroPoint.EditorTools
             }
             EditorUtility.SetDirty(ctrl);
             AssetDatabase.SaveAssets();
-            KitActionBuilder.Build();
+            ThirdPersonActionBuilder.Build();
         }
     }
 }

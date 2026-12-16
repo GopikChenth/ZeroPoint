@@ -2,13 +2,13 @@ using UnityEngine;
 #if ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
 #endif
-namespace TPSKit {
-public struct KitInput {
+namespace ZeroPoint.ThirdPerson {
+public struct ThirdPersonInput {
     public Vector2 move, look;
     public bool melee, jump, crouch, sprint, dodge, slide, aim, swap, fire, pressed, reload, release, lockMouse;
     public int slot, cycle;
-    public static KitInput Read() {
-        var v = new KitInput { slot = -1 };
+    public static ThirdPersonInput Read() {
+        var v = new ThirdPersonInput { slot = -1 };
 #if ENABLE_INPUT_SYSTEM
         var k=Keyboard.current; var m=Mouse.current;
         if(k==null || m==null) return v;
@@ -40,7 +40,7 @@ public struct KitInput {
     }
 }
 [System.Serializable]
-public class KitSlideSettings {
+public class ThirdPersonSlideSettings {
     [Min(.5f), Tooltip("Travel speed in metres per second after easing out of the sprint.")]
     public float cruiseSpeed=5.8f;
     [Min(.25f), Tooltip("Seconds per full slide. Increase this for more distance.")]
@@ -53,26 +53,40 @@ public class KitSlideSettings {
     public float steeringRate=360f;
 }
 
+[System.Serializable]
+public class ThirdPersonCameraSettings {
+    public bool leftShoulder;
+    [Range(.1f,3)] public float sensitivity=1;
+    [Range(1,2)] public float height=1.56f;
+    [Range(.5f,4)] public float distance=1.75f, sprintDistance=1.94f, aimDistance=1.05f;
+    [Range(0,1)] public float shoulder=.58f, aimShoulder=.43f;
+    [Range(30,100)] public float hipFov=62, sprintFov=66, aimFov=48;
+    [Range(0,.65f)] public float slideDrop=.40f;
+}
+
 [RequireComponent(typeof(CharacterController))]
-public sealed partial class KitMotor:MonoBehaviour {
+public sealed partial class ThirdPersonMotor:MonoBehaviour {
     public Camera view;
     public Animator body;
-    public KitCombat combat;
+    public ThirdPersonCombat combat;
     public LayerMask environment=Physics.DefaultRaycastLayers;
     public float walk=3, run=7.3f, lowSpeed=1.65f, acceleration=20, tacticalSpeed=9.5f, jumpSpeed=4.4f, gravity=17.15f;
-    public KitSlideSettings slideSettings = new KitSlideSettings();
+    public ThirdPersonSlideSettings slideSettings = new ThirdPersonSlideSettings();
     Vector3 recoveryVelocity;
     float slideEntrySpeed;
     float recoveryRemaining, recoveryDuration;
     float slideCruise, slideFraming, cameraHeightVelocity;
     bool Sliding => moveSpecial=="RunningSlide4UE5";
-    KitStrideTurn strideTurn;
+    ThirdPersonStrideTurn strideTurn;
     Vector2 strideAxis;
     float movementSpeed;
 
     void OnEnable(){
         var reader=GetComponent<ZeroPoint.Player.PlayerInputReader>();
-        if(reader) slideSettings=reader.tpsSlide;
+        if(reader){
+            slideSettings=reader.tpsSlide;
+            cameraSettings=reader.tpsCamera;
+        }
     }
     public bool OnSteepSlope { get; private set; }
     float slipSpeed;
@@ -86,17 +100,15 @@ public sealed partial class KitMotor:MonoBehaviour {
     Vector3 hangPoint;
     Collider ledge;
     bool catchDuringJump;
-    float takeoffY;
+    float takeoffY, edgeGrace, jumpBuffer;
 
     void Jump(){
+        jumpBuffer=edgeGrace=0;
         vertical=jumpSpeed;
         takeoffY=transform.position.y;
         catchDuringJump=true;
     }
-    [Header("Shoulder camera")]
-    public float distance=1.85f, shoulder=.54f, sensitivity=1;
-    public float aimDistance=1.05f, aimShoulder=.43f, sprintDistance=2.15f;
-    public float hipFov=62, aimFov=48, sprintFov=69;
+    public ThirdPersonCameraSettings cameraSettings=new ThirdPersonCameraSettings();
     float aimBlend, sprintBlend, shoulderBlend=1, cameraReach=1;
     public bool IsSprinting { get; private set; }
     public bool captureCursor=true;
@@ -105,26 +117,40 @@ public sealed partial class KitMotor:MonoBehaviour {
     bool crouched,aiming;
     Vector3 horizontal,travel,from,to;
     string moveSpecial="",playing="";
-    KitInput input;
+    ThirdPersonInput input;
     public string CurrentMotion => playing;
     public bool InAction => moveSpecial != "";
     void Start(){
         cc=GetComponent<CharacterController>(); yaw=transform.eulerAngles.y;
         if(captureCursor) Capture(true);
         if(body)body.applyRootMotion=false;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        InitTuning();
+#endif
     }
     void Capture(bool on){ Cursor.lockState=on?CursorLockMode.Locked:CursorLockMode.None;Cursor.visible=!on; }
-    void OnDisable(){ if(captureCursor)Capture(false); }
+    void OnDisable(){
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        if(tuningOpen)SetTuning(false);
+#endif
+        if(captureCursor)Capture(false);
+    }
     void Update(){
-        input=KitInput.Read();
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        if(TuningInput()){
+            Step(new ThirdPersonInput{slot=-1},Time.deltaTime);
+            return;
+        }
+#endif
+        input=ThirdPersonInput.Read();
         if(captureCursor && input.release)Capture(false);
         if(captureCursor && Cursor.lockState!=CursorLockMode.Locked){
             if(input.lockMouse)Capture(true);
-            input=new KitInput{slot=-1};
+            input=new ThirdPersonInput{slot=-1};
         }
         Step(input,Time.deltaTime);
     }
-    public void Step(KitInput i,float dt){
+    public void Step(ThirdPersonInput i,float dt){
         input=i;
         if(!cc)cc=GetComponent<CharacterController>();
         if(i.swap)side=-side;
@@ -132,7 +158,8 @@ public sealed partial class KitMotor:MonoBehaviour {
             if(i.slot>=0) combat.Equip(i.slot);
             else if(i.cycle!=0) combat.Cycle(i.cycle);
         }
-        yaw+=i.look.x*sensitivity; pitch=Mathf.Clamp(pitch-i.look.y*sensitivity,-55,70);
+        yaw+=i.look.x*cameraSettings.sensitivity;
+        pitch=Mathf.Clamp(pitch-i.look.y*cameraSettings.sensitivity,-55,70);
         Vector3 previousPosition = transform.position;
         dt = Mathf.Max(0,dt);
         cooldown = Mathf.Max(0,cooldown-dt);
@@ -148,6 +175,12 @@ public sealed partial class KitMotor:MonoBehaviour {
         Vector3 slopeNormal = Vector3.up;
         OnSteepSlope = !Traversing && vertical<=0 && SteepSupport(out slopeNormal);
         bool grounded = cc.isGrounded && !OnSteepSlope;
+        if(InAction || OnSteepSlope || crouched){
+            jumpBuffer=edgeGrace=0;
+        } else {
+            edgeGrace=grounded ? .09f : Mathf.Max(0,edgeGrace-dt);
+            jumpBuffer=i.jump ? .10f : Mathf.Max(0,jumpBuffer-dt);
+        }
         if (OnSteepSlope && InAction) EndAction();
         if (!OnSteepSlope) slipSpeed=0;
         if (grounded || OnSteepSlope) catchDuringJump=false;
@@ -189,8 +222,8 @@ public sealed partial class KitMotor:MonoBehaviour {
             bool slide = i.crouch && moving && i.sprint && !i.aim && !crouched;
             if (i.crouch && grounded && !slide) crouched=!crouched;
             if (!crouched && cc.height<1.7f && !Clear(transform.position,1.82f)) crouched=true;
-            if (cooldown<=0 && !OnSteepSlope) {
-                if (grounded && (i.dodge || slide || (i.slide && moving))) {
+            if (!OnSteepSlope) {
+                if (cooldown<=0 && grounded && (i.dodge || slide || (i.slide && moving))) {
                     travel=moving ? wish.normalized : face*Vector3.forward;
                     slideEntrySpeed=horizontal.magnitude;
                     // A slide carries momentum. Pressing Ctrl at a walk must
@@ -199,8 +232,8 @@ public sealed partial class KitMotor:MonoBehaviour {
                     slideFraming=sprintBlend;
                     Begin(i.dodge ? "DiveRoll_"+Direction(i.move) : "RunningSlide4UE5",
                         i.dodge ? 1.25f : Mathf.Max(.25f,slideSettings.duration));
-                } else if (i.jump && grounded && !crouched) {
-                    if (!moving || !Traverse(wish.normalized)) Jump();
+                } else if (jumpBuffer>0 && edgeGrace>0 && !crouched) {
+                    if (!grounded || cooldown>0 || !moving || !Traverse(wish.normalized)) Jump();
                 }
             }
             // A jump may start outside reach. Check again while approaching
@@ -276,10 +309,21 @@ public sealed partial class KitMotor:MonoBehaviour {
                 } else recoveryRemaining=0;
                 horizontal=Vector3.MoveTowards(horizontal,desired,acceleration*(grounded?1:airControl)*dt);
             }
-            if (grounded && vertical<0) vertical=-2;
-            vertical-=gravity*dt;
-            var flags=cc.Move((horizontal+Vector3.up*vertical)*dt);
+            // Ground adhesion is displacement only. Never carry the downward
+            // correction into free fall or count it as landing velocity.
+            var deltaMove=horizontal*dt;
+            if(grounded && vertical<=0){
+                vertical=0;
+                deltaMove.y=-GroundDrop(deltaMove,dt);
+            } else {
+                // Integrate the average velocity over this frame so a lower
+                // frame rate doesn't shave height off takeoff.
+                deltaMove.y=(vertical-.5f*gravity*dt)*dt;
+                vertical-=gravity*dt;
+            }
+            var flags=cc.Move(deltaMove);
             if ((flags&CollisionFlags.Above)!=0 && vertical>0) vertical=0;
+            if(Sliding && !cc.isGrounded)EndAction();
         }
         FaceView(face,moving || horizontal.sqrMagnitude>.04f,dt);
         if (dt > 0) {
@@ -305,9 +349,10 @@ public sealed partial class KitMotor:MonoBehaviour {
         }
         bool gait=clip.EndsWith("_Walk") || clip.EndsWith("_Move") || clip=="Tactical";
         if(!strideTurn){
-            strideTurn=body.GetComponent<KitStrideTurn>();
-            if(!strideTurn)strideTurn=body.gameObject.AddComponent<KitStrideTurn>();
+            strideTurn=body.GetComponent<ThirdPersonStrideTurn>();
+            if(!strideTurn)strideTurn=body.gameObject.AddComponent<ThirdPersonStrideTurn>();
         }
+        strideTurn.jumping=catchDuringJump && !InAction && !cc.isGrounded;
         if(Turning)strideTurn.SuppressTurnRoot();
         if(gait) {
             Vector2 dir=velocity.normalized;
@@ -335,7 +380,12 @@ public sealed partial class KitMotor:MonoBehaviour {
                 var source = body.IsInTransition(0) ? body.GetNextAnimatorStateInfo(0) : body.GetCurrentAnimatorStateInfo(0);
                 float phase=Mathf.Repeat(source.normalizedTime,1);
                 body.CrossFade("Base Layer."+clip,.13f,0,phase);
-            } else body.CrossFadeInFixedTime("Base Layer."+clip,blend,0,0);
+            } else {
+                // The first part of Jump_Start anticipates takeoff on the ground.
+                // Start at push-off because Space already launched the capsule.
+                float offset=clip.EndsWith("_Jump_Start") ? .14f : 0;
+                body.CrossFadeInFixedTime("Base Layer."+clip,blend,0,offset);
+            }
             playing=clip;
         }
         wasGait=gait;
@@ -345,6 +395,7 @@ public sealed partial class KitMotor:MonoBehaviour {
         return v.y<0?"B":"F";
     }
     void Begin(string name,float seconds){
+        jumpBuffer=edgeGrace=0;
         recoveryRemaining=0;
         catchDuringJump=false;
         moveSpecial=name;
@@ -359,6 +410,20 @@ public sealed partial class KitMotor:MonoBehaviour {
         moveSpecial="";
         cooldown=.18f;
     }
+    float GroundDrop(Vector3 step,float dt){
+        float stick=Mathf.Min(.04f,2*dt);
+        float reach=Mathf.Min(.4f,step.magnitude+.035f);
+        Vector3 feet=transform.position+step;
+        // The bottom sphere rests above the plane under its centre on a ramp.
+        // Include that clearance in probe length, never in allowed step depth.
+        float minUp=Mathf.Max(.1f,Mathf.Cos(cc.slopeLimit*Mathf.Deg2Rad)-.001f);
+        if(!Physics.Raycast(feet+Vector3.up*cc.radius,Vector3.down,out var hit,
+                (cc.radius+cc.skinWidth)/minUp+reach,environment,QueryTriggerInteraction.Ignore)
+            || hit.normal.y<minUp)
+            return Mathf.Min(stick,gravity*dt*dt);
+        float drop=feet.y-hit.point.y+cc.radius-(cc.radius+cc.skinWidth)/hit.normal.y;
+        return drop>reach ? stick : Mathf.Clamp(drop+.015f,stick,reach);
+    }
     bool SteepSupport(out Vector3 normal){
         normal=Vector3.up;
         float radius=cc.radius;
@@ -371,6 +436,9 @@ public sealed partial class KitMotor:MonoBehaviour {
         if(up<.1f || up>=Mathf.Cos(cc.slopeLimit*Mathf.Deg2Rad)-.001f)return false;
         float separation=(hit.distance-.08f)*up-radius;
         if(separation>cc.skinWidth+.035f || separation<-.10f)return false;
+        // Beyond a crest the ray can see the ramp's back face while the
+        // capsule is already moving away. Don't reset sprint speed to a slip.
+        if(Vector3.Dot(horizontal,hit.normal)+vertical*up>.1f)return false;
         normal=hit.normal;
         return true;
     }
@@ -443,6 +511,7 @@ public sealed partial class KitMotor:MonoBehaviour {
     }
 
     void PositionCamera(float dt){
+        var settings=cameraSettings;
         // Smooth framing independently of look input so the reticle stays responsive.
         aimBlend = Mathf.MoveTowards(aimBlend, aiming ? 1 : 0, dt * 6.5f);
         // Keep the lens and boom fixed through the slide. Carry that framing
@@ -452,12 +521,12 @@ public sealed partial class KitMotor:MonoBehaviour {
         else if (recoveryRemaining>0 && IsSprinting)
             framing=Mathf.Lerp(slideFraming,1,Mathf.SmoothStep(0,1,1-recoveryRemaining/recoveryDuration));
         sprintBlend = Mathf.MoveTowards(sprintBlend, framing, dt * 4.5f);
-        shoulderBlend = Mathf.MoveTowards(shoulderBlend, side, dt * 8f);
+        shoulderBlend = Mathf.MoveTowards(shoulderBlend, settings.leftShoulder ? -side : side, dt * 8f);
         float aim = Mathf.SmoothStep(0, 1, aimBlend);
         float sprint = Mathf.SmoothStep(0, 1, sprintBlend);
-        float lateral = Mathf.Lerp(shoulder, aimShoulder, aim) * Mathf.SmoothStep(-1,1,(shoulderBlend+1)*.5f);
-        float depth = Mathf.Lerp(Mathf.Lerp(distance, sprintDistance, sprint), aimDistance, aim);
-        float height = cc.height * .86f + aim * .065f;
+        float lateral = Mathf.Lerp(settings.shoulder, settings.aimShoulder, aim) * Mathf.SmoothStep(-1,1,(shoulderBlend+1)*.5f);
+        float depth = Mathf.Lerp(Mathf.Lerp(settings.distance, settings.sprintDistance, sprint), settings.aimDistance, aim);
+        float height = settings.height * cc.height/1.82f + aim * .065f;
         if (Sliding) {
             // Follow the crouch and rise of the pose, not the instantaneous
             // change in collider height. Stay low under a ceiling.
@@ -465,7 +534,7 @@ public sealed partial class KitMotor:MonoBehaviour {
             float lower=Mathf.SmoothStep(0,1,phase/.26f);
             float rise=phase>.58f && Clear(transform.position,1.82f)
                 ? Mathf.SmoothStep(0,1,(phase-.58f)/.42f) : 0;
-            height=1.82f*.86f-.46f*lower*(1-rise);
+            height=settings.height-settings.slideDrop*lower*(1-rise);
         }
         camHeight = Mathf.SmoothDamp(camHeight,height,ref cameraHeightVelocity,.11f,3f,dt);
         Vector3 pivot = transform.position + Vector3.up * camHeight;
@@ -477,7 +546,7 @@ public sealed partial class KitMotor:MonoBehaviour {
             limit = Mathf.Max(.02f, hit.distance-.035f)/offset.magnitude;
         cameraReach = Mathf.Min(limit, Mathf.MoveTowards(cameraReach, 1f, dt*3.5f));
         view.transform.SetPositionAndRotation(pivot+offset*cameraReach,rot);
-        view.fieldOfView = Mathf.Lerp(Mathf.Lerp(hipFov,sprintFov,sprint),aimFov,aim);
+        view.fieldOfView = Mathf.Lerp(Mathf.Lerp(settings.hipFov,settings.sprintFov,sprint),settings.aimFov,aim);
     }
 }
 }

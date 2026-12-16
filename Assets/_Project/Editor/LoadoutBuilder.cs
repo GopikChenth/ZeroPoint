@@ -1,6 +1,6 @@
 using System;
 using System.Linq;
-using TPSKit;
+using ZeroPoint.ThirdPerson;
 using UnityEditor;
 using UnityEditor.Animations;
 using UnityEngine;
@@ -9,7 +9,7 @@ namespace ZeroPoint.EditorTools
 {
     public static class LoadoutBuilder
     {
-        const string Root = "Assets/TPSKit/";
+        const string Root = "Assets/_Project/ThirdPerson/";
         static readonly string[] Labels = { "Rifle", "Pistol", "Shotgun" };
         static T Load<T>(string path) where T : UnityEngine.Object =>
             AssetDatabase.LoadAssetAtPath<T>(Root + path) ?? throw new Exception(path);
@@ -37,7 +37,7 @@ namespace ZeroPoint.EditorTools
             var root = new GameObject("ZeroPointLoadout");
             try
             {
-                var combat = root.AddComponent<KitCombat>();
+                var combat = root.AddComponent<ThirdPersonCombat>();
                 root.GetComponent<AudioSource>().playOnAwake = false;
                 combat.effects = Load<Material>("Generated/Orange.mat");
                 combat.effects.shader = Shader.Find("Universal Render Pipeline/Unlit");
@@ -53,7 +53,8 @@ namespace ZeroPoint.EditorTools
                 combat.hand = avatar.GetComponentsInChildren<Transform>().First(t => t.name == "hand_r");
                 var rifle = Grip("Rifle");
                 var pistolGrip = Grip("Pistol");
-                combat.items = new KitItem[3];
+                combat.items = new ThirdPersonItem[3];
+                var previous=AssetDatabase.LoadAssetAtPath<ThirdPersonCombat>(Root+"Resources/ZeroPointLoadout.prefab");
                 for (int i = 0; i < Labels.Length; i++)
                 {
                     string label = Labels[i];
@@ -77,14 +78,21 @@ namespace ZeroPoint.EditorTools
                     string sound=pistol?"Pistol":"Rifle";
                     string audio=sound+"/Audio/Weapons_"+sound+"_";
                     int cap=shotgun?8:pistol?12:30;
-                    combat.items[i]=new KitItem{label=label,visual=go,animator=anim,automatic=i==0,capacity=cap,ammo=cap,reserve=cap*3,
+                    combat.items[i]=new ThirdPersonItem{label=label,visual=go,animator=anim,automatic=i==0,capacity=cap,ammo=cap,reserve=cap*3,
                         shot=Load<AudioClip>(audio+"Punch-Close_01.wav"),empty=Load<AudioClip>(audio+"DryFire_01.wav"),reload=Load<AudioClip>(audio+"ClipIn_01.wav"),
                         handToModel=pistol?pistolGrip:rifle,interval=shotgun?.15f:.1f,rays=shotgun?5:1,spread=shotgun?5:2,range=shotgun?15:50,points=shotgun?50:pistol?20:30,
                         kick=shotgun?2:pistol?.7f:1,tip=shotgun?.44f:pistol?.19f:.70f,reloadTime=shotgun?2.83f:pistol?2:2.2f};
+                    var saved=previous ? previous.items?.FirstOrDefault(x=>x.label==label) : null;
+                    if(saved!=null){
+                        combat.items[i].localOffset=saved.localOffset;
+                        combat.items[i].rotation=saved.rotation;
+                        combat.items[i].supportOffset=saved.supportOffset;
+                        combat.items[i].supportRotation=saved.supportRotation;
+                    }
                     go.SetActive(i==0);
                 }
                 foreach (var child in root.GetComponentsInChildren<Transform>(true)) child.gameObject.layer = 2;
-                if(!AssetDatabase.IsValidFolder(Root+"Resources")) AssetDatabase.CreateFolder("Assets/TPSKit","Resources");
+                if(!AssetDatabase.IsValidFolder(Root+"Resources")) AssetDatabase.CreateFolder("Assets/_Project/ThirdPerson","Resources");
                 if(!PrefabUtility.SaveAsPrefabAsset(root, Root+"Resources/ZeroPointLoadout.prefab")) throw new Exception("Prefab save failed");
                 AssetDatabase.SaveAssets();
             }
