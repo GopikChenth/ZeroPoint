@@ -1,0 +1,9 @@
+Copy ZP_Gameplay_TPP with its metadata into Assets. Additional actions.csv lists the new takes. The unarmed slide also appears in the original Unarmed package for standalone use. Choose either copy in the Animator.
+
+Use the existing Blends controller for normal movement. AimSprint is a second reference controller with ADS walk and sprint trees alongside crouch walk and prone crawl. Both use Strafe and Forward. Copy the trees you want into the gameplay controller. No transitions, scripting, prop swaps, sounds or firing events are installed.
+
+Sprint and ADS walk are eight-way adaptations of the matching unarmed sprint and walk loops. Tactical sprint is forward only. Aim, breathing idles, turns, recoil, draws, switching, melee and AR inspection are authored pose variations. The fast Mike4 reloads shorten the normal and empty takes. The Paris30 first raise and inspection use TPP takes 19266 and 22255.
+
+Play Upper takes through an upper body mask. For a weapon change, play Unequip from the outgoing weapon, change the prop, then play Equip from the incoming weapon. Switch previews that timing with a single grip, with the change at frame 14. Fire clips are individual recoil pulses beginning at frame 0. Fit sights, support hands, recoil and magazine timing to the actual props.
+
+Slide uses the first 35 samples of TPP 671, isolated before the follow-up action. It travels forward about 3.9 m in 1.13 seconds with some sideways drift. Blend out to crouch. RM takes retain root travel or rotation. Apply the movement once. The jump uses the same vertical pelvis arc as the unarmed jump. Vault and mantle keep the left arm available for the ledge. The prone exit reverses the entry. Check ledge contacts, slide clearance, turn foot placement and backward travel on prone exit against your motor and level geometry. These clips have not been tested in Unity.

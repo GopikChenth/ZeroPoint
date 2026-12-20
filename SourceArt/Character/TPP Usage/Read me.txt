@@ -1,0 +1,36 @@
+ZERO POINT   /   THIRD-PERSON ANIMATIONS
+
+The active Player controller links 210 unique FBX files from these packs.
+All FBXs.csv maps all 248 source files to their states or exclusion reasons.
+Unused FBXs.csv includes 23 unused choices and 15 duplicate copies.
+Candidate sources.csv groups 10,134 CSV entries by 10,031 distinct CAST sources.
+11 IDs appear in the documented sources for linked clips. The other 10,020
+have no direct match. These lists are review records. Indirect pose donors
+and unnamed adaptations may not be traceable from the export manifests.
+
+Controls
+Z toggles prone on the ground. Stand up under clear headroom.
+Hold Shift and move forward, then press Z to dive to prone.
+A and D move along a supported ledge. Space climbs. C drops.
+Hold the right mouse button to aim. I inspects the rifle or pistol.
+F uses rifle or pistol melee. R reloads. Shift + R selects the alternate
+fast take when reload is allowed. Magazine refill timing is unchanged.
+The first draw uses RaiseFirst. Later draws use Equip.
+The rifle uses Mike4. The pistol uses Paris30. The shotgun shares rifle
+movement and keeps its previous firing and reloading actions.
+
+Implementation
+The character controller drives movement, jump height and traversal.
+The high mantle threshold is above 1.24 m. Low vault is below 0.83 m.
+Unarmed prone idle holds a crawl pose. Standing up reverses prone entry.
+No additional weapon props, damage events for knives or executions were added.
+To reapply the animation assignments, use Zero_Point > Apply TPP Gameplay Picks.
+The main source folders remain outside Assets. Avoid importing duplicate files.
+
+Verification
+Unity 6000.6.3f1 ran in batch mode on a project copy. The checks resolved
+the Alpha skeleton paths and entered the linked states on the loadout.
+Movement, crouch, prone, dive, slide, aim, draw, inspection, reload variants,
+weapon melee, vault, mantle, hanging, sideways travel and climb were exercised.
+The obstacle checks used flat test geometry. Live prop grip, contact timing,
+firing effects and the visual result on custom level geometry still need review.

@@ -1,0 +1,18 @@
+FBX,FPS,Samples,CAST ID,Usage
+AR Mike4/Anim_ZP_TPP_ARMike4_Reload_Upper_001.fbx,30,79,4fd5eba0195875b8,Mask spine and arms. Check magazine and grip with prop.
+AR Mike4/Anim_ZP_TPP_ARMike4_ReloadEmpty_Upper_001.fbx,30,88,3d750f8ccc9f4a34,Mask spine and arms. Check magazine and grip with prop.
+AR Mike4/Anim_ZP_TPP_ARMike4_RaiseFirst_Upper_001.fbx,30,47,1efc04a59f736267,Mask spine and arms. Check magazine and grip with prop.
+Pistol Paris30/Anim_ZP_TPP_PistolParis30_Reload_Upper_001.fbx,30,65,40c1252a39ace5ee,Mask spine and arms. Check magazine and grip with prop.
+Pistol Paris30/Anim_ZP_TPP_PistolParis30_ReloadEmpty_Upper_001.fbx,30,71,108ff7be35800f10,Mask spine and arms. Check magazine and grip with prop.
+Pistol Paris30/Anim_ZP_TPP_PistolParis30_ReloadFast_Upper_001.fbx,30,56,1fa12daa2283b095,Mask spine and arms. Check magazine and grip with prop.
+Pistol Paris30/Anim_ZP_TPP_PistolParis30_ReloadEmptyFast_Upper_001.fbx,30,52,2c913211ba8d7766,Mask spine and arms. Check magazine and grip with prop.
+Unarmed/Anim_ZP_TPP_Vault_Unarmed_RM_001.fbx,30,22,1116da7d65773ae7,Standard adapted vault from Unarmed. Use either copy.
+Unarmed/Anim_ZP_TPP_VaultLow_Unarmed_RM_001.fbx,30,22,1116da7d65773ae7,Lowered arc. Target narrow rail around 0.70 m high at 2 m forward.
+Unarmed/Anim_ZP_TPP_MantleStart_Unarmed_RM_001.fbx,30,6,104c756dec383e2b,Frames 0 to 5. Follow immediately with finish.
+Unarmed/Anim_ZP_TPP_MantleFinish_Unarmed_RM_001.fbx,30,15,104c756dec383e2b,Rebased from frame 5. Total rise 1.02 m.
+Unarmed/Anim_ZP_TPP_Jump_Unarmed_Vertical_001.fbx,30,49,10c8a55158b6cdb1,Mirrored landing timing. Vertical travel in pelvis. Contact at frame 36.
+Unarmed/Anim_ZP_TPP_JumpStart_Unarmed_001.fbx,30,13,10c8a55158b6cdb1,Ground anticipation and push.
+Unarmed/Anim_ZP_TPP_JumpAir_Unarmed_001.fbx,30,25,10c8a55158b6cdb1,One shot to contact.
+Unarmed/Anim_ZP_TPP_JumpLand_Unarmed_001.fbx,30,13,10c8a55158b6cdb1,Impact to recovery.
+Melee/Anim_ZP_TPP_Knife_Stab_Adapted_Upper_001.fbx,30,31,6ec4677ef7cc312d,Redirected right thrust and left guard. Mask upper body. Prototype.
+Melee/Anim_ZP_TPP_Prone_Strike_001.fbx,60,55,1c88120a4ef303ac,Full body prone melee. Weapon unspecified.

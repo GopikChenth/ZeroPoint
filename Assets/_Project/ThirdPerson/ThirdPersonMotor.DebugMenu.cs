@@ -99,12 +99,14 @@ namespace ZeroPoint.ThirdPerson
                 Capture(false);
             } else {
                 Cursor.lockState=oldLock; Cursor.visible=wasVisible;
+                releasedCursor=oldLock!=CursorLockMode.Locked;
             }
             if(combat)combat.hideHelp=open || stats;
         }
 
         bool TuningInput()
         {
+            if(controlMode!=ThirdPersonControlMode.Local)return false;
             if(initial==null)InitTuning();
             samples++;
             sampleTime+=Time.unscaledDeltaTime;
@@ -192,18 +194,22 @@ namespace ZeroPoint.ThirdPerson
             } else if(tab==1){
                 var s=slideSettings;
                 Section("SLIDE   /   TEST WITH SHIFT + C");
+                if(Button(new Rect(0,row,388,28),s.useLoadoutSlide?"Animation   /   By weapon":"Animation   /   COD running slide",!s.useLoadoutSlide))
+                    s.useLoadoutSlide=!s.useLoadoutSlide;
+                row+=34;
                 Slider("Speed (m/s)",ref s.cruiseSpeed,.5f,15);
                 Slider("Duration (s)",ref s.duration,.25f,3);
                 Slider("Entry (s)",ref s.entryTime,.01f,1.5f);
                 Slider("Recovery (s)",ref s.recoveryTime,.05f,2);
                 Slider("Steering (°/s)",ref s.steeringRate,0,720,1);
                 Slider("Camera drop (m)",ref cameraSettings.slideDrop,0,.65f);
-                Section("Speed and duration apply on the next slide.");
+                Section("Animation, speed and duration apply on the next slide.");
                 Section("Set steering to zero to lock your heading.");
             } else if(tab==2){
                 var c=cameraSettings;
                 Section("FRAMING   /   METRES");
                 Slider("Sensitivity",ref c.sensitivity,.1f,3);
+                Slider("Camera recoil",ref c.cameraRecoil,0,1,.05f);
                 Slider("Height",ref c.height,1,2);
                 Slider("Distance",ref c.distance,.5f,4);
                 Slider("Sprint distance",ref c.sprintDistance,.5f,4);
@@ -222,6 +228,7 @@ namespace ZeroPoint.ThirdPerson
                 bool on=feet && feet.enabled;
                 if(Button(new Rect(0,row+5,388,29),on?"Foot IK    /    On":"Foot IK    /    Off",on))SetFeet(!on);
                 row+=43;
+                if(on)Section($"Left foot   {(feet.LeftPlanted?"planted":"free")}      Right foot   {(feet.RightPlanted?"planted":"free")}");
                 if(!combat || combat.current>=combat.items.Length){Section("Equip an item to adjust its grip.");return;}
                 var i=combat.items[combat.current];
                 VectorRows(i.label.ToUpperInvariant()+"   /   RIGHT HAND OFFSET (m)",ref i.localOffset);
@@ -235,7 +242,7 @@ namespace ZeroPoint.ThirdPerson
 
         void OnGUI()
         {
-            if(!cc || !body || !view || initial==null)return;
+            if(controlMode!=ThirdPersonControlMode.Local || !cc || !body || !view || initial==null)return;
             var old=GUI.matrix;
             float scale=Mathf.Min(Screen.width/460f,Screen.height/380f,Mathf.Max(1,Screen.height/960f));
             if(scale<=0)return;
@@ -264,7 +271,7 @@ namespace ZeroPoint.ThirdPerson
                     tab=n;scroll=Vector2.zero;
                 }
             }
-            float contentHeight=tab==0?387:tab==1?288:tab==2?424:combat && combat.current<combat.items.Length?559:80;
+            float contentHeight=tab==0?387:tab==1?322:tab==2?457:combat && combat.current<combat.items.Length?588:80;
             scroll=GUI.BeginScrollView(new Rect(17,114,413,h-203),scroll,new Rect(0,0,390,contentHeight));
             Controls();
             GUI.EndScrollView();

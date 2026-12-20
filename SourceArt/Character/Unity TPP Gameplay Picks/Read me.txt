@@ -1,0 +1,21 @@
+Zero Point  /  Third person gameplay picks
+
+Copy ZP_Gameplay_TPP with its .meta files into Assets. Use the same Generic Armature/root/pelvis character as Unity TPP Unarmed. Clips.csv gives source IDs and sample counts in preview order. The preview shows ten evenly spaced poses per row, centred at the pelvis. Teal is the left arm and orange is the right. Root height changes are invisible in that view.
+
+Traversal
+Use the standard Vault here or the equivalent existing Unarmed Vault. VaultLow retains the same limb poses and 3.63 m forward travel. The body drops up to 31 cm relative to the standard arc. Begin testing with a thin rail 2 m ahead and 70 cm high. Align the left palm at frames 8–10 and check foot clearance. This is an estimated obstacle size.
+MantleStart and MantleFinish split the existing 1.02 m mantle at sample 5 (0.167 seconds). Play consecutively with zero overlap. Finish begins at the same pose with root translation reset. Apply root deltas once or drive the capsule with the equivalent displacement.
+For a fixed jump use Jump alone or play JumpStart, JumpAir and JumpLand consecutively with zero overlap. The source is landing 2050 from Locomotion. Takeoff reverses the descent. The apex occurs at 0.8 s and contact at 1.2 s. Height is baked into the pelvis. If the motor lifts the character, compensate that displacement on the visual child to avoid doubling the jump. JumpAir is a single pass.
+
+Weapons
+Play Upper clips on a masked override layer over existing locomotion. Include spine, clavicles, arms and fingers. Exclude root, pelvis and legs. The pistol is single weapon with support hand movement. These clips contain body motion only. Fit the prop and magazine, check wrist alignment and add gameplay events in Unity. The knife is a prototype with both arms redirected from the original wide pose. The prone strike is a separate full body melee option with no verified weapon type.
+
+Review
+Selected from sampled skeleton poses and joint paths. Ten knife queue entries were pistol reloads. The lower stab and several overhead firearm poses were excluded. The AR pair and normal pistol pair were chosen for similar starting grips. No Unity scene, props or collision tests were used. Reimport in Blender matched the existing vault hierarchy and expected frame spans for all 17 clips.
+
+Armed movement addition
+Each weapon folder includes a Movement directory with 32 looping, in-place clips and a reference Animator controller next to that directory. Use the whole weapon folder, including .meta files. Armed movement.csv lists blend coordinates and base sources. Armed movement.png shows forward poses.
+
+The controllers have separate Walk, Run, CrouchWalk and ProneCrawl states. Each uses Strafe (right positive) and Forward (forward positive) with normalized diagonal inputs. Walk is the default. Supply your own state switching, idle at zero input and capsule movement. These are full body locomotion clips. Apply reloads on a masked upper layer.
+
+The existing eight-way unarmed loops supply the legs and torso. For upright movement the arms use the initial ready poses from gun handling 27 and 3284 with reduced torso rotation and a lower running hold. The pistol has a supporting left hand. Prone uses the elbow motion from locomotion 1256, with the pistol in the right hand and the left arm free to crawl. These adaptations need prop alignment and ground contact checks in Unity.

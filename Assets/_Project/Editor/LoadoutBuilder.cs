@@ -81,9 +81,19 @@ namespace ZeroPoint.EditorTools
                     combat.items[i]=new ThirdPersonItem{label=label,visual=go,animator=anim,automatic=i==0,capacity=cap,ammo=cap,reserve=cap*3,
                         shot=Load<AudioClip>(audio+"Punch-Close_01.wav"),empty=Load<AudioClip>(audio+"DryFire_01.wav"),reload=Load<AudioClip>(audio+"ClipIn_01.wav"),
                         handToModel=pistol?pistolGrip:rifle,interval=shotgun?.15f:.1f,rays=shotgun?5:1,spread=shotgun?5:2,range=shotgun?15:50,points=shotgun?50:pistol?20:30,
-                        kick=shotgun?2:pistol?.7f:1,tip=shotgun?.44f:pistol?.19f:.70f,reloadTime=shotgun?2.83f:pistol?2:2.2f};
+                        kick=shotgun?2:pistol?.7f:1,tip=shotgun?.44f:pistol?.19f:.70f,reloadTime=shotgun?2.83f:pistol?2:2.2f,
+                        sprintToFire=shotgun?.25f:pistol?.13f:.21f,tacSprintToFire=shotgun?.36f:pistol?.21f:.31f,
+                        tacSprintSpeedMultiplier=shotgun?.96f:pistol?1.08f:1f,
+                        tacSprintDurationMultiplier=shotgun?.85f:pistol?1.35f:1f};
                     var saved=previous ? previous.items?.FirstOrDefault(x=>x.label==label) : null;
                     if(saved!=null){
+                        combat.items[i].muzzleSpeed=saved.muzzleSpeed;
+                        combat.items[i].bulletGravity=saved.bulletGravity;
+                        combat.items[i].recoilPattern=saved.recoilPattern;
+                        if(saved.sprintToFire>0)combat.items[i].sprintToFire=saved.sprintToFire;
+                        if(saved.tacSprintToFire>0)combat.items[i].tacSprintToFire=saved.tacSprintToFire;
+                        if(saved.tacSprintSpeedMultiplier>0)combat.items[i].tacSprintSpeedMultiplier=saved.tacSprintSpeedMultiplier;
+                        if(saved.tacSprintDurationMultiplier>0)combat.items[i].tacSprintDurationMultiplier=saved.tacSprintDurationMultiplier;
                         combat.items[i].localOffset=saved.localOffset;
                         combat.items[i].rotation=saved.rotation;
                         combat.items[i].supportOffset=saved.supportOffset;

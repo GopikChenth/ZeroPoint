@@ -85,6 +85,93 @@ namespace ZeroPoint.EditorTools
             return new ChildMotion {motion = stride, position = axis, timeScale = 1, cycleOffset = offset};
         }
 
+        const string UnarmedFolder = "Assets/_Project/ThirdPerson/ZP_Unarmed_TPP/";
+
+        [MenuItem("Zero_Point/Build Unarmed Movement")]
+        public static void BuildUnarmed()
+        {
+            var controller = AssetDatabase.LoadAssetAtPath<AnimatorController>(Path);
+            var source = AssetDatabase.LoadAssetAtPath<AnimatorController>(UnarmedFolder+"TPP_Unarmed_Blends.controller");
+            var machine = controller.layers[0].stateMachine;
+            AnimatorState State(string name)
+            {
+                var key = "Unarmed_"+name;
+                var state = machine.states.FirstOrDefault(x=>x.state.name==key).state;
+                return state ? state : machine.AddState(key);
+            }
+            BlendTree Tree(string key)
+            {
+                var state=State(key);
+                if(state.motion is BlendTree existing)return existing;
+                var tree=new BlendTree {name=state.name};
+                AssetDatabase.AddObjectToAsset(tree,controller);
+                state.motion=tree;
+                EditorUtility.SetDirty(state);
+                return tree;
+            }
+            // The supplied takes already share contact phases and stride lengths.
+            // Preserve their normalized diagonals and skip legacy stride extraction.
+            foreach(var gait in new[]{"Walk","Run","Sprint","CrouchWalk","ProneCrawl"})
+            {
+                var reference=(BlendTree)source.layers[0].stateMachine.states
+                    .Single(x=>x.state.name=="Unarmed_"+gait).state.motion;
+                var children=reference.children;
+                if(children.Length!=8 || children.Any(c=>!c.motion || !c.motion.isLooping))
+                    throw new InvalidOperationException("Incomplete unarmed loop set "+gait);
+                string key=gait=="Run"?"Jog":gait=="CrouchWalk"?"Crouch_Walk":gait;
+                var tree=Tree(key);
+                tree.blendType=BlendTreeType.SimpleDirectional2D;
+                tree.blendParameter="Strafe";
+                tree.blendParameterY="Forward";
+                tree.children=children;
+                EditorUtility.SetDirty(tree);
+                if(key=="Sprint" || key=="ProneCrawl")continue;
+                foreach(var child in children){
+                    var v=child.position;
+                    if(Mathf.Abs(v.x)>.01f && Mathf.Abs(v.y)>.01f)continue;
+                    string dir=v.x<0?"Left":v.x>0?"Right":v.y>0?"Fwd":"Bwd";
+                    var state=State(key+"_"+dir);
+                    state.motion=child.motion;
+                    EditorUtility.SetDirty(state);
+                }
+            }
+            var move=Tree("Move");
+            move.blendType=BlendTreeType.Simple1D;
+            move.blendParameter="JogBlend";
+            move.useAutomaticThresholds=false;
+            move.children=new[]{
+                new ChildMotion{motion=Tree("Walk"),threshold=0,timeScale=1},
+                new ChildMotion{motion=Tree("Jog"),threshold=.5f,timeScale=1},
+                new ChildMotion{motion=Tree("Sprint"),threshold=1,timeScale=1}
+            };
+            EditorUtility.SetDirty(move);
+            void Action(string key,string take,bool timed=false,float seconds=0)
+            {
+                string path=System.IO.Directory.GetFiles(UnarmedFolder+"Originals",
+                    "Anim_ZP_TPP_Loco_"+take+"_*.fbx",System.IO.SearchOption.AllDirectories).Single();
+                var clip=AssetDatabase.LoadAssetAtPath<AnimationClip>(path.Replace((char)92,'/'));
+                if(!clip || !AnimationUtility.GetCurveBindings(clip).Any(b=>b.path=="Armature/root/pelvis"))
+                    throw new InvalidOperationException("Invalid unarmed bindings "+take);
+                var state=State(key);
+                state.motion=clip;
+                state.speed=seconds>0 ? clip.length/seconds : timed ? clip.length : 1;
+                state.speedParameter="ActionRate";
+                state.speedParameterActive=timed;
+                EditorUtility.SetDirty(state);
+            }
+            Action("Crouch_Entry","CrouchEntry",seconds:.28f);
+            Action("Crouch_Idle","CrouchIdle");
+            Action("Crouch_Exit","CrouchExit",seconds:.28f);
+            Action("Tactical","TacSprint");
+            Action("Vault","Vault",true);
+            Action("Mantle","Mantle",true);
+            Action("MantleHigh","MantleHigh",true);
+            Action("Hang","LedgeHang");
+            Action("Climb","LedgeClimbUp",true);
+            EditorUtility.SetDirty(controller);
+            AssetDatabase.SaveAssets();
+        }
+
         [MenuItem("Zero_Point/Build TPS Movement")]
         public static void Build()
         {
@@ -113,7 +200,7 @@ namespace ZeroPoint.EditorTools
             var rig = UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/ThirdPerson/Player/Alpha.fbx"));
             try
             {
-                foreach (string group in new[] {"Rifle", "Pistol", "Unarmed"})
+                foreach (string group in new[] {"Rifle", "Pistol"})
                 foreach (string gait in new[] {"Walk", "Jog", "Crouch_Walk"})
                 {
                     string key = group + "_" + gait;
@@ -138,7 +225,7 @@ namespace ZeroPoint.EditorTools
             finally { UnityEngine.Object.DestroyImmediate(rig); }
             // One running clock for walk and jog keeps the planted foot
             // consistent while the capsule accelerates through both gaits.
-            foreach (string group in new[] {"Rifle", "Pistol", "Unarmed"})
+            foreach (string group in new[] {"Rifle", "Pistol"})
             {
                 var state = State(group + "_Move");
                 var tree = state.motion as BlendTree;
@@ -160,6 +247,7 @@ namespace ZeroPoint.EditorTools
             }
             EditorUtility.SetDirty(ctrl);
             AssetDatabase.SaveAssets();
+            BuildUnarmed();
             ThirdPersonActionBuilder.Build();
         }
     }

@@ -1,0 +1,95 @@
+FBX,FPS,Samples,Playback,Source or adaptation
+Unarmed/Slide/Anim_ZP_TPP_Unarmed_Slide_Fwd_RM_001.fbx,30,35,Once,TPP 671 frames 0–34. Relaxed fingers. Blend to crouch.
+AR Mike4/Sprint/Anim_ZP_TPP_ARMike4_SprintBackL_001.fbx,30,17,Loop,Directional SprintBackL base with adapted arms
+AR Mike4/Sprint/Anim_ZP_TPP_ARMike4_SprintBackR_001.fbx,30,17,Loop,Directional SprintBackR base with adapted arms
+AR Mike4/Sprint/Anim_ZP_TPP_ARMike4_SprintBack_001.fbx,30,17,Loop,Directional SprintBack base with adapted arms
+AR Mike4/Sprint/Anim_ZP_TPP_ARMike4_SprintFwdL_001.fbx,30,17,Loop,Directional SprintFwdL base with adapted arms
+AR Mike4/Sprint/Anim_ZP_TPP_ARMike4_SprintFwdR_001.fbx,30,17,Loop,Directional SprintFwdR base with adapted arms
+AR Mike4/Sprint/Anim_ZP_TPP_ARMike4_SprintFwd_001.fbx,30,17,Loop,Directional SprintFwd base with adapted arms
+AR Mike4/Sprint/Anim_ZP_TPP_ARMike4_SprintL_001.fbx,30,17,Loop,Directional SprintL base with adapted arms
+AR Mike4/Sprint/Anim_ZP_TPP_ARMike4_SprintR_001.fbx,30,17,Loop,Directional SprintR base with adapted arms
+AR Mike4/ADS Walk/Anim_ZP_TPP_ARMike4_ADSWalkBackL_001.fbx,30,27,Loop,Directional WalkBackL base with adapted arms
+AR Mike4/ADS Walk/Anim_ZP_TPP_ARMike4_ADSWalkBackR_001.fbx,30,27,Loop,Directional WalkBackR base with adapted arms
+AR Mike4/ADS Walk/Anim_ZP_TPP_ARMike4_ADSWalkBack_001.fbx,30,27,Loop,Directional WalkBack base with adapted arms
+AR Mike4/ADS Walk/Anim_ZP_TPP_ARMike4_ADSWalkFwdL_001.fbx,30,27,Loop,Directional WalkFwdL base with adapted arms
+AR Mike4/ADS Walk/Anim_ZP_TPP_ARMike4_ADSWalkFwdR_001.fbx,30,27,Loop,Directional WalkFwdR base with adapted arms
+AR Mike4/ADS Walk/Anim_ZP_TPP_ARMike4_ADSWalkFwd_001.fbx,30,27,Loop,Directional WalkFwd base with adapted arms
+AR Mike4/ADS Walk/Anim_ZP_TPP_ARMike4_ADSWalkL_001.fbx,30,27,Loop,Directional WalkL base with adapted arms
+AR Mike4/ADS Walk/Anim_ZP_TPP_ARMike4_ADSWalkR_001.fbx,30,27,Loop,Directional WalkR base with adapted arms
+AR Mike4/Actions/Anim_ZP_TPP_ARMike4_TacSprintFwd_001.fbx,30,15,Loop,"Forward tactical sprint, high right carry"
+AR Mike4/Actions/Anim_ZP_TPP_ARMike4_CrouchEntry_001.fbx,30,13,Once,Unarmed crouch with ready grip
+AR Mike4/Actions/Anim_ZP_TPP_ARMike4_CrouchExit_001.fbx,30,13,Once,Reversed crouch entry
+AR Mike4/Actions/Anim_ZP_TPP_ARMike4_StandIdle_001.fbx,30,61,Loop,Breathing cycle from StandIdle pose
+AR Mike4/Actions/Anim_ZP_TPP_ARMike4_CrouchIdle_001.fbx,30,61,Loop,Breathing cycle from CrouchIdle pose
+AR Mike4/Actions/Anim_ZP_TPP_ARMike4_ProneIdle_001.fbx,30,61,Loop,Breathing cycle from ProneIdle pose
+AR Mike4/Actions/Anim_ZP_TPP_ARMike4_ADSIdle_001.fbx,30,61,Loop,Breathing cycle from ADSIdle pose
+AR Mike4/Traversal/Anim_ZP_TPP_ARMike4_Vault_RM_001.fbx,30,22,Once,Adapted Vault with weapon carry
+AR Mike4/Traversal/Anim_ZP_TPP_ARMike4_VaultLow_RM_001.fbx,30,22,Once,Adapted VaultLow with weapon carry
+AR Mike4/Traversal/Anim_ZP_TPP_ARMike4_Mantle_RM_001.fbx,30,20,Once,Adapted Mantle with weapon carry
+AR Mike4/Traversal/Anim_ZP_TPP_ARMike4_MantleStart_RM_001.fbx,30,6,Once,Adapted MantleStart with weapon carry
+AR Mike4/Traversal/Anim_ZP_TPP_ARMike4_MantleFinish_RM_001.fbx,30,15,Once,Adapted MantleFinish with weapon carry
+AR Mike4/Traversal/Anim_ZP_TPP_ARMike4_MantleHigh_RM_001.fbx,30,27,Once,Adapted MantleHigh with weapon carry
+AR Mike4/Traversal/Anim_ZP_TPP_ARMike4_Jump_001.fbx,30,49,Once,Adapted Jump with weapon carry
+AR Mike4/Traversal/Anim_ZP_TPP_ARMike4_Slide_RM_001.fbx,30,35,Once,Adapted Slide with weapon carry
+AR Mike4/Traversal/Anim_ZP_TPP_ARMike4_DiveToProne_RM_001.fbx,30,21,Once,Adapted DiveToProne with weapon carry
+AR Mike4/Traversal/Anim_ZP_TPP_ARMike4_StandToProne_RM_001.fbx,30,17,Once,Adapted StandToProne with weapon carry
+AR Mike4/Actions/Anim_ZP_TPP_ARMike4_ProneToStand_RM_001.fbx,30,17,Once,Reversed descent with rebased travel
+AR Mike4/Actions/Anim_ZP_TPP_ARMike4_Turn90Left_RM_001.fbx,30,25,Once,Authored two-step pivot. Root rotates 90 degrees.
+AR Mike4/Actions/Anim_ZP_TPP_ARMike4_Turn90Right_RM_001.fbx,30,25,Once,Authored two-step pivot. Root rotates 90 degrees.
+AR Mike4/Actions/Anim_ZP_TPP_ARMike4_ADSIn_001.fbx,30,8,Once,Ready to aim
+AR Mike4/Actions/Anim_ZP_TPP_ARMike4_ADSOut_001.fbx,30,8,Once,Aim to ready
+AR Mike4/Actions/Anim_ZP_TPP_ARMike4_HipFire_Upper_001.fbx,30,10,Once,Authored single recoil pulse. Shot at frame 0.
+AR Mike4/Actions/Anim_ZP_TPP_ARMike4_ADSFire_Upper_001.fbx,30,10,Once,Authored single recoil pulse. Shot at frame 0.
+AR Mike4/Actions/Anim_ZP_TPP_ARMike4_Equip_Upper_001.fbx,30,15,Once,Authored Equip from ready pose
+AR Mike4/Actions/Anim_ZP_TPP_ARMike4_Unequip_Upper_001.fbx,30,15,Once,Reverse draw
+AR Mike4/Actions/Anim_ZP_TPP_ARMike4_Switch_Upper_001.fbx,30,29,Once,Swap prop at frame 14 or chain Unequip to other weapon Equip
+AR Mike4/Actions/Anim_ZP_TPP_ARMike4_Melee_Upper_001.fbx,30,22,Once,Authored Melee from ready pose
+AR Mike4/Actions/Anim_ZP_TPP_ARMike4_Inspect_Upper_001.fbx,30,76,Once,Authored Inspect from ready pose
+AR Mike4/Actions/Anim_ZP_TPP_ARMike4_ReloadFast_Upper_001.fbx,30,59,Once,Retimed A27 reload
+AR Mike4/Actions/Anim_ZP_TPP_ARMike4_ReloadEmptyFast_Upper_001.fbx,30,65,Once,Retimed A2182 reload
+Pistol Paris30/Sprint/Anim_ZP_TPP_PistolParis30_SprintBackL_001.fbx,30,17,Loop,Directional SprintBackL base with adapted arms
+Pistol Paris30/Sprint/Anim_ZP_TPP_PistolParis30_SprintBackR_001.fbx,30,17,Loop,Directional SprintBackR base with adapted arms
+Pistol Paris30/Sprint/Anim_ZP_TPP_PistolParis30_SprintBack_001.fbx,30,17,Loop,Directional SprintBack base with adapted arms
+Pistol Paris30/Sprint/Anim_ZP_TPP_PistolParis30_SprintFwdL_001.fbx,30,17,Loop,Directional SprintFwdL base with adapted arms
+Pistol Paris30/Sprint/Anim_ZP_TPP_PistolParis30_SprintFwdR_001.fbx,30,17,Loop,Directional SprintFwdR base with adapted arms
+Pistol Paris30/Sprint/Anim_ZP_TPP_PistolParis30_SprintFwd_001.fbx,30,17,Loop,Directional SprintFwd base with adapted arms
+Pistol Paris30/Sprint/Anim_ZP_TPP_PistolParis30_SprintL_001.fbx,30,17,Loop,Directional SprintL base with adapted arms
+Pistol Paris30/Sprint/Anim_ZP_TPP_PistolParis30_SprintR_001.fbx,30,17,Loop,Directional SprintR base with adapted arms
+Pistol Paris30/ADS Walk/Anim_ZP_TPP_PistolParis30_ADSWalkBackL_001.fbx,30,27,Loop,Directional WalkBackL base with adapted arms
+Pistol Paris30/ADS Walk/Anim_ZP_TPP_PistolParis30_ADSWalkBackR_001.fbx,30,27,Loop,Directional WalkBackR base with adapted arms
+Pistol Paris30/ADS Walk/Anim_ZP_TPP_PistolParis30_ADSWalkBack_001.fbx,30,27,Loop,Directional WalkBack base with adapted arms
+Pistol Paris30/ADS Walk/Anim_ZP_TPP_PistolParis30_ADSWalkFwdL_001.fbx,30,27,Loop,Directional WalkFwdL base with adapted arms
+Pistol Paris30/ADS Walk/Anim_ZP_TPP_PistolParis30_ADSWalkFwdR_001.fbx,30,27,Loop,Directional WalkFwdR base with adapted arms
+Pistol Paris30/ADS Walk/Anim_ZP_TPP_PistolParis30_ADSWalkFwd_001.fbx,30,27,Loop,Directional WalkFwd base with adapted arms
+Pistol Paris30/ADS Walk/Anim_ZP_TPP_PistolParis30_ADSWalkL_001.fbx,30,27,Loop,Directional WalkL base with adapted arms
+Pistol Paris30/ADS Walk/Anim_ZP_TPP_PistolParis30_ADSWalkR_001.fbx,30,27,Loop,Directional WalkR base with adapted arms
+Pistol Paris30/Actions/Anim_ZP_TPP_PistolParis30_TacSprintFwd_001.fbx,30,15,Loop,"Forward tactical sprint, high right carry"
+Pistol Paris30/Actions/Anim_ZP_TPP_PistolParis30_CrouchEntry_001.fbx,30,13,Once,Unarmed crouch with ready grip
+Pistol Paris30/Actions/Anim_ZP_TPP_PistolParis30_CrouchExit_001.fbx,30,13,Once,Reversed crouch entry
+Pistol Paris30/Actions/Anim_ZP_TPP_PistolParis30_StandIdle_001.fbx,30,61,Loop,Breathing cycle from StandIdle pose
+Pistol Paris30/Actions/Anim_ZP_TPP_PistolParis30_CrouchIdle_001.fbx,30,61,Loop,Breathing cycle from CrouchIdle pose
+Pistol Paris30/Actions/Anim_ZP_TPP_PistolParis30_ProneIdle_001.fbx,30,61,Loop,Breathing cycle from ProneIdle pose
+Pistol Paris30/Actions/Anim_ZP_TPP_PistolParis30_ADSIdle_001.fbx,30,61,Loop,Breathing cycle from ADSIdle pose
+Pistol Paris30/Traversal/Anim_ZP_TPP_PistolParis30_Vault_RM_001.fbx,30,22,Once,Adapted Vault with weapon carry
+Pistol Paris30/Traversal/Anim_ZP_TPP_PistolParis30_VaultLow_RM_001.fbx,30,22,Once,Adapted VaultLow with weapon carry
+Pistol Paris30/Traversal/Anim_ZP_TPP_PistolParis30_Mantle_RM_001.fbx,30,20,Once,Adapted Mantle with weapon carry
+Pistol Paris30/Traversal/Anim_ZP_TPP_PistolParis30_MantleStart_RM_001.fbx,30,6,Once,Adapted MantleStart with weapon carry
+Pistol Paris30/Traversal/Anim_ZP_TPP_PistolParis30_MantleFinish_RM_001.fbx,30,15,Once,Adapted MantleFinish with weapon carry
+Pistol Paris30/Traversal/Anim_ZP_TPP_PistolParis30_MantleHigh_RM_001.fbx,30,27,Once,Adapted MantleHigh with weapon carry
+Pistol Paris30/Traversal/Anim_ZP_TPP_PistolParis30_Jump_001.fbx,30,49,Once,Adapted Jump with weapon carry
+Pistol Paris30/Traversal/Anim_ZP_TPP_PistolParis30_Slide_RM_001.fbx,30,35,Once,Adapted Slide with weapon carry
+Pistol Paris30/Traversal/Anim_ZP_TPP_PistolParis30_DiveToProne_RM_001.fbx,30,21,Once,Adapted DiveToProne with weapon carry
+Pistol Paris30/Traversal/Anim_ZP_TPP_PistolParis30_StandToProne_RM_001.fbx,30,17,Once,Adapted StandToProne with weapon carry
+Pistol Paris30/Actions/Anim_ZP_TPP_PistolParis30_ProneToStand_RM_001.fbx,30,17,Once,Reversed descent with rebased travel
+Pistol Paris30/Actions/Anim_ZP_TPP_PistolParis30_Turn90Left_RM_001.fbx,30,25,Once,Authored two-step pivot. Root rotates 90 degrees.
+Pistol Paris30/Actions/Anim_ZP_TPP_PistolParis30_Turn90Right_RM_001.fbx,30,25,Once,Authored two-step pivot. Root rotates 90 degrees.
+Pistol Paris30/Actions/Anim_ZP_TPP_PistolParis30_ADSIn_001.fbx,30,8,Once,Ready to aim
+Pistol Paris30/Actions/Anim_ZP_TPP_PistolParis30_ADSOut_001.fbx,30,8,Once,Aim to ready
+Pistol Paris30/Actions/Anim_ZP_TPP_PistolParis30_HipFire_Upper_001.fbx,30,10,Once,Authored single recoil pulse. Shot at frame 0.
+Pistol Paris30/Actions/Anim_ZP_TPP_PistolParis30_ADSFire_Upper_001.fbx,30,10,Once,Authored single recoil pulse. Shot at frame 0.
+Pistol Paris30/Actions/Anim_ZP_TPP_PistolParis30_Equip_Upper_001.fbx,30,15,Once,Authored Equip from ready pose
+Pistol Paris30/Actions/Anim_ZP_TPP_PistolParis30_Unequip_Upper_001.fbx,30,15,Once,Reverse draw
+Pistol Paris30/Actions/Anim_ZP_TPP_PistolParis30_Switch_Upper_001.fbx,30,29,Once,Swap prop at frame 14 or chain Unequip to other weapon Equip
+Pistol Paris30/Actions/Anim_ZP_TPP_PistolParis30_Melee_Upper_001.fbx,30,22,Once,Authored Melee from ready pose
+Pistol Paris30/Actions/Anim_ZP_TPP_PistolParis30_RaiseFirst_Upper_001.fbx,30,54,Once,TPP 19266 Paris30 first raise
+Pistol Paris30/Actions/Anim_ZP_TPP_PistolParis30_Inspect_Upper_001.fbx,30,201,Once,TPP 22255 Paris30 inspect

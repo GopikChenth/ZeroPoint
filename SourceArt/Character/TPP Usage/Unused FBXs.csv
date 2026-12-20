@@ -1,0 +1,39 @@
+﻿Status,Folder,FBX,Animator states or reason,Direct source where recorded
+Duplicate,Unity TPP Unarmed,Mantle and Sideways\Ground Sideways\Anim_ZP_TPP_Loco_CrouchWalk_L_Unarmed_Blend_InPlace_001.fbx,Same clip installed once from the main pack.,anim_20cb8503f9d19e7e.cast
+Duplicate,Unity TPP Unarmed,Mantle and Sideways\Ground Sideways\Anim_ZP_TPP_Loco_CrouchWalk_R_Unarmed_Blend_InPlace_001.fbx,Same clip installed once from the main pack.,anim_20cb8303f9d19b18.cast
+Duplicate,Unity TPP Unarmed,Mantle and Sideways\Ground Sideways\Anim_ZP_TPP_Loco_ProneCrawl_L_Unarmed_Blend_InPlace_001.fbx,Same clip installed once from the main pack.,anim_708416d6d781636.cast
+Duplicate,Unity TPP Unarmed,Mantle and Sideways\Ground Sideways\Anim_ZP_TPP_Loco_ProneCrawl_R_Unarmed_Blend_InPlace_001.fbx,Same clip installed once from the main pack.,anim_7083f6d6d7812d0.cast
+Duplicate,Unity TPP Unarmed,Mantle and Sideways\Ground Sideways\Anim_ZP_TPP_Loco_Run_L_Unarmed_Blend_InPlace_001.fbx,Same clip installed once from the main pack.,anim_5b3cb0983b1cc6a5.cast
+Duplicate,Unity TPP Unarmed,Mantle and Sideways\Ground Sideways\Anim_ZP_TPP_Loco_Run_R_Unarmed_Blend_InPlace_001.fbx,Same clip installed once from the main pack.,anim_5b3cae983b1cc33f.cast
+Duplicate,Unity TPP Unarmed,Mantle and Sideways\Ground Sideways\Anim_ZP_TPP_Loco_Sprint_L_Unarmed_Blend_InPlace_001.fbx,Same clip installed once from the main pack.,anim_6f6295c84db6ed24.cast
+Duplicate,Unity TPP Unarmed,Mantle and Sideways\Ground Sideways\Anim_ZP_TPP_Loco_Sprint_R_Unarmed_Blend_InPlace_001.fbx,Same clip installed once from the main pack.,anim_248fce4f76200861.cast
+Duplicate,Unity TPP Unarmed,Mantle and Sideways\Ground Sideways\Anim_ZP_TPP_Loco_Walk_L_Unarmed_Blend_InPlace_001.fbx,Same clip installed once from the main pack.,anim_2ae99ea4f9050ded.cast
+Duplicate,Unity TPP Unarmed,Mantle and Sideways\Ground Sideways\Anim_ZP_TPP_Loco_Walk_R_Unarmed_Blend_InPlace_001.fbx,Same clip installed once from the main pack.,anim_4e38456115d35bb.cast
+Duplicate,Unity TPP Unarmed,Mantle and Sideways\Ledge Sideways\Anim_ZP_TPP_Loco_LedgeShimmy_L_Unarmed_RM_001.fbx,Same clip installed once from the main pack.,anim_499be8e0714285c8.cast
+Duplicate,Unity TPP Unarmed,Mantle and Sideways\Ledge Sideways\Anim_ZP_TPP_Loco_LedgeShimmy_R_Unarmed_RM_001.fbx,Same clip installed once from the main pack.,anim_328237b88bc99a95.cast
+Duplicate,Unity TPP Unarmed,Mantle and Sideways\Mantle\Anim_ZP_TPP_Loco_Mantle_Fwd_Unarmed_Adapted_RM_001.fbx,Same clip installed once from the main pack.,anim_104c756dec383e2b.cast
+Duplicate,Unity TPP Unarmed,Mantle and Sideways\Mantle\Anim_ZP_TPP_Loco_MantleHigh_Fwd_Unarmed_Adapted_RM_001.fbx,Same clip installed once from the main pack.,anim_138ac103a4eccf38.cast
+Unused,Unity TPP Unarmed,ZP_Unarmed_TPP\Originals\Movement\Anim_ZP_TPP_Loco_CrouchWalk_Fwd_Unarmed_Adapted_RM_001.fbx,Directional blend uses the in-place version of this gait.,anim_4028d4b287b36624.cast
+Unused,Unity TPP Unarmed,ZP_Unarmed_TPP\Originals\Movement\Anim_ZP_TPP_Loco_Run_Fwd_Unarmed_InPlace_001.fbx,Directional blend uses the in-place version of this gait.,anim_4e77956dba036b3c.cast
+Unused,Unity TPP Unarmed,ZP_Unarmed_TPP\Originals\Movement\Anim_ZP_TPP_Loco_Sprint_Fwd_Unarmed_RM_001.fbx,Directional blend uses the in-place version of this gait.,anim_78f362ac171ca623.cast
+Unused,Unity TPP Unarmed,ZP_Unarmed_TPP\Originals\Movement\Anim_ZP_TPP_Loco_Walk_Fwd_Unarmed_RM_001.fbx,Directional blend uses the in-place version of this gait.,anim_2ae992a4f904f989.cast
+Duplicate,Unity TPP Unarmed,ZP_Unarmed_TPP\Originals\Traversal\Anim_ZP_TPP_Unarmed_Slide_Fwd_RM_001.fbx,Same clip installed once from the main pack.,anim_15b43d5dda359316.cast
+Unused,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\AR Mike4\Actions\Anim_ZP_TPP_ARMike4_Switch_Upper_001.fbx,Instant prop swap uses incoming draw. No delayed handoff event.,
+Unused,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\AR Mike4\Actions\Anim_ZP_TPP_ARMike4_Unequip_Upper_001.fbx,Instant prop swap uses incoming draw. No delayed handoff event.,
+Unused,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\AR Mike4\Traversal\Anim_ZP_TPP_ARMike4_Jump_001.fbx,"Motor uses separate takeoff, fall and landing states. Fixed jump height would double capsule lift.",
+Unused,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\AR Mike4\Traversal\Anim_ZP_TPP_ARMike4_MantleFinish_RM_001.fbx,Full mantle already plays in one state.,
+Unused,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\AR Mike4\Traversal\Anim_ZP_TPP_ARMike4_MantleStart_RM_001.fbx,Full mantle already plays in one state.,
+Unused,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Melee\Anim_ZP_TPP_Knife_Stab_Adapted_Upper_001.fbx,No equipped knife or knife hit timing in this loadout.,anim_6ec4677ef7cc312d.cast
+Unused,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Melee\Anim_ZP_TPP_Prone_Strike_001.fbx,Unspecified prone melee weapon and contact timing.,anim_1c88120a4ef303ac.cast
+Unused,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Pistol Paris30\Actions\Anim_ZP_TPP_PistolParis30_Switch_Upper_001.fbx,Instant prop swap uses incoming draw. No delayed handoff event.,
+Unused,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Pistol Paris30\Actions\Anim_ZP_TPP_PistolParis30_Unequip_Upper_001.fbx,Instant prop swap uses incoming draw. No delayed handoff event.,
+Unused,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Pistol Paris30\Traversal\Anim_ZP_TPP_PistolParis30_Jump_001.fbx,"Motor uses separate takeoff, fall and landing states. Fixed jump height would double capsule lift.",
+Unused,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Pistol Paris30\Traversal\Anim_ZP_TPP_PistolParis30_MantleFinish_RM_001.fbx,Full mantle already plays in one state.,
+Unused,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Pistol Paris30\Traversal\Anim_ZP_TPP_PistolParis30_MantleStart_RM_001.fbx,Full mantle already plays in one state.,
+Unused,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Unarmed\Anim_ZP_TPP_Jump_Unarmed_Vertical_001.fbx,"Motor uses separate takeoff, fall and landing states. Fixed jump height would double capsule lift.",anim_10c8a55158b6cdb1.cast
+Unused,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Unarmed\Anim_ZP_TPP_JumpAir_Unarmed_001.fbx,"Motor uses separate takeoff, fall and landing states. Fixed jump height would double capsule lift.",anim_10c8a55158b6cdb1.cast
+Unused,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Unarmed\Anim_ZP_TPP_JumpLand_Unarmed_001.fbx,"Motor uses separate takeoff, fall and landing states. Fixed jump height would double capsule lift.",anim_10c8a55158b6cdb1.cast
+Unused,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Unarmed\Anim_ZP_TPP_JumpStart_Unarmed_001.fbx,"Motor uses separate takeoff, fall and landing states. Fixed jump height would double capsule lift.",anim_10c8a55158b6cdb1.cast
+Unused,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Unarmed\Anim_ZP_TPP_MantleFinish_Unarmed_RM_001.fbx,Full mantle already plays in one state.,anim_104c756dec383e2b.cast
+Unused,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Unarmed\Anim_ZP_TPP_MantleStart_Unarmed_RM_001.fbx,Full mantle already plays in one state.,anim_104c756dec383e2b.cast
+Unused,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Unarmed\Anim_ZP_TPP_Vault_Unarmed_RM_001.fbx,Equivalent standard unarmed vault already plays.,anim_1116da7d65773ae7.cast

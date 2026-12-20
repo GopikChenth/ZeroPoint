@@ -77,6 +77,12 @@ namespace ZeroPoint.EditorTools
                     string key=group+"_"+suffix;
                     float seconds=suffix.Contains("Turn")?.48f:suffix.StartsWith("Crouch")?.28f:
                         suffix=="Jump_Apex"?.16f:suffix=="Jump_Fall_Land"?.32f:0;
+                    // Keep the stance-matched takes installed by BuildUnarmed.
+                    if(group=="Unarmed" && (suffix=="Crouch_Entry" || suffix=="Crouch_Exit")){
+                        var current=baseLayer.states.FirstOrDefault(x=>x.state.name==key).state;
+                        if(current && current.motion && current.motion.name.StartsWith(
+                            "Anim_ZP_TPP_Loco_"+suffix.Replace("_","")+"_"))continue;
+                    }
                     State(baseLayer,key,Clip(key),seconds);
                 }
                 State(recovery.stateMachine,group,Clip(group+"_Jump_RecoveryAdditive"),.48f);
@@ -106,6 +112,7 @@ namespace ZeroPoint.EditorTools
             }
             EditorUtility.SetDirty(ctrl);
             AssetDatabase.SaveAssets();
+            GameplayPicks.Build();
         }
     }
 }

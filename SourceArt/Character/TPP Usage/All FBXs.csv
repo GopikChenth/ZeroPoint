@@ -1,0 +1,249 @@
+﻿Status,Folder,FBX,Animator states or reason,Direct source where recorded
+Duplicate,Unity TPP Unarmed,Mantle and Sideways\Ground Sideways\Anim_ZP_TPP_Loco_CrouchWalk_L_Unarmed_Blend_InPlace_001.fbx,Same clip installed once from the main pack.,anim_20cb8503f9d19e7e.cast
+Duplicate,Unity TPP Unarmed,Mantle and Sideways\Ground Sideways\Anim_ZP_TPP_Loco_CrouchWalk_R_Unarmed_Blend_InPlace_001.fbx,Same clip installed once from the main pack.,anim_20cb8303f9d19b18.cast
+Duplicate,Unity TPP Unarmed,Mantle and Sideways\Ground Sideways\Anim_ZP_TPP_Loco_ProneCrawl_L_Unarmed_Blend_InPlace_001.fbx,Same clip installed once from the main pack.,anim_708416d6d781636.cast
+Duplicate,Unity TPP Unarmed,Mantle and Sideways\Ground Sideways\Anim_ZP_TPP_Loco_ProneCrawl_R_Unarmed_Blend_InPlace_001.fbx,Same clip installed once from the main pack.,anim_7083f6d6d7812d0.cast
+Duplicate,Unity TPP Unarmed,Mantle and Sideways\Ground Sideways\Anim_ZP_TPP_Loco_Run_L_Unarmed_Blend_InPlace_001.fbx,Same clip installed once from the main pack.,anim_5b3cb0983b1cc6a5.cast
+Duplicate,Unity TPP Unarmed,Mantle and Sideways\Ground Sideways\Anim_ZP_TPP_Loco_Run_R_Unarmed_Blend_InPlace_001.fbx,Same clip installed once from the main pack.,anim_5b3cae983b1cc33f.cast
+Duplicate,Unity TPP Unarmed,Mantle and Sideways\Ground Sideways\Anim_ZP_TPP_Loco_Sprint_L_Unarmed_Blend_InPlace_001.fbx,Same clip installed once from the main pack.,anim_6f6295c84db6ed24.cast
+Duplicate,Unity TPP Unarmed,Mantle and Sideways\Ground Sideways\Anim_ZP_TPP_Loco_Sprint_R_Unarmed_Blend_InPlace_001.fbx,Same clip installed once from the main pack.,anim_248fce4f76200861.cast
+Duplicate,Unity TPP Unarmed,Mantle and Sideways\Ground Sideways\Anim_ZP_TPP_Loco_Walk_L_Unarmed_Blend_InPlace_001.fbx,Same clip installed once from the main pack.,anim_2ae99ea4f9050ded.cast
+Duplicate,Unity TPP Unarmed,Mantle and Sideways\Ground Sideways\Anim_ZP_TPP_Loco_Walk_R_Unarmed_Blend_InPlace_001.fbx,Same clip installed once from the main pack.,anim_4e38456115d35bb.cast
+Duplicate,Unity TPP Unarmed,Mantle and Sideways\Ledge Sideways\Anim_ZP_TPP_Loco_LedgeShimmy_L_Unarmed_RM_001.fbx,Same clip installed once from the main pack.,anim_499be8e0714285c8.cast
+Duplicate,Unity TPP Unarmed,Mantle and Sideways\Ledge Sideways\Anim_ZP_TPP_Loco_LedgeShimmy_R_Unarmed_RM_001.fbx,Same clip installed once from the main pack.,anim_328237b88bc99a95.cast
+Duplicate,Unity TPP Unarmed,Mantle and Sideways\Mantle\Anim_ZP_TPP_Loco_Mantle_Fwd_Unarmed_Adapted_RM_001.fbx,Same clip installed once from the main pack.,anim_104c756dec383e2b.cast
+Duplicate,Unity TPP Unarmed,Mantle and Sideways\Mantle\Anim_ZP_TPP_Loco_MantleHigh_Fwd_Unarmed_Adapted_RM_001.fbx,Same clip installed once from the main pack.,anim_138ac103a4eccf38.cast
+Used,Unity TPP Unarmed,ZP_Unarmed_TPP\Directional\CrouchWalk\Anim_ZP_TPP_Loco_CrouchWalk_Back_Unarmed_Blend_InPlace_001.fbx,Base Layer.Unarmed_Crouch_Walk / Base Layer.Unarmed_Crouch_Walk_Bwd,anim_20cb8703f9d1a1e4.cast
+Used,Unity TPP Unarmed,ZP_Unarmed_TPP\Directional\CrouchWalk\Anim_ZP_TPP_Loco_CrouchWalk_BackL_Unarmed_Blend_InPlace_001.fbx,Base Layer.Unarmed_Crouch_Walk,anim_4028cdb287b35a3f.cast
+Used,Unity TPP Unarmed,ZP_Unarmed_TPP\Directional\CrouchWalk\Anim_ZP_TPP_Loco_CrouchWalk_BackR_Unarmed_Blend_InPlace_001.fbx,Base Layer.Unarmed_Crouch_Walk,anim_4028cfb287b35da5.cast
+Used,Unity TPP Unarmed,ZP_Unarmed_TPP\Directional\CrouchWalk\Anim_ZP_TPP_Loco_CrouchWalk_Fwd_Unarmed_Blend_InPlace_001.fbx,Base Layer.Unarmed_Crouch_Walk / Base Layer.Unarmed_Crouch_Walk_Fwd,anim_4028d4b287b36624.cast
+Used,Unity TPP Unarmed,ZP_Unarmed_TPP\Directional\CrouchWalk\Anim_ZP_TPP_Loco_CrouchWalk_FwdL_Unarmed_Blend_InPlace_001.fbx,Base Layer.Unarmed_Crouch_Walk,anim_20cb8403f9d19ccb.cast
+Used,Unity TPP Unarmed,ZP_Unarmed_TPP\Directional\CrouchWalk\Anim_ZP_TPP_Loco_CrouchWalk_FwdR_Unarmed_Blend_InPlace_001.fbx,Base Layer.Unarmed_Crouch_Walk,anim_4028d5b287b367d7.cast
+Used,Unity TPP Unarmed,ZP_Unarmed_TPP\Directional\CrouchWalk\Anim_ZP_TPP_Loco_CrouchWalk_L_Unarmed_Blend_InPlace_001.fbx,Base Layer.Unarmed_Crouch_Walk / Base Layer.Unarmed_Crouch_Walk_Left,anim_20cb8503f9d19e7e.cast
+Used,Unity TPP Unarmed,ZP_Unarmed_TPP\Directional\CrouchWalk\Anim_ZP_TPP_Loco_CrouchWalk_R_Unarmed_Blend_InPlace_001.fbx,Base Layer.Unarmed_Crouch_Walk / Base Layer.Unarmed_Crouch_Walk_Right,anim_20cb8303f9d19b18.cast
+Used,Unity TPP Unarmed,ZP_Unarmed_TPP\Directional\ProneCrawl\Anim_ZP_TPP_Loco_ProneCrawl_Back_Unarmed_Blend_InPlace_001.fbx,Base Layer.Unarmed_ProneCrawl,anim_708436d6d78199c.cast
+Used,Unity TPP Unarmed,ZP_Unarmed_TPP\Directional\ProneCrawl\Anim_ZP_TPP_Loco_ProneCrawl_BackL_Unarmed_Blend_InPlace_001.fbx,Base Layer.Unarmed_ProneCrawl,anim_205351044a7de101.cast
+Used,Unity TPP Unarmed,ZP_Unarmed_TPP\Directional\ProneCrawl\Anim_ZP_TPP_Loco_ProneCrawl_BackR_Unarmed_Blend_InPlace_001.fbx,Base Layer.Unarmed_ProneCrawl,anim_6974846dabb05e29.cast
+Used,Unity TPP Unarmed,ZP_Unarmed_TPP\Directional\ProneCrawl\Anim_ZP_TPP_Loco_ProneCrawl_Fwd_Unarmed_Blend_InPlace_001.fbx,Base Layer.Unarmed_ProneCrawl,anim_7084d6d6d782a9a.cast
+Used,Unity TPP Unarmed,ZP_Unarmed_TPP\Directional\ProneCrawl\Anim_ZP_TPP_Loco_ProneCrawl_FwdL_Unarmed_Blend_InPlace_001.fbx,Base Layer.Unarmed_ProneCrawl,anim_6974886dabb064f5.cast
+Used,Unity TPP Unarmed,ZP_Unarmed_TPP\Directional\ProneCrawl\Anim_ZP_TPP_Loco_ProneCrawl_FwdR_Unarmed_Blend_InPlace_001.fbx,Base Layer.Unarmed_ProneCrawl,anim_7084e6d6d782c4d.cast
+Used,Unity TPP Unarmed,ZP_Unarmed_TPP\Directional\ProneCrawl\Anim_ZP_TPP_Loco_ProneCrawl_L_Unarmed_Blend_InPlace_001.fbx,Base Layer.Unarmed_ProneCrawl,anim_708416d6d781636.cast
+Used,Unity TPP Unarmed,ZP_Unarmed_TPP\Directional\ProneCrawl\Anim_ZP_TPP_Loco_ProneCrawl_R_Unarmed_Blend_InPlace_001.fbx,Base Layer.Unarmed_ProneCrawl,anim_7083f6d6d7812d0.cast
+Used,Unity TPP Unarmed,ZP_Unarmed_TPP\Directional\Run\Anim_ZP_TPP_Loco_Run_Back_Unarmed_Blend_InPlace_001.fbx,Base Layer.Unarmed_Jog / Base Layer.Unarmed_Jog_Bwd / Base Layer.Unarmed_Move,anim_4996a498fbcd50c4.cast
+Used,Unity TPP Unarmed,ZP_Unarmed_TPP\Directional\Run\Anim_ZP_TPP_Loco_Run_BackL_Unarmed_Blend_InPlace_001.fbx,Base Layer.Unarmed_Jog / Base Layer.Unarmed_Move,anim_4996a798fbcd55dd.cast
+Used,Unity TPP Unarmed,ZP_Unarmed_TPP\Directional\Run\Anim_ZP_TPP_Loco_Run_BackR_Unarmed_Blend_InPlace_001.fbx,Base Layer.Unarmed_Jog / Base Layer.Unarmed_Move,anim_5bd1064ea53c1419.cast
+Used,Unity TPP Unarmed,ZP_Unarmed_TPP\Directional\Run\Anim_ZP_TPP_Loco_Run_Fwd_Unarmed_Blend_InPlace_001.fbx,Base Layer.Unarmed_Jog / Base Layer.Unarmed_Jog_Fwd / Base Layer.Unarmed_Move,anim_4e77956dba036b3c.cast
+Used,Unity TPP Unarmed,ZP_Unarmed_TPP\Directional\Run\Anim_ZP_TPP_Loco_Run_FwdL_Unarmed_Blend_InPlace_001.fbx,Base Layer.Unarmed_Jog / Base Layer.Unarmed_Move,anim_4996a198fbcd4bab.cast
+Used,Unity TPP Unarmed,ZP_Unarmed_TPP\Directional\Run\Anim_ZP_TPP_Loco_Run_FwdR_Unarmed_Blend_InPlace_001.fbx,Base Layer.Unarmed_Jog / Base Layer.Unarmed_Move,anim_15e185cc8f5d4b26.cast
+Used,Unity TPP Unarmed,ZP_Unarmed_TPP\Directional\Run\Anim_ZP_TPP_Loco_Run_L_Unarmed_Blend_InPlace_001.fbx,Base Layer.Unarmed_Jog / Base Layer.Unarmed_Jog_Left / Base Layer.Unarmed_Move,anim_5b3cb0983b1cc6a5.cast
+Used,Unity TPP Unarmed,ZP_Unarmed_TPP\Directional\Run\Anim_ZP_TPP_Loco_Run_R_Unarmed_Blend_InPlace_001.fbx,Base Layer.Unarmed_Jog / Base Layer.Unarmed_Jog_Right / Base Layer.Unarmed_Move,anim_5b3cae983b1cc33f.cast
+Used,Unity TPP Unarmed,ZP_Unarmed_TPP\Directional\Sprint\Anim_ZP_TPP_Loco_Sprint_Back_Unarmed_Blend_InPlace_001.fbx,Base Layer.Unarmed_Move / Base Layer.Unarmed_Sprint,anim_248fd24f76200f2d.cast
+Used,Unity TPP Unarmed,ZP_Unarmed_TPP\Directional\Sprint\Anim_ZP_TPP_Loco_Sprint_BackL_Unarmed_Blend_InPlace_001.fbx,Base Layer.Unarmed_Move / Base Layer.Unarmed_Sprint,anim_248fcf4f76200a14.cast
+Used,Unity TPP Unarmed,ZP_Unarmed_TPP\Directional\Sprint\Anim_ZP_TPP_Loco_Sprint_BackR_Unarmed_Blend_InPlace_001.fbx,Base Layer.Unarmed_Move / Base Layer.Unarmed_Sprint,anim_248fd14f76200d7a.cast
+Used,Unity TPP Unarmed,ZP_Unarmed_TPP\Directional\Sprint\Anim_ZP_TPP_Loco_Sprint_Fwd_Unarmed_Blend_InPlace_001.fbx,Base Layer.Unarmed_Move / Base Layer.Unarmed_Sprint,anim_78f362ac171ca623.cast
+Used,Unity TPP Unarmed,ZP_Unarmed_TPP\Directional\Sprint\Anim_ZP_TPP_Loco_Sprint_FwdL_Unarmed_Blend_InPlace_001.fbx,Base Layer.Unarmed_Move / Base Layer.Unarmed_Sprint,anim_720d5fe0f7334c8c.cast
+Used,Unity TPP Unarmed,ZP_Unarmed_TPP\Directional\Sprint\Anim_ZP_TPP_Loco_Sprint_FwdR_Unarmed_Blend_InPlace_001.fbx,Base Layer.Unarmed_Move / Base Layer.Unarmed_Sprint,anim_5ea6dc0d7133361a.cast
+Used,Unity TPP Unarmed,ZP_Unarmed_TPP\Directional\Sprint\Anim_ZP_TPP_Loco_Sprint_L_Unarmed_Blend_InPlace_001.fbx,Base Layer.Unarmed_Move / Base Layer.Unarmed_Sprint,anim_6f6295c84db6ed24.cast
+Used,Unity TPP Unarmed,ZP_Unarmed_TPP\Directional\Sprint\Anim_ZP_TPP_Loco_Sprint_R_Unarmed_Blend_InPlace_001.fbx,Base Layer.Unarmed_Move / Base Layer.Unarmed_Sprint,anim_248fce4f76200861.cast
+Used,Unity TPP Unarmed,ZP_Unarmed_TPP\Directional\Walk\Anim_ZP_TPP_Loco_Walk_Back_Unarmed_Blend_InPlace_001.fbx,Base Layer.Unarmed_Move / Base Layer.Unarmed_Walk / Base Layer.Unarmed_Walk_Bwd,anim_ac06459fc329747.cast
+Used,Unity TPP Unarmed,ZP_Unarmed_TPP\Directional\Walk\Anim_ZP_TPP_Loco_Walk_BackL_Unarmed_Blend_InPlace_001.fbx,Base Layer.Unarmed_Move / Base Layer.Unarmed_Walk,anim_ac06559fc3298fa.cast
+Used,Unity TPP Unarmed,ZP_Unarmed_TPP\Directional\Walk\Anim_ZP_TPP_Loco_Walk_BackR_Unarmed_Blend_InPlace_001.fbx,Base Layer.Unarmed_Move / Base Layer.Unarmed_Walk,anim_2ae997a4f9050208.cast
+Used,Unity TPP Unarmed,ZP_Unarmed_TPP\Directional\Walk\Anim_ZP_TPP_Loco_Walk_Fwd_Unarmed_Blend_InPlace_001.fbx,Base Layer.Unarmed_Move / Base Layer.Unarmed_Walk / Base Layer.Unarmed_Walk_Fwd,anim_2ae992a4f904f989.cast
+Used,Unity TPP Unarmed,ZP_Unarmed_TPP\Directional\Walk\Anim_ZP_TPP_Loco_Walk_FwdL_Unarmed_Blend_InPlace_001.fbx,Base Layer.Unarmed_Move / Base Layer.Unarmed_Walk,anim_2ae99ba4f90508d4.cast
+Used,Unity TPP Unarmed,ZP_Unarmed_TPP\Directional\Walk\Anim_ZP_TPP_Loco_Walk_FwdR_Unarmed_Blend_InPlace_001.fbx,Base Layer.Unarmed_Move / Base Layer.Unarmed_Walk,anim_6f41c4a984ef9609.cast
+Used,Unity TPP Unarmed,ZP_Unarmed_TPP\Directional\Walk\Anim_ZP_TPP_Loco_Walk_L_Unarmed_Blend_InPlace_001.fbx,Base Layer.Unarmed_Move / Base Layer.Unarmed_Walk / Base Layer.Unarmed_Walk_Left,anim_2ae99ea4f9050ded.cast
+Used,Unity TPP Unarmed,ZP_Unarmed_TPP\Directional\Walk\Anim_ZP_TPP_Loco_Walk_R_Unarmed_Blend_InPlace_001.fbx,Base Layer.Unarmed_Move / Base Layer.Unarmed_Walk / Base Layer.Unarmed_Walk_Right,anim_4e38456115d35bb.cast
+Used,Unity TPP Unarmed,ZP_Unarmed_TPP\Originals\Movement\Anim_ZP_TPP_Loco_CrouchEntry_Unarmed_Adapted_InPlace_001.fbx,Base Layer.Unarmed_Crouch_Entry,anim_12268f75fbed666b.cast
+Used,Unity TPP Unarmed,ZP_Unarmed_TPP\Originals\Movement\Anim_ZP_TPP_Loco_CrouchExit_Unarmed_Adapted_InPlace_001.fbx,Base Layer.Unarmed_Crouch_Exit,anim_12268f75fbed666b.cast
+Used,Unity TPP Unarmed,ZP_Unarmed_TPP\Originals\Movement\Anim_ZP_TPP_Loco_CrouchIdle_Unarmed_Adapted_InPlace_001.fbx,Base Layer.Unarmed_Crouch_Idle,anim_12268f75fbed666b.cast
+Unused,Unity TPP Unarmed,ZP_Unarmed_TPP\Originals\Movement\Anim_ZP_TPP_Loco_CrouchWalk_Fwd_Unarmed_Adapted_RM_001.fbx,Directional blend uses the in-place version of this gait.,anim_4028d4b287b36624.cast
+Used,Unity TPP Unarmed,ZP_Unarmed_TPP\Originals\Movement\Anim_ZP_TPP_Loco_ProneCrawl_Fwd_Unarmed_Adapted_RM_001.fbx,Base Layer.Unarmed_ProneIdle,anim_7084d6d6d782a9a.cast
+Unused,Unity TPP Unarmed,ZP_Unarmed_TPP\Originals\Movement\Anim_ZP_TPP_Loco_Run_Fwd_Unarmed_InPlace_001.fbx,Directional blend uses the in-place version of this gait.,anim_4e77956dba036b3c.cast
+Unused,Unity TPP Unarmed,ZP_Unarmed_TPP\Originals\Movement\Anim_ZP_TPP_Loco_Sprint_Fwd_Unarmed_RM_001.fbx,Directional blend uses the in-place version of this gait.,anim_78f362ac171ca623.cast
+Used,Unity TPP Unarmed,ZP_Unarmed_TPP\Originals\Movement\Anim_ZP_TPP_Loco_StandToProne_Fwd_Unarmed_Adapted_RM_001.fbx,Base Layer.Unarmed_ProneToStand / Base Layer.Unarmed_StandToProne,anim_119c7dcb7040d43e.cast
+Used,Unity TPP Unarmed,ZP_Unarmed_TPP\Originals\Movement\Anim_ZP_TPP_Loco_TacSprint_Fwd_Unarmed_Adapted_RM_001.fbx,Base Layer.Unarmed_Tactical,anim_36d28a47e3ed4dd5.cast
+Unused,Unity TPP Unarmed,ZP_Unarmed_TPP\Originals\Movement\Anim_ZP_TPP_Loco_Walk_Fwd_Unarmed_RM_001.fbx,Directional blend uses the in-place version of this gait.,anim_2ae992a4f904f989.cast
+Used,Unity TPP Unarmed,ZP_Unarmed_TPP\Originals\Traversal\Anim_ZP_TPP_Loco_DiveToProne_Fwd_Unarmed_Adapted_RM_001.fbx,Base Layer.Unarmed_DiveToProne,anim_13d5189b3c124c07.cast
+Used,Unity TPP Unarmed,ZP_Unarmed_TPP\Originals\Traversal\Anim_ZP_TPP_Loco_LedgeClimbUp_Fwd_Unarmed_RM_001.fbx,Base Layer.Unarmed_Climb,anim_4a7d2058ef48d7e5.cast
+Used,Unity TPP Unarmed,ZP_Unarmed_TPP\Originals\Traversal\Anim_ZP_TPP_Loco_LedgeHang_Unarmed_InPlace_001.fbx,Base Layer.Unarmed_Hang,anim_39716b4a2812ed1e.cast
+Used,Unity TPP Unarmed,ZP_Unarmed_TPP\Originals\Traversal\Anim_ZP_TPP_Loco_LedgeShimmy_L_Unarmed_RM_001.fbx,Base Layer.Unarmed_ShimmyL,anim_499be8e0714285c8.cast
+Used,Unity TPP Unarmed,ZP_Unarmed_TPP\Originals\Traversal\Anim_ZP_TPP_Loco_LedgeShimmy_R_Unarmed_RM_001.fbx,Base Layer.Unarmed_ShimmyR,anim_328237b88bc99a95.cast
+Used,Unity TPP Unarmed,ZP_Unarmed_TPP\Originals\Traversal\Anim_ZP_TPP_Loco_Mantle_Fwd_Unarmed_Adapted_RM_001.fbx,Base Layer.Unarmed_Mantle,anim_104c756dec383e2b.cast
+Used,Unity TPP Unarmed,ZP_Unarmed_TPP\Originals\Traversal\Anim_ZP_TPP_Loco_MantleHigh_Fwd_Unarmed_Adapted_RM_001.fbx,Base Layer.Unarmed_MantleHigh,anim_138ac103a4eccf38.cast
+Used,Unity TPP Unarmed,ZP_Unarmed_TPP\Originals\Traversal\Anim_ZP_TPP_Loco_Vault_Fwd_Unarmed_Adapted_RM_001.fbx,Base Layer.Unarmed_Vault,anim_1116da7d65773ae7.cast
+Duplicate,Unity TPP Unarmed,ZP_Unarmed_TPP\Originals\Traversal\Anim_ZP_TPP_Unarmed_Slide_Fwd_RM_001.fbx,Same clip installed once from the main pack.,anim_15b43d5dda359316.cast
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\AR Mike4\Actions\Anim_ZP_TPP_ARMike4_ADSFire_Upper_001.fbx,Upper.Rifle_ADSFire,
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\AR Mike4\Actions\Anim_ZP_TPP_ARMike4_ADSIdle_001.fbx,Base Layer.Rifle_Idle_ADS,
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\AR Mike4\Actions\Anim_ZP_TPP_ARMike4_ADSIn_001.fbx,Upper.Rifle_ADSIn,
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\AR Mike4\Actions\Anim_ZP_TPP_ARMike4_ADSOut_001.fbx,Upper.Rifle_ADSOut,
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\AR Mike4\Actions\Anim_ZP_TPP_ARMike4_CrouchEntry_001.fbx,Base Layer.Rifle_Crouch_Entry,
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\AR Mike4\Actions\Anim_ZP_TPP_ARMike4_CrouchExit_001.fbx,Base Layer.Rifle_Crouch_Exit,
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\AR Mike4\Actions\Anim_ZP_TPP_ARMike4_CrouchIdle_001.fbx,Base Layer.Rifle_Crouch_Idle,
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\AR Mike4\Actions\Anim_ZP_TPP_ARMike4_Equip_Upper_001.fbx,Upper.Rifle_Equip,
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\AR Mike4\Actions\Anim_ZP_TPP_ARMike4_HipFire_Upper_001.fbx,Upper.Rifle_HipFire,
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\AR Mike4\Actions\Anim_ZP_TPP_ARMike4_Inspect_Upper_001.fbx,Upper.Rifle_Inspect,
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\AR Mike4\Actions\Anim_ZP_TPP_ARMike4_Melee_Upper_001.fbx,Upper.Rifle_Melee,
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\AR Mike4\Actions\Anim_ZP_TPP_ARMike4_ProneIdle_001.fbx,Base Layer.Rifle_ProneIdle,
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\AR Mike4\Actions\Anim_ZP_TPP_ARMike4_ProneToStand_RM_001.fbx,Base Layer.Rifle_ProneToStand,
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\AR Mike4\Actions\Anim_ZP_TPP_ARMike4_ReloadEmptyFast_Upper_001.fbx,Upper.Rifle_ReloadEmptyFast,
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\AR Mike4\Actions\Anim_ZP_TPP_ARMike4_ReloadFast_Upper_001.fbx,Upper.Rifle_ReloadFast,
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\AR Mike4\Actions\Anim_ZP_TPP_ARMike4_StandIdle_001.fbx,Base Layer.Rifle_Idle_Hipfire,
+Unused,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\AR Mike4\Actions\Anim_ZP_TPP_ARMike4_Switch_Upper_001.fbx,Instant prop swap uses incoming draw. No delayed handoff event.,
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\AR Mike4\Actions\Anim_ZP_TPP_ARMike4_TacSprintFwd_001.fbx,Base Layer.Rifle_Tactical,
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\AR Mike4\Actions\Anim_ZP_TPP_ARMike4_Turn90Left_RM_001.fbx,Base Layer.Rifle_TurnLeft_90,
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\AR Mike4\Actions\Anim_ZP_TPP_ARMike4_Turn90Right_RM_001.fbx,Base Layer.Rifle_TurnRight_90,
+Unused,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\AR Mike4\Actions\Anim_ZP_TPP_ARMike4_Unequip_Upper_001.fbx,Instant prop swap uses incoming draw. No delayed handoff event.,
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\AR Mike4\ADS Walk\Anim_ZP_TPP_ARMike4_ADSWalkBack_001.fbx,Base Layer.Rifle_ADS_Walk,
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\AR Mike4\ADS Walk\Anim_ZP_TPP_ARMike4_ADSWalkBackL_001.fbx,Base Layer.Rifle_ADS_Walk,
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\AR Mike4\ADS Walk\Anim_ZP_TPP_ARMike4_ADSWalkBackR_001.fbx,Base Layer.Rifle_ADS_Walk,
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\AR Mike4\ADS Walk\Anim_ZP_TPP_ARMike4_ADSWalkFwd_001.fbx,Base Layer.Rifle_ADS_Walk,
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\AR Mike4\ADS Walk\Anim_ZP_TPP_ARMike4_ADSWalkFwdL_001.fbx,Base Layer.Rifle_ADS_Walk,
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\AR Mike4\ADS Walk\Anim_ZP_TPP_ARMike4_ADSWalkFwdR_001.fbx,Base Layer.Rifle_ADS_Walk,
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\AR Mike4\ADS Walk\Anim_ZP_TPP_ARMike4_ADSWalkL_001.fbx,Base Layer.Rifle_ADS_Walk,
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\AR Mike4\ADS Walk\Anim_ZP_TPP_ARMike4_ADSWalkR_001.fbx,Base Layer.Rifle_ADS_Walk,
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\AR Mike4\Anim_ZP_TPP_ARMike4_RaiseFirst_Upper_001.fbx,Upper.Rifle_RaiseFirst,anim_1efc04a59f736267.cast
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\AR Mike4\Anim_ZP_TPP_ARMike4_Reload_Upper_001.fbx,Upper.Rifle_Reload,anim_4fd5eba0195875b8.cast
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\AR Mike4\Anim_ZP_TPP_ARMike4_ReloadEmpty_Upper_001.fbx,Upper.Rifle_ReloadEmpty,anim_3d750f8ccc9f4a34.cast
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\AR Mike4\Movement\CrouchWalk\Anim_ZP_TPP_ARMike4_CrouchWalk_Back_InPlace_001.fbx,Base Layer.Rifle_Crouch_Walk,anim_20cb8703f9d1a1e4.cast
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\AR Mike4\Movement\CrouchWalk\Anim_ZP_TPP_ARMike4_CrouchWalk_BackL_InPlace_001.fbx,Base Layer.Rifle_Crouch_Walk,anim_4028cdb287b35a3f.cast
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\AR Mike4\Movement\CrouchWalk\Anim_ZP_TPP_ARMike4_CrouchWalk_BackR_InPlace_001.fbx,Base Layer.Rifle_Crouch_Walk,anim_4028cfb287b35da5.cast
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\AR Mike4\Movement\CrouchWalk\Anim_ZP_TPP_ARMike4_CrouchWalk_Fwd_InPlace_001.fbx,Base Layer.Rifle_Crouch_Walk,anim_4028d4b287b36624.cast
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\AR Mike4\Movement\CrouchWalk\Anim_ZP_TPP_ARMike4_CrouchWalk_FwdL_InPlace_001.fbx,Base Layer.Rifle_Crouch_Walk,anim_20cb8403f9d19ccb.cast
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\AR Mike4\Movement\CrouchWalk\Anim_ZP_TPP_ARMike4_CrouchWalk_FwdR_InPlace_001.fbx,Base Layer.Rifle_Crouch_Walk,anim_4028d5b287b367d7.cast
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\AR Mike4\Movement\CrouchWalk\Anim_ZP_TPP_ARMike4_CrouchWalk_L_InPlace_001.fbx,Base Layer.Rifle_Crouch_Walk,anim_20cb8503f9d19e7e.cast
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\AR Mike4\Movement\CrouchWalk\Anim_ZP_TPP_ARMike4_CrouchWalk_R_InPlace_001.fbx,Base Layer.Rifle_Crouch_Walk,anim_20cb8303f9d19b18.cast
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\AR Mike4\Movement\ProneCrawl\Anim_ZP_TPP_ARMike4_ProneCrawl_Back_InPlace_001.fbx,Base Layer.Rifle_ProneCrawl,anim_708436d6d78199c.cast
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\AR Mike4\Movement\ProneCrawl\Anim_ZP_TPP_ARMike4_ProneCrawl_BackL_InPlace_001.fbx,Base Layer.Rifle_ProneCrawl,anim_205351044a7de101.cast
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\AR Mike4\Movement\ProneCrawl\Anim_ZP_TPP_ARMike4_ProneCrawl_BackR_InPlace_001.fbx,Base Layer.Rifle_ProneCrawl,anim_6974846dabb05e29.cast
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\AR Mike4\Movement\ProneCrawl\Anim_ZP_TPP_ARMike4_ProneCrawl_Fwd_InPlace_001.fbx,Base Layer.Rifle_ProneCrawl,anim_7084d6d6d782a9a.cast
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\AR Mike4\Movement\ProneCrawl\Anim_ZP_TPP_ARMike4_ProneCrawl_FwdL_InPlace_001.fbx,Base Layer.Rifle_ProneCrawl,anim_6974886dabb064f5.cast
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\AR Mike4\Movement\ProneCrawl\Anim_ZP_TPP_ARMike4_ProneCrawl_FwdR_InPlace_001.fbx,Base Layer.Rifle_ProneCrawl,anim_7084e6d6d782c4d.cast
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\AR Mike4\Movement\ProneCrawl\Anim_ZP_TPP_ARMike4_ProneCrawl_L_InPlace_001.fbx,Base Layer.Rifle_ProneCrawl,anim_708416d6d781636.cast
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\AR Mike4\Movement\ProneCrawl\Anim_ZP_TPP_ARMike4_ProneCrawl_R_InPlace_001.fbx,Base Layer.Rifle_ProneCrawl,anim_7083f6d6d7812d0.cast
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\AR Mike4\Movement\Run\Anim_ZP_TPP_ARMike4_Run_Back_InPlace_001.fbx,Base Layer.Rifle_Jog / Base Layer.Rifle_Move,anim_4996a498fbcd50c4.cast
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\AR Mike4\Movement\Run\Anim_ZP_TPP_ARMike4_Run_BackL_InPlace_001.fbx,Base Layer.Rifle_Jog / Base Layer.Rifle_Move,anim_4996a798fbcd55dd.cast
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\AR Mike4\Movement\Run\Anim_ZP_TPP_ARMike4_Run_BackR_InPlace_001.fbx,Base Layer.Rifle_Jog / Base Layer.Rifle_Move,anim_5bd1064ea53c1419.cast
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\AR Mike4\Movement\Run\Anim_ZP_TPP_ARMike4_Run_Fwd_InPlace_001.fbx,Base Layer.Rifle_Jog / Base Layer.Rifle_Move,anim_4e77956dba036b3c.cast
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\AR Mike4\Movement\Run\Anim_ZP_TPP_ARMike4_Run_FwdL_InPlace_001.fbx,Base Layer.Rifle_Jog / Base Layer.Rifle_Move,anim_4996a198fbcd4bab.cast
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\AR Mike4\Movement\Run\Anim_ZP_TPP_ARMike4_Run_FwdR_InPlace_001.fbx,Base Layer.Rifle_Jog / Base Layer.Rifle_Move,anim_15e185cc8f5d4b26.cast
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\AR Mike4\Movement\Run\Anim_ZP_TPP_ARMike4_Run_L_InPlace_001.fbx,Base Layer.Rifle_Jog / Base Layer.Rifle_Move,anim_5b3cb0983b1cc6a5.cast
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\AR Mike4\Movement\Run\Anim_ZP_TPP_ARMike4_Run_R_InPlace_001.fbx,Base Layer.Rifle_Jog / Base Layer.Rifle_Move,anim_5b3cae983b1cc33f.cast
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\AR Mike4\Movement\Walk\Anim_ZP_TPP_ARMike4_Walk_Back_InPlace_001.fbx,Base Layer.Rifle_Move / Base Layer.Rifle_Walk,anim_ac06459fc329747.cast
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\AR Mike4\Movement\Walk\Anim_ZP_TPP_ARMike4_Walk_BackL_InPlace_001.fbx,Base Layer.Rifle_Move / Base Layer.Rifle_Walk,anim_ac06559fc3298fa.cast
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\AR Mike4\Movement\Walk\Anim_ZP_TPP_ARMike4_Walk_BackR_InPlace_001.fbx,Base Layer.Rifle_Move / Base Layer.Rifle_Walk,anim_2ae997a4f9050208.cast
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\AR Mike4\Movement\Walk\Anim_ZP_TPP_ARMike4_Walk_Fwd_InPlace_001.fbx,Base Layer.Rifle_Move / Base Layer.Rifle_Walk,anim_2ae992a4f904f989.cast
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\AR Mike4\Movement\Walk\Anim_ZP_TPP_ARMike4_Walk_FwdL_InPlace_001.fbx,Base Layer.Rifle_Move / Base Layer.Rifle_Walk,anim_2ae99ba4f90508d4.cast
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\AR Mike4\Movement\Walk\Anim_ZP_TPP_ARMike4_Walk_FwdR_InPlace_001.fbx,Base Layer.Rifle_Move / Base Layer.Rifle_Walk,anim_6f41c4a984ef9609.cast
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\AR Mike4\Movement\Walk\Anim_ZP_TPP_ARMike4_Walk_L_InPlace_001.fbx,Base Layer.Rifle_Move / Base Layer.Rifle_Walk,anim_2ae99ea4f9050ded.cast
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\AR Mike4\Movement\Walk\Anim_ZP_TPP_ARMike4_Walk_R_InPlace_001.fbx,Base Layer.Rifle_Move / Base Layer.Rifle_Walk,anim_4e38456115d35bb.cast
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\AR Mike4\Sprint\Anim_ZP_TPP_ARMike4_SprintBack_001.fbx,Base Layer.Rifle_Move / Base Layer.Rifle_Sprint,
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\AR Mike4\Sprint\Anim_ZP_TPP_ARMike4_SprintBackL_001.fbx,Base Layer.Rifle_Move / Base Layer.Rifle_Sprint,
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\AR Mike4\Sprint\Anim_ZP_TPP_ARMike4_SprintBackR_001.fbx,Base Layer.Rifle_Move / Base Layer.Rifle_Sprint,
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\AR Mike4\Sprint\Anim_ZP_TPP_ARMike4_SprintFwd_001.fbx,Base Layer.Rifle_Move / Base Layer.Rifle_Sprint,
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\AR Mike4\Sprint\Anim_ZP_TPP_ARMike4_SprintFwdL_001.fbx,Base Layer.Rifle_Move / Base Layer.Rifle_Sprint,
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\AR Mike4\Sprint\Anim_ZP_TPP_ARMike4_SprintFwdR_001.fbx,Base Layer.Rifle_Move / Base Layer.Rifle_Sprint,
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\AR Mike4\Sprint\Anim_ZP_TPP_ARMike4_SprintL_001.fbx,Base Layer.Rifle_Move / Base Layer.Rifle_Sprint,
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\AR Mike4\Sprint\Anim_ZP_TPP_ARMike4_SprintR_001.fbx,Base Layer.Rifle_Move / Base Layer.Rifle_Sprint,
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\AR Mike4\Traversal\Anim_ZP_TPP_ARMike4_DiveToProne_RM_001.fbx,Base Layer.Rifle_DiveToProne,
+Unused,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\AR Mike4\Traversal\Anim_ZP_TPP_ARMike4_Jump_001.fbx,"Motor uses separate takeoff, fall and landing states. Fixed jump height would double capsule lift.",
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\AR Mike4\Traversal\Anim_ZP_TPP_ARMike4_Mantle_RM_001.fbx,Base Layer.Rifle_Mantle,
+Unused,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\AR Mike4\Traversal\Anim_ZP_TPP_ARMike4_MantleFinish_RM_001.fbx,Full mantle already plays in one state.,
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\AR Mike4\Traversal\Anim_ZP_TPP_ARMike4_MantleHigh_RM_001.fbx,Base Layer.Rifle_MantleHigh,
+Unused,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\AR Mike4\Traversal\Anim_ZP_TPP_ARMike4_MantleStart_RM_001.fbx,Full mantle already plays in one state.,
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\AR Mike4\Traversal\Anim_ZP_TPP_ARMike4_Slide_RM_001.fbx,Base Layer.Rifle_Slide,
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\AR Mike4\Traversal\Anim_ZP_TPP_ARMike4_StandToProne_RM_001.fbx,Base Layer.Rifle_StandToProne,
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\AR Mike4\Traversal\Anim_ZP_TPP_ARMike4_Vault_RM_001.fbx,Base Layer.Rifle_Vault,
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\AR Mike4\Traversal\Anim_ZP_TPP_ARMike4_VaultLow_RM_001.fbx,Base Layer.Rifle_VaultLow,
+Unused,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Melee\Anim_ZP_TPP_Knife_Stab_Adapted_Upper_001.fbx,No equipped knife or knife hit timing in this loadout.,anim_6ec4677ef7cc312d.cast
+Unused,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Melee\Anim_ZP_TPP_Prone_Strike_001.fbx,Unspecified prone melee weapon and contact timing.,anim_1c88120a4ef303ac.cast
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Pistol Paris30\Actions\Anim_ZP_TPP_PistolParis30_ADSFire_Upper_001.fbx,Upper.Pistol_ADSFire,
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Pistol Paris30\Actions\Anim_ZP_TPP_PistolParis30_ADSIdle_001.fbx,Base Layer.Pistol_Idle_ADS,
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Pistol Paris30\Actions\Anim_ZP_TPP_PistolParis30_ADSIn_001.fbx,Upper.Pistol_ADSIn,
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Pistol Paris30\Actions\Anim_ZP_TPP_PistolParis30_ADSOut_001.fbx,Upper.Pistol_ADSOut,
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Pistol Paris30\Actions\Anim_ZP_TPP_PistolParis30_CrouchEntry_001.fbx,Base Layer.Pistol_Crouch_Entry,
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Pistol Paris30\Actions\Anim_ZP_TPP_PistolParis30_CrouchExit_001.fbx,Base Layer.Pistol_Crouch_Exit,
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Pistol Paris30\Actions\Anim_ZP_TPP_PistolParis30_CrouchIdle_001.fbx,Base Layer.Pistol_Crouch_Idle,
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Pistol Paris30\Actions\Anim_ZP_TPP_PistolParis30_Equip_Upper_001.fbx,Upper.Pistol_Equip,
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Pistol Paris30\Actions\Anim_ZP_TPP_PistolParis30_HipFire_Upper_001.fbx,Upper.Pistol_HipFire,
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Pistol Paris30\Actions\Anim_ZP_TPP_PistolParis30_Inspect_Upper_001.fbx,Upper.Pistol_Inspect,anim_3084cd2945ba972f.cast
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Pistol Paris30\Actions\Anim_ZP_TPP_PistolParis30_Melee_Upper_001.fbx,Upper.Pistol_Melee,
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Pistol Paris30\Actions\Anim_ZP_TPP_PistolParis30_ProneIdle_001.fbx,Base Layer.Pistol_ProneIdle,
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Pistol Paris30\Actions\Anim_ZP_TPP_PistolParis30_ProneToStand_RM_001.fbx,Base Layer.Pistol_ProneToStand,
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Pistol Paris30\Actions\Anim_ZP_TPP_PistolParis30_RaiseFirst_Upper_001.fbx,Upper.Pistol_RaiseFirst,anim_1b72dc94de6973f.cast
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Pistol Paris30\Actions\Anim_ZP_TPP_PistolParis30_StandIdle_001.fbx,Base Layer.Pistol_Idle_Hipfire,
+Unused,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Pistol Paris30\Actions\Anim_ZP_TPP_PistolParis30_Switch_Upper_001.fbx,Instant prop swap uses incoming draw. No delayed handoff event.,
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Pistol Paris30\Actions\Anim_ZP_TPP_PistolParis30_TacSprintFwd_001.fbx,Base Layer.Pistol_Tactical,
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Pistol Paris30\Actions\Anim_ZP_TPP_PistolParis30_Turn90Left_RM_001.fbx,Base Layer.Pistol_TurnLeft_90,
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Pistol Paris30\Actions\Anim_ZP_TPP_PistolParis30_Turn90Right_RM_001.fbx,Base Layer.Pistol_TurnRight_90,
+Unused,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Pistol Paris30\Actions\Anim_ZP_TPP_PistolParis30_Unequip_Upper_001.fbx,Instant prop swap uses incoming draw. No delayed handoff event.,
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Pistol Paris30\ADS Walk\Anim_ZP_TPP_PistolParis30_ADSWalkBack_001.fbx,Base Layer.Pistol_ADS_Walk,
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Pistol Paris30\ADS Walk\Anim_ZP_TPP_PistolParis30_ADSWalkBackL_001.fbx,Base Layer.Pistol_ADS_Walk,
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Pistol Paris30\ADS Walk\Anim_ZP_TPP_PistolParis30_ADSWalkBackR_001.fbx,Base Layer.Pistol_ADS_Walk,
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Pistol Paris30\ADS Walk\Anim_ZP_TPP_PistolParis30_ADSWalkFwd_001.fbx,Base Layer.Pistol_ADS_Walk,
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Pistol Paris30\ADS Walk\Anim_ZP_TPP_PistolParis30_ADSWalkFwdL_001.fbx,Base Layer.Pistol_ADS_Walk,
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Pistol Paris30\ADS Walk\Anim_ZP_TPP_PistolParis30_ADSWalkFwdR_001.fbx,Base Layer.Pistol_ADS_Walk,
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Pistol Paris30\ADS Walk\Anim_ZP_TPP_PistolParis30_ADSWalkL_001.fbx,Base Layer.Pistol_ADS_Walk,
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Pistol Paris30\ADS Walk\Anim_ZP_TPP_PistolParis30_ADSWalkR_001.fbx,Base Layer.Pistol_ADS_Walk,
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Pistol Paris30\Anim_ZP_TPP_PistolParis30_Reload_Upper_001.fbx,Upper.Pistol_Reload,anim_40c1252a39ace5ee.cast
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Pistol Paris30\Anim_ZP_TPP_PistolParis30_ReloadEmpty_Upper_001.fbx,Upper.Pistol_ReloadEmpty,anim_108ff7be35800f10.cast
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Pistol Paris30\Anim_ZP_TPP_PistolParis30_ReloadEmptyFast_Upper_001.fbx,Upper.Pistol_ReloadEmptyFast,anim_2c913211ba8d7766.cast
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Pistol Paris30\Anim_ZP_TPP_PistolParis30_ReloadFast_Upper_001.fbx,Upper.Pistol_ReloadFast,anim_1fa12daa2283b095.cast
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Pistol Paris30\Movement\CrouchWalk\Anim_ZP_TPP_PistolParis30_CrouchWalk_Back_InPlace_001.fbx,Base Layer.Pistol_Crouch_Walk,anim_20cb8703f9d1a1e4.cast
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Pistol Paris30\Movement\CrouchWalk\Anim_ZP_TPP_PistolParis30_CrouchWalk_BackL_InPlace_001.fbx,Base Layer.Pistol_Crouch_Walk,anim_4028cdb287b35a3f.cast
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Pistol Paris30\Movement\CrouchWalk\Anim_ZP_TPP_PistolParis30_CrouchWalk_BackR_InPlace_001.fbx,Base Layer.Pistol_Crouch_Walk,anim_4028cfb287b35da5.cast
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Pistol Paris30\Movement\CrouchWalk\Anim_ZP_TPP_PistolParis30_CrouchWalk_Fwd_InPlace_001.fbx,Base Layer.Pistol_Crouch_Walk,anim_4028d4b287b36624.cast
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Pistol Paris30\Movement\CrouchWalk\Anim_ZP_TPP_PistolParis30_CrouchWalk_FwdL_InPlace_001.fbx,Base Layer.Pistol_Crouch_Walk,anim_20cb8403f9d19ccb.cast
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Pistol Paris30\Movement\CrouchWalk\Anim_ZP_TPP_PistolParis30_CrouchWalk_FwdR_InPlace_001.fbx,Base Layer.Pistol_Crouch_Walk,anim_4028d5b287b367d7.cast
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Pistol Paris30\Movement\CrouchWalk\Anim_ZP_TPP_PistolParis30_CrouchWalk_L_InPlace_001.fbx,Base Layer.Pistol_Crouch_Walk,anim_20cb8503f9d19e7e.cast
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Pistol Paris30\Movement\CrouchWalk\Anim_ZP_TPP_PistolParis30_CrouchWalk_R_InPlace_001.fbx,Base Layer.Pistol_Crouch_Walk,anim_20cb8303f9d19b18.cast
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Pistol Paris30\Movement\ProneCrawl\Anim_ZP_TPP_PistolParis30_ProneCrawl_Back_InPlace_001.fbx,Base Layer.Pistol_ProneCrawl,anim_708436d6d78199c.cast
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Pistol Paris30\Movement\ProneCrawl\Anim_ZP_TPP_PistolParis30_ProneCrawl_BackL_InPlace_001.fbx,Base Layer.Pistol_ProneCrawl,anim_205351044a7de101.cast
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Pistol Paris30\Movement\ProneCrawl\Anim_ZP_TPP_PistolParis30_ProneCrawl_BackR_InPlace_001.fbx,Base Layer.Pistol_ProneCrawl,anim_6974846dabb05e29.cast
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Pistol Paris30\Movement\ProneCrawl\Anim_ZP_TPP_PistolParis30_ProneCrawl_Fwd_InPlace_001.fbx,Base Layer.Pistol_ProneCrawl,anim_7084d6d6d782a9a.cast
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Pistol Paris30\Movement\ProneCrawl\Anim_ZP_TPP_PistolParis30_ProneCrawl_FwdL_InPlace_001.fbx,Base Layer.Pistol_ProneCrawl,anim_6974886dabb064f5.cast
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Pistol Paris30\Movement\ProneCrawl\Anim_ZP_TPP_PistolParis30_ProneCrawl_FwdR_InPlace_001.fbx,Base Layer.Pistol_ProneCrawl,anim_7084e6d6d782c4d.cast
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Pistol Paris30\Movement\ProneCrawl\Anim_ZP_TPP_PistolParis30_ProneCrawl_L_InPlace_001.fbx,Base Layer.Pistol_ProneCrawl,anim_708416d6d781636.cast
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Pistol Paris30\Movement\ProneCrawl\Anim_ZP_TPP_PistolParis30_ProneCrawl_R_InPlace_001.fbx,Base Layer.Pistol_ProneCrawl,anim_7083f6d6d7812d0.cast
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Pistol Paris30\Movement\Run\Anim_ZP_TPP_PistolParis30_Run_Back_InPlace_001.fbx,Base Layer.Pistol_Jog / Base Layer.Pistol_Move,anim_4996a498fbcd50c4.cast
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Pistol Paris30\Movement\Run\Anim_ZP_TPP_PistolParis30_Run_BackL_InPlace_001.fbx,Base Layer.Pistol_Jog / Base Layer.Pistol_Move,anim_4996a798fbcd55dd.cast
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Pistol Paris30\Movement\Run\Anim_ZP_TPP_PistolParis30_Run_BackR_InPlace_001.fbx,Base Layer.Pistol_Jog / Base Layer.Pistol_Move,anim_5bd1064ea53c1419.cast
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Pistol Paris30\Movement\Run\Anim_ZP_TPP_PistolParis30_Run_Fwd_InPlace_001.fbx,Base Layer.Pistol_Jog / Base Layer.Pistol_Move,anim_4e77956dba036b3c.cast
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Pistol Paris30\Movement\Run\Anim_ZP_TPP_PistolParis30_Run_FwdL_InPlace_001.fbx,Base Layer.Pistol_Jog / Base Layer.Pistol_Move,anim_4996a198fbcd4bab.cast
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Pistol Paris30\Movement\Run\Anim_ZP_TPP_PistolParis30_Run_FwdR_InPlace_001.fbx,Base Layer.Pistol_Jog / Base Layer.Pistol_Move,anim_15e185cc8f5d4b26.cast
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Pistol Paris30\Movement\Run\Anim_ZP_TPP_PistolParis30_Run_L_InPlace_001.fbx,Base Layer.Pistol_Jog / Base Layer.Pistol_Move,anim_5b3cb0983b1cc6a5.cast
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Pistol Paris30\Movement\Run\Anim_ZP_TPP_PistolParis30_Run_R_InPlace_001.fbx,Base Layer.Pistol_Jog / Base Layer.Pistol_Move,anim_5b3cae983b1cc33f.cast
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Pistol Paris30\Movement\Walk\Anim_ZP_TPP_PistolParis30_Walk_Back_InPlace_001.fbx,Base Layer.Pistol_Move / Base Layer.Pistol_Walk,anim_ac06459fc329747.cast
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Pistol Paris30\Movement\Walk\Anim_ZP_TPP_PistolParis30_Walk_BackL_InPlace_001.fbx,Base Layer.Pistol_Move / Base Layer.Pistol_Walk,anim_ac06559fc3298fa.cast
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Pistol Paris30\Movement\Walk\Anim_ZP_TPP_PistolParis30_Walk_BackR_InPlace_001.fbx,Base Layer.Pistol_Move / Base Layer.Pistol_Walk,anim_2ae997a4f9050208.cast
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Pistol Paris30\Movement\Walk\Anim_ZP_TPP_PistolParis30_Walk_Fwd_InPlace_001.fbx,Base Layer.Pistol_Move / Base Layer.Pistol_Walk,anim_2ae992a4f904f989.cast
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Pistol Paris30\Movement\Walk\Anim_ZP_TPP_PistolParis30_Walk_FwdL_InPlace_001.fbx,Base Layer.Pistol_Move / Base Layer.Pistol_Walk,anim_2ae99ba4f90508d4.cast
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Pistol Paris30\Movement\Walk\Anim_ZP_TPP_PistolParis30_Walk_FwdR_InPlace_001.fbx,Base Layer.Pistol_Move / Base Layer.Pistol_Walk,anim_6f41c4a984ef9609.cast
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Pistol Paris30\Movement\Walk\Anim_ZP_TPP_PistolParis30_Walk_L_InPlace_001.fbx,Base Layer.Pistol_Move / Base Layer.Pistol_Walk,anim_2ae99ea4f9050ded.cast
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Pistol Paris30\Movement\Walk\Anim_ZP_TPP_PistolParis30_Walk_R_InPlace_001.fbx,Base Layer.Pistol_Move / Base Layer.Pistol_Walk,anim_4e38456115d35bb.cast
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Pistol Paris30\Sprint\Anim_ZP_TPP_PistolParis30_SprintBack_001.fbx,Base Layer.Pistol_Move / Base Layer.Pistol_Sprint,
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Pistol Paris30\Sprint\Anim_ZP_TPP_PistolParis30_SprintBackL_001.fbx,Base Layer.Pistol_Move / Base Layer.Pistol_Sprint,
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Pistol Paris30\Sprint\Anim_ZP_TPP_PistolParis30_SprintBackR_001.fbx,Base Layer.Pistol_Move / Base Layer.Pistol_Sprint,
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Pistol Paris30\Sprint\Anim_ZP_TPP_PistolParis30_SprintFwd_001.fbx,Base Layer.Pistol_Move / Base Layer.Pistol_Sprint,
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Pistol Paris30\Sprint\Anim_ZP_TPP_PistolParis30_SprintFwdL_001.fbx,Base Layer.Pistol_Move / Base Layer.Pistol_Sprint,
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Pistol Paris30\Sprint\Anim_ZP_TPP_PistolParis30_SprintFwdR_001.fbx,Base Layer.Pistol_Move / Base Layer.Pistol_Sprint,
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Pistol Paris30\Sprint\Anim_ZP_TPP_PistolParis30_SprintL_001.fbx,Base Layer.Pistol_Move / Base Layer.Pistol_Sprint,
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Pistol Paris30\Sprint\Anim_ZP_TPP_PistolParis30_SprintR_001.fbx,Base Layer.Pistol_Move / Base Layer.Pistol_Sprint,
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Pistol Paris30\Traversal\Anim_ZP_TPP_PistolParis30_DiveToProne_RM_001.fbx,Base Layer.Pistol_DiveToProne,
+Unused,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Pistol Paris30\Traversal\Anim_ZP_TPP_PistolParis30_Jump_001.fbx,"Motor uses separate takeoff, fall and landing states. Fixed jump height would double capsule lift.",
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Pistol Paris30\Traversal\Anim_ZP_TPP_PistolParis30_Mantle_RM_001.fbx,Base Layer.Pistol_Mantle,
+Unused,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Pistol Paris30\Traversal\Anim_ZP_TPP_PistolParis30_MantleFinish_RM_001.fbx,Full mantle already plays in one state.,
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Pistol Paris30\Traversal\Anim_ZP_TPP_PistolParis30_MantleHigh_RM_001.fbx,Base Layer.Pistol_MantleHigh,
+Unused,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Pistol Paris30\Traversal\Anim_ZP_TPP_PistolParis30_MantleStart_RM_001.fbx,Full mantle already plays in one state.,
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Pistol Paris30\Traversal\Anim_ZP_TPP_PistolParis30_Slide_RM_001.fbx,Base Layer.Pistol_Slide,
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Pistol Paris30\Traversal\Anim_ZP_TPP_PistolParis30_StandToProne_RM_001.fbx,Base Layer.Pistol_StandToProne,
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Pistol Paris30\Traversal\Anim_ZP_TPP_PistolParis30_Vault_RM_001.fbx,Base Layer.Pistol_Vault,
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Pistol Paris30\Traversal\Anim_ZP_TPP_PistolParis30_VaultLow_RM_001.fbx,Base Layer.Pistol_VaultLow,
+Unused,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Unarmed\Anim_ZP_TPP_Jump_Unarmed_Vertical_001.fbx,"Motor uses separate takeoff, fall and landing states. Fixed jump height would double capsule lift.",anim_10c8a55158b6cdb1.cast
+Unused,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Unarmed\Anim_ZP_TPP_JumpAir_Unarmed_001.fbx,"Motor uses separate takeoff, fall and landing states. Fixed jump height would double capsule lift.",anim_10c8a55158b6cdb1.cast
+Unused,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Unarmed\Anim_ZP_TPP_JumpLand_Unarmed_001.fbx,"Motor uses separate takeoff, fall and landing states. Fixed jump height would double capsule lift.",anim_10c8a55158b6cdb1.cast
+Unused,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Unarmed\Anim_ZP_TPP_JumpStart_Unarmed_001.fbx,"Motor uses separate takeoff, fall and landing states. Fixed jump height would double capsule lift.",anim_10c8a55158b6cdb1.cast
+Unused,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Unarmed\Anim_ZP_TPP_MantleFinish_Unarmed_RM_001.fbx,Full mantle already plays in one state.,anim_104c756dec383e2b.cast
+Unused,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Unarmed\Anim_ZP_TPP_MantleStart_Unarmed_RM_001.fbx,Full mantle already plays in one state.,anim_104c756dec383e2b.cast
+Unused,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Unarmed\Anim_ZP_TPP_Vault_Unarmed_RM_001.fbx,Equivalent standard unarmed vault already plays.,anim_1116da7d65773ae7.cast
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Unarmed\Anim_ZP_TPP_VaultLow_Unarmed_RM_001.fbx,Base Layer.Unarmed_VaultLow,anim_1116da7d65773ae7.cast
+Used,Unity TPP Gameplay Picks,ZP_Gameplay_TPP\Unarmed\Slide\Anim_ZP_TPP_Unarmed_Slide_Fwd_RM_001.fbx,Base Layer.Unarmed_Slide,anim_15b43d5dda359316.cast

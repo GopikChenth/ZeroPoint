@@ -1,0 +1,37 @@
+ZERO POINT     /     UNARMED THIRD PERSON
+
+Copy the entire ZP_Unarmed_TPP folder into your Unity project's Assets folder.
+Keep the .meta files with the assets so the blend tree references stay linked.
+The files were prepared for the Generic Armature/root/pelvis hierarchy on
+Zero Point's third-person Alpha character. They do not include the character.
+
+Directional has five eight-way sets with root travel removed. Each set uses
+direction-specific lower-body motion and an unarmed upper body. The clips
+are aligned to the same footstep markers and length within each movement.
+The prone loops cover three strides per clip. The other sets use one.
+Use Strafe for horizontal input and Forward for vertical input. Positive X
+moves right and positive Y moves forward. Diagonals use normalized values.
+
+TPP_Unarmed_Blends.controller contains the five independent 2D blend trees,
+crouch entry, idle and exit, and both mantle states.
+It is a reference controller. Its default state is Walk. It contains no input
+logic, idle transitions or state-switching code. Copy the states you need
+into your own Animator and keep your existing movement logic. Supply an idle
+at zero input. Match movement speed to your character to limit foot sliding.
+
+Originals includes 18 actions on the game skeleton. Tactical sprint
+is the forward-only motion. Movement includes the crouch idle and
+the stand-to-prone transition. Traversal includes the dive, vault, mantle,
+hang, left and right ledge movement and climb. RM clips keep their root
+track. Match traversal height, hand contacts and transitions to your geometry.
+InPlace clips are intended for a character moved by code.
+
+Clips.csv lists each Unity name, source, frame count, loop flag and blend
+coordinates. The editable source for the 18 animations is in the
+Blender folder. Keep that folder outside Unity.
+
+CrouchEntry and CrouchExit are 0.4 second transitions between the game
+idle and CrouchIdle. The Zero Point player plays each in 0.28 seconds.
+Use Mantle for approximately 1 m and MantleHigh for approximately 1.47 m.
+The Zero Point motor switches at a rise above 1.24 m when mantling.
+It moves the capsule and strips the root translation during traversal.

@@ -1,0 +1,13 @@
+TPP WEAPON AND MELEE SOURCE CANDIDATES
+
+These CSVs gather existing TPP review records, not Unity-ready FBX exports. Source path is relative to this folder. All listed CAST files existed when the index was created. Open Zero Point Review/Open TPP.cmd and use Ctrl F with the TPP review number from the melee list or the CAST ID from any list. The gun handling launcher and its original CSV use the Number column in the firearm lists. Source names and event cues are estimates and require visual review. Some clips are layers, duplicates, NPC actions, paired executions or require props.
+
+Two hand firearms: AR, SMG, DMR, sniper, LMG, shotgun, battle rifle and launcher cues. The category is a starting assumption; compact guns, launchers and dual variants can use different grips. Pistols includes dual variants; a pistol label does not guarantee a one-handed pose. Unclassified firearm holds records lacking a weapon cue. These lists reflect the existing gun handling queue, which is dominated by reload and raise events; they are not complete weapon animation sets. For movement candidates see ../Locomotion/TPP Locomotion.csv. Its direction labels do not reliably identify weapon grip. The melee list searches the TPP review labels and event text for melee, knife, sword, fist, punch, kick or takedown; it is a candidate list and may miss unlabeled clips or include incidental effects. Check the full TPP reviewer as needed.
+
+UNARMED PACKAGE COVERAGE AND GAPS
+
+The existing Unity TPP Unarmed package has 18 original actions and 40 directional blend clips: walk, run, sprint, crouch walk and prone crawl in eight directions. It includes crouch idle and entry/exit, tactical sprint forward, stand-to-prone, dive, vault, two mantles, ledge hang, left/right shimmy and climb up. Its reference controller has no input logic or state-switching code.
+
+No standalone standing idle FBX is listed, although the crouch transitions use a game idle pose; provide a standing idle. Depending on your game, further missing or unlisted actions include jump start/air/land, falling, prone idle and prone-to-stand, crouch-to-prone transitions, turning in place, movement start/stop and direction changes, ledge drop, ladder/swim, interaction, hit reactions, death and unarmed attacks. Inspect the clips visually before considering these fully covered. Tactical sprint is forward only. Some mechanics may not be needed for your design.
+
+To make equivalent Unity packages, review and select a coherent set per grip, retarget/export to the game skeleton, create and test directional variants and controller transitions, and check hand/weapon alignment in Unity. The candidate lists do not establish that such sets are complete or validated.
