@@ -50,8 +50,9 @@ crashlytics-build.properties
 .DS_Store
 Thumbs.db
 
-# Project notes (Obsidian vault)
-/Notes/
+# Keep the animation progress report in Git and the rest of the vault local.
+/Notes/*
+!/Notes/23 Animation Progress.md
 
 # Blender backups and Python caches
 *.blend1
