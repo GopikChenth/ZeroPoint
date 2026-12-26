@@ -24,9 +24,6 @@ namespace ZeroPoint.EditorTools
         static Material _floor, _wall, _ramp, _platform, _accent;
 
         const string SampleScenePath = "Assets/Scenes/SampleScene.unity";
-        const string CharacterModelPath = "Assets/_Project/Art/Character/Mixamo_RIG_UE.fbx";
-        const string CharacterName = "UE_Character";
-
         [MenuItem("Zero_Point/Build Movement Test Scene", priority = 0)]
         public static void Build()
         {
@@ -189,134 +186,21 @@ namespace ZeroPoint.EditorTools
 
         // ------------------------------------------------------------------ player & lighting
 
-        /// <summary>
-        /// The same Player as SampleScene: character model, Animator, foot IK, root motion and the third-person
-        /// camera rig. Tuned values (movement settings, IK, camera) are copied from SampleScene when it exists.
-        /// </summary>
         static GameObject BuildPlayer(Vector3 spawn)
         {
-            Scene target = SceneManager.GetActiveScene();
-
-            var model = AssetDatabase.LoadAssetAtPath<GameObject>(CharacterModelPath);
-            Avatar avatar = null;
-            foreach (var o in AssetDatabase.LoadAllAssetsAtPath(CharacterModelPath))
-                if (o is Avatar a) { avatar = a; break; }
-            if (!model || !avatar || !avatar.isHuman)
-            {
-                Debug.LogError("[Zero_Point] Character model or Humanoid avatar missing at " + CharacterModelPath + ". Run Zero_Point > Setup UE Character first.");
-                return null;
-            }
-
-            var player = new GameObject("Player");
-            player.transform.SetPositionAndRotation(spawn, Quaternion.identity);
-            player.AddComponent<CharacterController>();
-            player.AddComponent<PlayerInputReader>();
-            player.AddComponent<PlayerMotor>();
-            player.AddComponent<PlayerDebugHUD>();
-            player.AddComponent<PlayerAnimator>();
-
-            var character = (GameObject)PrefabUtility.InstantiatePrefab(model, target);
-            character.name = CharacterName;
-            character.transform.SetPositionAndRotation(spawn, Quaternion.identity);
-            var animator = character.GetComponent<Animator>();
-            if (!animator) animator = character.AddComponent<Animator>();
-            animator.avatar = avatar;
-            character.AddComponent<FootPlacementIK>();
-            character.AddComponent<CharacterRootMotion>();
-
-            var camGo = new GameObject("Main Camera");
-            camGo.tag = "MainCamera";
-            camGo.transform.SetPositionAndRotation(spawn + Vector3.up * 1.62f, Quaternion.identity);
-            camGo.AddComponent<Camera>();
-            camGo.AddComponent<AudioListener>();
-            camGo.AddComponent<PlayerCameraRig>();
-
-            CopyTuningFromSampleScene(target, player, character, camGo);
-
-            // Wires every reference (motor, input, animator, camera rig, clip speeds) inside this scene.
-            CharacterAnimationSetup.SetupPlayerInScene(CharacterAnimationSetup.MeasureClipSpeeds());
-            player.transform.SetPositionAndRotation(spawn, Quaternion.identity);
-
-            LogEmptyReferences(player, character, camGo);
-            if (!animator.runtimeAnimatorController || !player.GetComponent<PlayerAnimator>().animator)
-            {
-                Debug.LogError("[Zero_Point] The MovementTest player was not wired up (no Animator Controller). Run Zero_Point > Setup Character Movement (All) first.");
-                return null;
-            }
-            return player;
-        }
-
-        /// <summary>Copies component values from SampleScene's Player, UE_Character and Main Camera, so both scenes play the same.</summary>
-        static void CopyTuningFromSampleScene(Scene target, GameObject player, GameObject character, GameObject cam)
-        {
-            if (!File.Exists(SampleScenePath))
-            {
-                Debug.LogWarning("[Zero_Point] SampleScene not found; the MovementTest player uses default values.");
-                return;
-            }
-            Scene sample = EditorSceneManager.OpenScene(SampleScenePath, OpenSceneMode.Additive);
+            // Move both roots together so camera and player references remain linked.
+            var target = SceneManager.GetActiveScene();
+            var sample = EditorSceneManager.OpenScene(SampleScenePath, OpenSceneMode.Additive);
             try
             {
-                GameObject srcPlayer = null, srcCam = null;
-                foreach (var root in sample.GetRootGameObjects())
-                {
-                    if (root.GetComponent<PlayerMotor>()) srcPlayer = root;
-                    var rig = root.GetComponentInChildren<PlayerCameraRig>(true);
-                    if (rig) srcCam = rig.gameObject;
-                }
-                if (!srcPlayer) { Debug.LogWarning("[Zero_Point] No Player in SampleScene; using default values."); return; }
-                var srcFeet = srcPlayer.GetComponentInChildren<FootPlacementIK>(true);
-                GameObject srcCharacter = srcFeet ? srcFeet.gameObject : null;
-
-                int copied = 0;
-                copied += Copy<CharacterController>(srcPlayer, player);
-                copied += Copy<PlayerInputReader>(srcPlayer, player);
-                copied += Copy<PlayerMotor>(srcPlayer, player);
-                copied += Copy<PlayerDebugHUD>(srcPlayer, player);
-                copied += Copy<PlayerAnimator>(srcPlayer, player);
-                if (srcCharacter)
-                {
-                    copied += Copy<FootPlacementIK>(srcCharacter, character);
-                    copied += Copy<CharacterRootMotion>(srcCharacter, character);
-                }
-                if (srcCam)
-                {
-                    copied += Copy<Camera>(srcCam, cam);
-                    copied += Copy<PlayerCameraRig>(srcCam, cam);
-                }
-                Debug.Log($"[Zero_Point] Copied tuned values from SampleScene on {copied} component(s).");
+                var player = System.Array.Find(sample.GetRootGameObjects(), go => go.GetComponent<PlayerAnimator>());
+                var camera = player.GetComponent<PlayerAnimator>().cameraRig.gameObject;
+                SceneManager.MoveGameObjectToScene(player, target);
+                SceneManager.MoveGameObjectToScene(camera, target);
+                player.transform.position = spawn;
+                return player;
             }
-            finally
-            {
-                SceneManager.SetActiveScene(target);
-                // Closing the scene clears any copied reference that pointed into it; SetupPlayerInScene re-links them.
-                EditorSceneManager.CloseScene(sample, true);
-            }
-        }
-
-        static int Copy<T>(GameObject from, GameObject to) where T : Component
-        {
-            var src = from.GetComponent<T>();
-            var dst = to.GetComponent<T>();
-            if (!src || !dst) return 0;
-            EditorUtility.CopySerialized(src, dst);
-            return 1;
-        }
-
-        /// <summary>Lists reference fields left empty on the player's scripts, so a missed link shows up in the log.</summary>
-        static void LogEmptyReferences(params GameObject[] objects)
-        {
-            var empty = new List<string>();
-            foreach (var go in objects)
-            foreach (var comp in go.GetComponents<MonoBehaviour>())
-            {
-                if (!comp) continue;
-                var it = new SerializedObject(comp).GetIterator();
-                while (it.NextVisible(true))
-                    if (it.propertyType == SerializedPropertyType.ObjectReference && it.name != "m_Script" && !it.objectReferenceValue)
-                        empty.Add($"{comp.GetType().Name}.{it.propertyPath}");
-            }
-            Debug.Log("[Zero_Point] Empty reference fields on the player: " + (empty.Count == 0 ? "none" : string.Join(", ", empty)));
+            finally { EditorSceneManager.CloseScene(sample, true); }
         }
 
         static void BuildLighting()

@@ -154,10 +154,10 @@ public class ThirdPersonCameraSettings {
     [Range(.1f,3)] public float sensitivity=1;
     [Range(0,1), Tooltip("Fraction of weapon recoil applied to the view. Zero keeps the camera steady.")]
     public float cameraRecoil=.20f;
-    [Range(1,2)] public float height=1.56f;
-    [Range(.5f,4)] public float distance=1.75f, sprintDistance=1.94f, aimDistance=1.05f;
-    [Range(0,1)] public float shoulder=.58f, aimShoulder=.43f;
-    [Range(30,100)] public float hipFov=62, sprintFov=66, aimFov=48;
+    [Range(1,2)] public float height=1.54f;
+    [Range(.5f,4)] public float distance=1.60f, sprintDistance=1.78f, aimDistance=1.22f;
+    [Range(0,1)] public float shoulder=.49f, aimShoulder=.49f;
+    [Range(30,100)] public float hipFov=58, sprintFov=62, aimFov=50;
     [Range(0,.65f)] public float slideDrop=.40f;
 }
 
@@ -432,6 +432,7 @@ public sealed partial class ThirdPersonMotor:MonoBehaviour {
     public bool IsTacticalSprinting {get;private set;}
     public bool Traversing => moveSpecial=="Vault" || moveSpecial=="Mantle" || moveSpecial=="Grab" || moveSpecial=="Hang" || moveSpecial=="Climb";
     public bool CanPlantFeet => !LowPose && cc && cc.isGrounded && !OnSteepSlope && !InAction && vertical<=0;
+    internal float MovementSpeed => movementSpeed;
     internal bool SettledFeet => !wasGait && !Turning && Footwork==null && stanceTime<=0 &&
         landTime<=0 && movementSpeed<.12f;
     float elapsed,duration,crest,tapAge=1;
@@ -457,6 +458,7 @@ public sealed partial class ThirdPersonMotor:MonoBehaviour {
     bool crouched,aiming,prone,diving,lowVault;
     float proneTime;
     bool crouchTransition;
+    const float ShimmySpeed=.65f;
     int shimmy;
     public bool IsProne => prone;
     bool LowPose => prone || proneTime>0;
@@ -787,7 +789,7 @@ public sealed partial class ThirdPersonMotor:MonoBehaviour {
                 // Probe ahead of the leading hand and stop at a corner or gap.
                 var right=Vector3.Cross(Vector3.up,travel);
                 int sign=i.move.x>0?1:-1;
-                var shift=right*(sign*.65f*dt);
+                var shift=right*(sign*ShimmySpeed*dt);
                 var ahead=ledgeLip+shift+right*(sign*.28f);
                 if(Physics.Raycast(ahead-travel*.30f-Vector3.up*.12f,travel,out var wall,.36f,environment,QueryTriggerInteraction.Ignore)
                     && Vector3.Dot(wall.normal,travel)<-.95f
@@ -1021,7 +1023,7 @@ public sealed partial class ThirdPersonMotor:MonoBehaviour {
         string clip=BodyAction(group,moving,air);
         if(clip=="Mantle")clip=group+(to.y-from.y>1.24f ? "_MantleHigh" : "_Mantle");
         else if(clip=="Vault")clip=group+(lowVault ? "_VaultLow" : "_Vault");
-        else if(clip=="RunningSlide4UE5" && loadoutSlide)clip=group+"_Slide";
+        else if(clip=="RunningSlide4UE5" && (unarmed || loadoutSlide))clip=group+"_Slide";
         else if(clip=="Hang")clip=shimmy==0?"Unarmed_Hang":shimmy<0?"Unarmed_ShimmyL":"Unarmed_ShimmyR";
         else if(clip=="Climb")clip="Unarmed_Climb";
         else if(LowPose && !InAction && !OnSteepSlope && (cc.isGrounded || proneTime>0)){
@@ -1042,13 +1044,7 @@ public sealed partial class ThirdPersonMotor:MonoBehaviour {
             if(!strideTurn)strideTurn=body.gameObject.AddComponent<ThirdPersonStrideTurn>();
         }
         if(clip=="Unarmed_ProneToStand")body.SetFloat("ProneExitPhase",Mathf.Clamp01(proneTime/.55f));
-        strideTurn.jumping=(clip.EndsWith("_Jump_Flight") || clip=="Unarmed_Jump_Airborne" ||
-            clip=="Unarmed_Jump_Takeoff") && (moveSpecial=="Grab" || !cc.isGrounded);
-        strideTurn.catching=moveSpecial=="Grab";
-        strideTurn.jumpBlendIn=slideLaunched ? Mathf.Max(.04f,slideToJumpBlend) : .14f;
-        strideTurn.jumpBlendOut=Sliding ? Mathf.Max(.04f,jumpToSlideBlend) : .14f;
-        if((Traversing && moveSpecial!="Grab") || LowPose)strideTurn.ClearJumpLift();
-        if(Traversing || LowPose || (Sliding && loadoutSlide) || clip.EndsWith("_Tactical"))strideTurn.SuppressRootTravel();
+        if(Traversing || LowPose || (Sliding && (unarmed || loadoutSlide)) || clip.EndsWith("_Tactical"))strideTurn.SuppressRootTravel();
         if(Turning)strideTurn.SuppressTurnRoot();
         if(gait) {
             Vector2 dir=holdDirection ? strideAxis : velocity.normalized;
@@ -1100,7 +1096,8 @@ public sealed partial class ThirdPersonMotor:MonoBehaviour {
         float jogStride=Mathf.Lerp(2.9f,4.45f,forward)+.45f*sideways;
         float sprintStride=Mathf.Lerp(3f,5.35f,Mathf.Clamp01(forward/.7f))+.9f*sideways;
         float jog=Mathf.Max(walk+.1f,(walk+run)*.5f);
-        float mix=speed<jog ? .5f*Mathf.InverseLerp(walkStride,jog,speed) :
+        // Keep the Fresh COD walk cycle at walking speed. Blending in the jog early cancels foot lift.
+        float mix=speed<jog ? .5f*Mathf.InverseLerp(walk,jog,speed) :
             .5f+.5f*Mathf.InverseLerp(jog,run,speed);
         if(!holdDirection)body.SetFloat("JogBlend",mix,wasGait ? .035f : 0,dt);
         mix=body.GetFloat("JogBlend");
@@ -1283,24 +1280,11 @@ public sealed partial class ThirdPersonMotor:MonoBehaviour {
         if(moveSpecial!="Grab")vertical=0;
     }
     void LateUpdate(){
-        RelaxJumpArms();
-        AlignTraversalPose();
-        AlignLedgeHands();
         if(controlMode!=ThirdPersonControlMode.Local || !view)return;
         PositionCamera(Time.deltaTime);
         if(combat){
             bool hanging=drawTime>0;
             combat.SetStowed(moveSpecial=="Grab" || (moveSpecial=="Hang" && drawTime<.08f) || moveSpecial=="Climb");
-            if(hanging && EnsureTraversalBones()){
-                // Lift the firing wrist clear of the lip while the left hand stays pinned.
-                var pistol=combat.items[combat.current];
-                var grip=Quaternion.Inverse(pistol.handToModel*Quaternion.Euler(pistol.rotation));
-                var wrist=hangRight.Wrist;
-                float blend=Mathf.SmoothStep(0,1,drawTime/.24f);
-                var point=ledgeLip+Vector3.Cross(Vector3.up,travel)*.28f-travel*.13f+Vector3.up*.17f;
-                hangRight.Place(Vector3.Lerp(wrist.position,point,blend),
-                    Quaternion.Slerp(wrist.rotation,view.transform.rotation*grip,blend));
-            }
             var flatLook=Vector3.ProjectOnPlane(view.transform.forward,Vector3.up);
             bool facingLedge=flatLook.sqrMagnitude<.001f || Vector3.Dot(flatLook.normalized,travel)>.10f;
             bool ready=drawTime>=.24f && facingLedge;

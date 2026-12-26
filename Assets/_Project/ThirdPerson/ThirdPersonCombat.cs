@@ -1,7 +1,6 @@
 using UnityEngine;
 using System;
 using System.Collections;
-using ArmChain = ZeroPoint.Player.RifleHoldPose.ArmChain;
 namespace ZeroPoint.ThirdPerson {
 [System.Serializable]
 public class ThirdPersonItem {
@@ -207,11 +206,11 @@ public sealed class ThirdPersonCombat:MonoBehaviour {
 
     bool BindArms(){
         if(!rightArm.IsValid || !leftArm.IsValid){
-            const string chest="Armature/root/pelvis/spine_01/spine_02/spine_03/clavicle_";
+            const string chest="Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_";
             rightArm=new ArmChain(body.transform.Find(chest+"r"),"r");
             leftArm=new ArmChain(body.transform.Find(chest+"l"),"l");
-            neck=body.transform.Find("Armature/root/pelvis/spine_01/spine_02/spine_03/neck_01");
-            head=neck ? neck.Find("head") : null;
+            neck=body.transform.Find("Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/neck_01");
+            head=neck ? neck.Find("neck_02/head") : null;
             if(leftArm.IsValid && rightArm.IsValid){
                 leftGrip=new GripFingers(leftArm.Wrist,"l");
                 rightGrip=new GripFingers(rightArm.Wrist,"r");
@@ -229,7 +228,7 @@ public sealed class ThirdPersonCombat:MonoBehaviour {
         public GripFingers(Transform wrist,string side){
             int n=0;
             foreach(string name in new[]{"thumb","index","middle","ring","pinky"}){
-                var joint=wrist.Find(name+"_01_"+side);
+                var joint=wrist.Find((name=="thumb" ? "" : name+"_metacarpal_"+side+"/")+name+"_01_"+side);
                 for(int j=0;j<3;j++){
                     joints[n++]=joint;
                     joint=joint && joint.childCount>0 ? joint.GetChild(0) : null;
@@ -276,7 +275,7 @@ public sealed class ThirdPersonCombat:MonoBehaviour {
         float inspect=Inspecting ? Mathf.SmoothStep(0,1,Mathf.Min(gestureUntil-clock,
             (pistol?6.667f:2.5f)-(gestureUntil-clock))*5) : 0;
         if(neck){
-            var look=Quaternion.FromToRotation(neck.forward,cam.transform.forward);
+            var look=Quaternion.FromToRotation(body.transform.forward,cam.transform.forward);
             neck.rotation=Quaternion.RotateTowards(Quaternion.identity,look,weight*(35+14*aim))*neck.rotation;
         }
         var anchor=chest+across*Mathf.Lerp(.165f,.115f,aim)
@@ -296,7 +295,7 @@ public sealed class ThirdPersonCombat:MonoBehaviour {
         // Close ground hits can be beside or behind the muzzle in shoulder view.
         // Fade out parallax there and keep the stock on the firing shoulder.
         // Looking around at rest must not steer the gun toward the floor.
-        var headCenter=head ? head.position+head.up*.09f : chest;
+        var headCenter=head ? head.position+up*.09f : chest;
         for(int pass=0;pass<4;pass++){
             var ray=center-pivot;
             float distance=Vector3.Dot(ray,forward);

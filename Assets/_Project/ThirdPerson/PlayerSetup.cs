@@ -24,17 +24,12 @@ namespace ZeroPoint.ThirdPerson
             combat.ownerId = playerId;
             combat.ownerRoot = owner.transform;
             combat.authoritativeDamage = mode != ThirdPersonControlMode.RemoteProxy;
-            foreach (var target in combat.body.GetComponentsInChildren<Renderer>())
-                foreach (var source in owner.model.GetComponentsInChildren<Renderer>())
-                    if (source.name == target.name) target.sharedMaterials = source.sharedMaterials;
-
             owner.input.enabled = false;
             owner.motor.enabled = false;
             if (owner.cameraRig) owner.cameraRig.enabled = false;
             owner.enabled = false;
             var hud = owner.GetComponent<PlayerDebugHUD>();
             if (hud) hud.enabled = false;
-            owner.model.gameObject.SetActive(false);
             if (owner.cameraRig)
             {
                 foreach (var arms in owner.cameraRig.GetComponentsInChildren<FirstPersonArms>(true))

@@ -15,11 +15,9 @@ namespace ZeroPoint.Player
     {
         [Header("Loadout")]
         [SerializeField] SecondaryType secondary = SecondaryType.RocketLauncher;
-        [Tooltip("Use the Zero Point third-person motor, camera, animation and combat. Disable before Play for the legacy controller.")]
-        public bool useThirdPerson = true;
         [Tooltip("Airborne steering as a fraction of ground acceleration. Basic = 0.35.")]
         [Range(0,1)] public float thirdPersonAirControl = .35f;
-        public bool thirdPersonFootIK = true;
+        public bool thirdPersonFootIK;
         [InspectorName("TPS Slide")]
         public ZeroPoint.ThirdPerson.ThirdPersonSlideSettings tpsSlide = new ZeroPoint.ThirdPerson.ThirdPersonSlideSettings();
         [InspectorName("COD TPP Camera")]
@@ -45,8 +43,6 @@ namespace ZeroPoint.Player
         public PlayerAimSettings AimSettings { get; private set; }
         public bool SettingsOpen { get; private set; }
         public EquipmentSlot SelectedSlot { get; private set; } = EquipmentSlot.Primary;
-        internal RifleAnimation WeaponAnimation { get; private set; }
-        internal float WeaponAnimationStart { get; private set; }
 
         InputAction _move, _lookMouse, _lookStick, _jump, _crouch, _sprint, _reset, _aim;
         bool _jumpLatched, _crouchLatched, _sprintLatched, _dodgeLatched, _discardMouseDelta;
@@ -113,7 +109,6 @@ namespace ZeroPoint.Player
         {
             if (SelectedSlot == slot) return;
             SelectedSlot = slot;
-            WeaponAnimation = RifleAnimation.None;
         }
 
         void CycleSlot(float wheel)
@@ -145,19 +140,6 @@ namespace ZeroPoint.Player
                 CycleSlot(mouse.scroll.ReadValue().y);
 
             var gamepad = Gamepad.current;
-            if (SelectedSlot == EquipmentSlot.Primary)
-            {
-                bool reload = (kb != null && kb.fKey.wasPressedThisFrame)
-                           || (gamepad != null && gamepad.buttonWest.wasPressedThisFrame);
-                bool fire = (Cursor.lockState == CursorLockMode.Locked && mouse != null && mouse.leftButton.wasPressedThisFrame)
-                         || (gamepad != null && gamepad.rightTrigger.wasPressedThisFrame);
-                if (reload || fire)
-                {
-                    WeaponAnimation = reload ? (SprintHeld ? RifleAnimation.TacticalReload : RifleAnimation.Reload)
-                                             : RifleAnimation.Fire;
-                    WeaponAnimationStart = Time.time;
-                }
-            }
             if (kb != null && kb.escapeKey.wasPressedThisFrame) LockCursor(false);
             else if (mouse != null && mouse.leftButton.wasPressedThisFrame && Cursor.lockState != CursorLockMode.Locked) LockCursor(true);
 

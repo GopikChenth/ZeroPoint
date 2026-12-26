@@ -18,11 +18,12 @@ namespace ZeroPoint.EditorTools
         {
             // Capture the prop's neutral orientation in animated wrist space.
             // Sample an isolated instance so the saved rig retains its bind pose.
-            var rig = UnityEngine.Object.Instantiate(Load<GameObject>("Player/Alpha.fbx"));
+            var rig = UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/FreshCOD/Manny/Manny Model.fbx"));
             try
             {
-                var clip = AssetDatabase.LoadAllAssetsAtPath(Root+"Player/"+group+"_Idle_Hipfire.fbx")
-                    .OfType<AnimationClip>().First(c => !c.name.StartsWith("__preview"));
+                var controller = AssetDatabase.LoadAssetAtPath<AnimatorController>("Assets/FreshCOD/Controllers/Player.controller");
+                var clip = controller.animationClips.Single(c => c.name == (group == "Rifle"
+                    ? "Anim_ZP_TPP_ARMike4_StandIdle_001" : "Anim_ZP_TPP_PistolParis30_StandIdle_001"));
                 clip.SampleAnimation(rig, 0);
                 var hand = rig.GetComponentsInChildren<Transform>().First(t => t.name == "hand_r");
                 return Quaternion.Inverse(hand.rotation) * rig.transform.rotation;
@@ -43,10 +44,10 @@ namespace ZeroPoint.EditorTools
                 combat.effects.shader = Shader.Find("Universal Render Pipeline/Unlit");
                 combat.effects.color = new Color(1,.55f,.09f);
                 EditorUtility.SetDirty(combat.effects);
-                var avatar = UnityEngine.Object.Instantiate(Load<GameObject>("Player/Alpha.fbx"),root.transform);
-                avatar.name = "Alpha";
+                var avatar = UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/FreshCOD/Manny/Manny Model.fbx"),root.transform);
+                avatar.name = "UE5 Manny";
                 if (!avatar.TryGetComponent<Animator>(out var body)) body = avatar.AddComponent<Animator>();
-                body.runtimeAnimatorController = Load<AnimatorController>("Generated/Player.controller");
+                body.runtimeAnimatorController = AssetDatabase.LoadAssetAtPath<AnimatorController>("Assets/FreshCOD/Controllers/Player.controller");
                 body.applyRootMotion = false;
                 body.cullingMode = AnimatorCullingMode.AlwaysAnimate;
                 combat.body = body;
@@ -63,7 +64,7 @@ namespace ZeroPoint.EditorTools
                     go.name = label;
                     var anim = go.GetComponent<Animator>();
                     if (!anim) anim = go.AddComponent<Animator>();
-                    anim.runtimeAnimatorController = Load<RuntimeAnimatorController>("Generated/"+label+".controller");
+                    anim.runtimeAnimatorController = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>("Assets/FreshCOD/Controllers/"+label+".controller");
                     anim.applyRootMotion = false;
                     anim.cullingMode = AnimatorCullingMode.AlwaysAnimate;
                     var material = Load<Material>("Generated/"+label+".mat");

@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 using ZeroPoint.Player;
-using ArmChain = ZeroPoint.Player.RifleHoldPose.ArmChain;
 
 namespace ZeroPoint.ThirdPerson
 {
@@ -192,7 +191,7 @@ namespace ZeroPoint.ThirdPerson
 
         sealed class Arm
         {
-            const string Spine = "Armature/root/pelvis/spine_01/spine_02/spine_03/clavicle_";
+            const string Spine = "Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_";
             readonly List<(Transform source, Transform target)> bones = new();
             readonly List<(Transform bone, float angle)> fingers = new();
             readonly ArmChain chain;
@@ -215,7 +214,7 @@ namespace ZeroPoint.ThirdPerson
             {
                 if (!source) return;
                 bones.Add((source, target));
-                if (source.parent == Source && !source.name.StartsWith("thumb") &&
+                if (source.name.Contains("_01_") && source.parent.name.Contains("_metacarpal_") &&
                     target.childCount > 0 && target.GetChild(0).childCount > 0)
                 {
                     fingers.Add((target, 66));

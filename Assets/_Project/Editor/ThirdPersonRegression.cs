@@ -45,6 +45,24 @@ namespace ZeroPoint.EditorTools
                 cc.skinWidth = .025f;
                 cc.minMoveDistance = .001f;
                 var combat = Object.Instantiate(Resources.Load<ThirdPersonCombat>("ZeroPointLoadout"), root.transform, false);
+                // A generic clip can load successfully even when its bone paths no longer resolve.
+                var rig = combat.body.transform;
+                Check(rig.Find("Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/neck_01/neck_02/head"),
+                    "Loadout uses the Manny skeleton");
+                var bound = new HashSet<AnimationClip>();
+                foreach (var clip in combat.body.runtimeAnimatorController.animationClips)
+                {
+                    if (!bound.Add(clip)) continue;
+                    var bindings = AnimationUtility.GetCurveBindings(clip);
+                    bool valid = bindings.Length > 0;
+                    foreach (var binding in bindings)
+                    {
+                        if (binding.path.StartsWith("Manny/root", StringComparison.Ordinal) && rig.Find(binding.path)) continue;
+                        valid = false;
+                        break;
+                    }
+                    Check(valid, "Manny animation bindings for " + clip.name);
+                }
                 combat.Equip(3);
                 var motor = root.AddComponent<ThirdPersonMotor>();
                 motor.captureCursor = false;
@@ -130,6 +148,20 @@ namespace ZeroPoint.EditorTools
                     if (height > 1.6f)
                     {
                         Motion("Unarmed_Hang");
+                        foreach (var direction in new[] { Vector2.zero, Vector2.right, Vector2.left })
+                        {
+
+                            for (int frame = 0; frame < 64; frame++)
+                            {
+                                Tick(new ThirdPersonInput { move = direction });
+                                combat.body.SendMessage("LateUpdate");
+                                motor.SendMessage("LateUpdate");
+
+                            }
+                            Motion(direction.x == 0 ? "Unarmed_Hang" : direction.x > 0 ? "Unarmed_ShimmyR" : "Unarmed_ShimmyL");
+                            Check(combat.body.GetCurrentAnimatorClipInfoCount(0) == 0,
+                                motor.CurrentMotion + " has no placeholder motion");
+                        }
                         Tick(new ThirdPersonInput { crouch = true });
                     }
                     else Check(root.transform.localPosition.z > 1.5f && !motor.Traversing, "Cleared vault " + height);
@@ -238,7 +270,7 @@ namespace ZeroPoint.EditorTools
                 var slideInput = sprint;
                 slideInput.crouch = true;
                 Tick(slideInput);
-                Motion("RunningSlide4UE5");
+                Motion("Unarmed_Slide");
                 Tick(sprint, 10);
                 var jumpInput = sprint;
                 jumpInput.jump = true;
@@ -260,9 +292,9 @@ namespace ZeroPoint.EditorTools
                         buffered = true;
                     }
                     Tick(air);
-                    if (motor.CurrentMotion == "RunningSlide4UE5") break;
+                    if (motor.CurrentMotion == "Unarmed_Slide") break;
                 }
-                Motion("RunningSlide4UE5");
+                Motion("Unarmed_Slide");
                 Check(buffered, "Buffered slide triggered from jump");
                 Check(combat.body.IsInTransition(0), "Jump to slide crossfading");
                 var slideTransition = combat.body.GetAnimatorTransitionInfo(0);
@@ -652,7 +684,7 @@ namespace ZeroPoint.EditorTools
                 var ik=combat.body.gameObject.AddComponent<ThirdPersonFootIK>();
                 var solve=typeof(ThirdPersonFootIK).GetMethod("Solve",
                     System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
-                var hips=combat.body.transform.Find("Armature/root/pelvis");
+                var hips=combat.body.transform.Find("Manny/root/pelvis");
                 var lf=hips.Find("thigh_l/calf_l/foot_l");
                 var rf=hips.Find("thigh_r/calf_r/foot_r");
                 // One raised tread under just the left boot.
@@ -669,7 +701,63 @@ namespace ZeroPoint.EditorTools
                 Check(ik.LeftPlanted && ik.RightPlanted,"Idle feet stay planted on different treads");
                 Check(Mathf.Abs(lf.position.y-rf.position.y-.16f)<.035f,"Left foot conforms to a 16 cm step");
                 step.SetActive(false);
+                var leftBall = lf.Find("ball_l");
+                var rightBall = rf.Find("ball_r");
+                float SoleHeight(Transform foot, Transform ball) =>
+                    Mathf.Min(foot.position.y - .08f, ball.position.y - .01f) - combat.body.transform.position.y;
+                void CheckGaitFeet(int slot, string label, bool sprinting)
+                {
+                    ik.SendMessage("Update");
+                    combat.Equip(slot);
+                    Reset(Vector3.zero);
+                    var input = new ThirdPersonInput { move = Vector2.up, sprint = sprinting };
+                    float swingHeight = sprinting ? .10f : .045f;
+                    bool leftContacts = false, rightContacts = false;
+                    bool leftSwings = false, rightSwings = false, clearSwing = true;
+                    float maxHipChange = 0, previousDrop = 0;
+                    Vector2 low = Vector2.one, high = -Vector2.one;
+                    for (int frame = 0; frame < 105; frame++)
+                    {
+                        ik.SendMessage("Update");
+                        Tick(input);
+                        float leftHeight = SoleHeight(lf, leftBall);
+                        float rightHeight = SoleHeight(rf, rightBall);
+                        float animatedHip = hips.position.y;
+                        solve.Invoke(ik, new object[] { dt });
+                        float hipDrop = hips.position.y - animatedHip;
+                        if (frame >= 30)
+                            maxHipChange = Mathf.Max(maxHipChange, Mathf.Abs(hipDrop - previousDrop));
+                        previousDrop = hipDrop;
+                        if (frame < 25) continue;
+                        var heights = new Vector2(leftHeight, rightHeight);
+                        low = Vector2.Min(low, heights);
+                        high = Vector2.Max(high, heights);
+                        leftContacts |= ik.LeftPlanted;
+                        rightContacts |= ik.RightPlanted;
+                        if (leftHeight >= swingHeight)
+                        {
+                            leftSwings = true;
+                            clearSwing &= !ik.LeftPlanted && SoleHeight(lf, leftBall) >= leftHeight - .03f;
+                        }
+                        if (rightHeight >= swingHeight)
+                        {
+                            rightSwings = true;
+                            clearSwing &= !ik.RightPlanted && SoleHeight(rf, rightBall) >= rightHeight - .03f;
+                        }
+                    }
+                    string sample = $" ({motor.CurrentMotion}, sole range {low:F3} to {high:F3}, speed {motor.CaptureState().movementSpeed:F2})";
+                    Check(leftContacts && rightContacts, label + " plants both feet across the gait cycle" + sample);
+                    Check(leftSwings && rightSwings && clearSwing, label + " leaves both swing feet free" + sample);
+                    Check(maxHipChange < .002f, label + " flat-ground IK hip correction changed by " + maxHipChange + " m");
+                }
+                foreach (var loadout in new[] { (3, "Unarmed"), (0, "Rifle"), (1, "Pistol") })
+                {
+                    CheckGaitFeet(loadout.Item1, loadout.Item2 + " walk", false);
+                    CheckGaitFeet(loadout.Item1, loadout.Item2 + " sprint", true);
+                }
                 ik.enabled=false;
+                combat.Equip(0);
+                Reset(Vector3.zero);
 
                 // Exercise the actual scene's arm rig without taking over its camera.
                 var sourceArms=Object.FindAnyObjectByType<ZeroPoint.Player.FirstPersonArms>(FindObjectsInactive.Include);
@@ -694,7 +782,7 @@ namespace ZeroPoint.EditorTools
                     Frame(default,tick);
                     Check(Vector3.ProjectOnPlane(testCam.transform.position-root.transform.position,Vector3.up).magnitude<.01f &&
                         combat.items[0].ammo==ammo,"First-person camera at eye position preserves ammo");
-                    const string armPath="Armature/root/pelvis/spine_01/spine_02/spine_03/clavicle_r/upperarm_r/lowerarm_r/hand_r";
+                    const string armPath="Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_r/upperarm_r/lowerarm_r/hand_r";
                     var wrist=arms.transform.Find(armPath);
                     for(int id=0;id<combat.items.Length;id++)
                     {
@@ -767,13 +855,13 @@ namespace ZeroPoint.EditorTools
                     {
                         // Reproduce the over-shoulder view where the reticle
                         // hits the floor beside the character's head.
-                        var headBone=hips.Find("spine_01/spine_02/spine_03/neck_01/head");
+                        var headBone=hips.Find("spine_01/spine_02/spine_03/spine_04/spine_05/neck_01/neck_02/head");
                         void SetPitch(float degrees) => TickWithLate(new ThirdPersonInput {
                             look=Vector2.up*(motor.CaptureState().pitch-degrees)/motor.cameraSettings.sensitivity
                         });
                         bool ClearStock()
                         {
-                            var headCenter=headBone.position+headBone.up*.09f;
+                            var headCenter=headBone.position+root.transform.up*.09f;
                             var heading=Vector3.ProjectOnPlane(muzzle.forward,Vector3.up);
                             return Vector3.Dot(muzzle.position-headCenter,muzzle.right)>.135f &&
                                 Vector3.Angle(heading,root.transform.forward)<16;
