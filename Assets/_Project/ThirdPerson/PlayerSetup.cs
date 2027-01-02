@@ -60,6 +60,11 @@ namespace ZeroPoint.ThirdPerson
             motor.captureCursor = local;
             motor.body = combat.body;
             motor.combat = combat;
+            var mixamo = Resources.Load<Animator>("MixamoMovement");
+            if (mixamo)
+            {
+                motor.SetupMixamo(mixamo);
+            }
             motor.view = local ? view : null;
             motor.airControl = owner.input.thirdPersonAirControl;
             var profile = Resources.Load<ThirdPersonMovementProfile>("MW3MovementProfile");

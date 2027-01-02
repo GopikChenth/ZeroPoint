@@ -1,0 +1,24 @@
+ZERO POINT    /    TACTICAL SPRINT    /    CASCADEUR
+
+Open one Anim_ZP file as a full FBX scene to start with the skinned Alpha
+character and baked joint motion together. The optional ZP_Alpha_BindPose
+file contains the same skeleton and skin at rest for setting up a rig first.
+When reusing that rig, load only the animation from a matching Anim_ZP file.
+Keep root and joint names unchanged for the return trip to Zero Point.
+
+Each file contains one forward cycle at 30 fps. Frames 0 through 13 include
+the closing pose. The next cycle begins on that shared frame. If the timeline
+starts at 1, the matching range is 1 through 14.
+
+InPlace    Fixed root, for a character moved by gameplay code.
+RM         Forward root motion of 3.296 metres in 13 frame intervals.
+           Use only one source of forward travel.
+ARMike4 and PistolParis30 are body poses. No weapon props are embedded.
+Unarmed supplies the measured root path for all three RM files.
+The two armed sources had an extra held sample after the stride.
+
+Source rig    Zero_Point_Character_Animation.blend
+Skeleton      Armature / root / pelvis, 68 exported bones, both Alpha meshes
+Blender control shapes and constraints are excluded. These files are baked
+FBXs. Cascadeur animation controls must be created in Cascadeur if needed.
+The original Blender and Unity assets are unchanged.

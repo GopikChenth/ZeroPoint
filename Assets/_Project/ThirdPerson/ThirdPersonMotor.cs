@@ -64,7 +64,7 @@ public struct ThirdPersonInput {
         v.swap=k.vKey.wasPressedThisFrame;
         v.reload=k.rKey.wasPressedThisFrame; v.release=k.escapeKey.wasPressedThisFrame;
         bool unarmed=k.digit4Key.wasPressedThisFrame || k.numpad4Key.wasPressedThisFrame || k.xKey.wasPressedThisFrame;
-        v.slot=k.digit1Key.wasPressedThisFrame?0:k.digit2Key.wasPressedThisFrame?1:k.digit3Key.wasPressedThisFrame?2:unarmed?3:-1;
+        v.slot=(k.digit5Key.wasPressedThisFrame || k.numpad5Key.wasPressedThisFrame)?4:k.digit1Key.wasPressedThisFrame?0:k.digit2Key.wasPressedThisFrame?1:k.digit3Key.wasPressedThisFrame?2:unarmed?3:-1;
         }
         if(m!=null){
             v.look=m.delta.ReadValue()*.13f;
@@ -116,7 +116,7 @@ public struct ThirdPersonInput {
         v.reload=Input.GetKeyDown(KeyCode.R);v.release=Input.GetKeyDown(KeyCode.Escape);v.lockMouse=v.pressed;
         float wheel=Input.mouseScrollDelta.y;
         bool unarmed=Input.GetKeyDown(KeyCode.Alpha4) || Input.GetKeyDown(KeyCode.Keypad4) || Input.GetKeyDown(KeyCode.X);
-        v.slot=Input.GetKeyDown(KeyCode.Alpha1)?0:Input.GetKeyDown(KeyCode.Alpha2)?1:Input.GetKeyDown(KeyCode.Alpha3)?2:unarmed?3:-1;
+        v.slot=(Input.GetKeyDown(KeyCode.Alpha5) || Input.GetKeyDown(KeyCode.Keypad5))?4:Input.GetKeyDown(KeyCode.Alpha1)?0:Input.GetKeyDown(KeyCode.Alpha2)?1:Input.GetKeyDown(KeyCode.Alpha3)?2:unarmed?3:-1;
 #endif
         v.cycle=wheel<0 ? 1 : wheel>0 ? -1 : 0;
         v.move=Vector2.ClampMagnitude(v.move,1);
@@ -569,7 +569,10 @@ public sealed partial class ThirdPersonMotor:MonoBehaviour {
                     yaw=s.yaw; pitch=s.pitch;
                     horizontal=s.horizontal; vertical=s.vertical;
                     moveSpecial=ActionName(s.action);
+                    elapsed=s.elapsed; duration=s.duration;
+                    ledgeLip=s.ledgeLip; travel=s.travel; from=s.from; to=s.to;
                     var f=s.flags;
+                    lowVault=(f&ThirdPersonMotorFlags.LowVault)!=0;
                     crouched=(f&ThirdPersonMotorFlags.Crouched)!=0;
                     aiming=(f&ThirdPersonMotorFlags.Aiming)!=0;
                     prone=(f&ThirdPersonMotorFlags.Prone)!=0;
@@ -708,16 +711,18 @@ public sealed partial class ThirdPersonMotor:MonoBehaviour {
         }
         bool slideBtn = i.crouch;
         bool diveBtn = i.prone;
-        if(slideDiveBehavior==ThirdPersonSlideDiveBehavior.SlideOnly && diveBtn && i.sprint && !prone && !crouched){
+        // The prone edge can arrive as Shift is released or during automatic tac sprint.
+        bool sprintToProne = i.sprint || IsSprinting || IsTacticalSprinting;
+        if(slideDiveBehavior==ThirdPersonSlideDiveBehavior.SlideOnly && diveBtn && sprintToProne && !prone && !crouched){
             slideBtn=true; diveBtn=false;
-        } else if(slideDiveBehavior==ThirdPersonSlideDiveBehavior.DiveOnly && slideBtn && i.sprint && !prone && !crouched){
+        } else if(slideDiveBehavior==ThirdPersonSlideDiveBehavior.DiveOnly && slideBtn && sprintToProne && !prone && !crouched){
             diveBtn=true; slideBtn=false;
         }
         bool riseLow=prone && slideBtn;
         if((diveBtn || riseLow) && grounded && !InAction && proneTime<=0 &&
             (!prone || Clear(transform.position,riseLow?1.12f:1.82f))){
             crouchTransition=riseLow || crouched;
-            diving=!prone && i.sprint && i.move.y>.5f && !crouched;
+            diving=!prone && sprintToProne && i.move.y>.5f && !crouched;
             prone=!prone;
             crouched=lastCrouch=riseLow;
             stanceTime=turnTime=0;
@@ -806,7 +811,7 @@ public sealed partial class ThirdPersonMotor:MonoBehaviour {
         }
         if (!InAction && !consumed && !LowPose) {
             // Allow C just after releasing Shift while still carrying sprint momentum.
-            bool sprintIntent=i.sprint || (sprintGrace>0 && horizontal.magnitude>walk);
+            bool sprintIntent=i.sprint || IsTacticalSprinting || (sprintGrace>0 && horizontal.magnitude>walk);
             bool bufferedSlide = slideBuffer>0 && grounded && moving && !i.aim && !crouched &&
                 (sprintIntent || horizontal.magnitude>walk) && vertical>-heavyLandingSpeed;
             bool slide = (slideBtn && moving && sprintIntent && !i.aim && !crouched) || bufferedSlide;
@@ -849,7 +854,7 @@ public sealed partial class ThirdPersonMotor:MonoBehaviour {
         bool sidearm=moveSpecial=="Hang" && shimmy==0 && combat && combat.Body=="Pistol";
         drawTime=sidearm ? Mathf.Min(.24f,drawTime+dt) : Mathf.Max(0,drawTime-dt*2.5f);
         bool slideAim=Sliding && i.aim;
-        IsTacStance=slideAim && !slideSettings.tacticalPads && combat && combat.Body!="Unarmed";
+        IsTacStance=slideAim && !slideSettings.tacticalPads && combat && combat.current<combat.items.Length;
         aiming = i.aim && (!InAction || sidearm || (slideAim && slideSettings.tacticalPads));
         bool fireRequested=i.fire || i.pressed;
         if(fireRequested) fireHoldTimer=.18f;
@@ -863,12 +868,16 @@ public sealed partial class ThirdPersonMotor:MonoBehaviour {
         }
         bool wasTac=IsTacticalSprinting;
         bool wasSprint=IsSprinting;
-        bool autoSprint = autoTacSprint && i.move.y>.5f && Mathf.Abs(i.move.x)<.4f*i.move.y && TacticalCharge>.05f;
+        // The unarmed tree covers the full forward cone, including keyboard diagonals.
+        bool unarmedSprint = !combat || combat.current>=combat.items.Length;
+        bool tacDirection = i.move.y>.5f && (unarmedSprint
+            ? Mathf.Abs(i.move.x)<=i.move.y+.001f : Mathf.Abs(i.move.x)<.4f*i.move.y);
+        bool autoSprint = autoTacSprint && tacDirection && TacticalCharge>.05f;
         bool wantSprint = i.sprint || autoSprint;
         IsSprinting = !LowPose && moving && wantSprint && !aiming && !firingHeld && !crouched && !InAction && grounded && vertical<=0;
         sprintGrace=IsSprinting ? .12f : InAction || !grounded || !moving || aiming || crouched || LowPose
             ? 0f : Mathf.Max(0,sprintGrace-dt);
-        bool canTac = IsSprinting && i.move.y>.5f && Mathf.Abs(i.move.x)<.4f*i.move.y &&
+        bool canTac = IsSprinting && tacDirection &&
             !firingHeld && !i.reload && (!combat || !combat.Reloading);
         if (autoTacSprint && canTac && !consumed && TacticalCharge>.05f) {
             IsTacticalSprinting=true;
@@ -994,6 +1003,9 @@ public sealed partial class ThirdPersonMotor:MonoBehaviour {
             if(Sliding && !cc.isGrounded)EndAction();
         }
         TrackSupport();
+        // Manny has one forward slide. Follow the steered path independently of camera yaw.
+        if(Sliding && (!combat || combat.current>=combat.items.Length) && travel.sqrMagnitude>.001f)
+            face=Quaternion.LookRotation(travel);
         FaceView(face,moving || horizontal.sqrMagnitude>.04f,dt);
         if (dt > 0) {
             // Measure capsule travel after collision response. A key held against
@@ -1006,8 +1018,11 @@ public sealed partial class ThirdPersonMotor:MonoBehaviour {
     void Animate(Vector2 velocity,float dt){
         movementSpeed=velocity.magnitude;
         bool air=UpdateContact(dt);
+        if(mixamo) UpdateMixamo(velocity,air,dt);
         if(!body)return;
-        string group=combat?combat.Body:"Unarmed";
+        bool knife=combat && combat.KnifeEquipped;
+        // Shared jumps and traversal still use the free-hand states.
+        string group=combat && !knife ? combat.Body : "Unarmed";
         float speed=velocity.magnitude;
         float threshold=LowPose ? (wasGait?.025f:.04f) : crouched ? (wasGait?.05f:.08f) : (wasGait?.18f:.35f);
         bool moving=speed>threshold || (landTime>0 && speed>.05f && input.move.sqrMagnitude>0);
@@ -1026,17 +1041,27 @@ public sealed partial class ThirdPersonMotor:MonoBehaviour {
         else if(clip=="RunningSlide4UE5" && (unarmed || loadoutSlide))clip=group+"_Slide";
         else if(clip=="Hang")clip=shimmy==0?"Unarmed_Hang":shimmy<0?"Unarmed_ShimmyL":"Unarmed_ShimmyR";
         else if(clip=="Climb")clip="Unarmed_Climb";
-        else if(LowPose && !InAction && !OnSteepSlope && (cc.isGrounded || proneTime>0)){
+        else if(!diving && LowPose && !InAction && !OnSteepSlope && (cc.isGrounded || proneTime>0)){
             clip=group+(proneTime>0 ? (crouchTransition ? (prone?"_CrouchToProne":"_ProneToCrouch")
-                : !prone?"_ProneToStand":diving?"_DiveToProne":"_StandToProne")
+                : !prone?"_ProneToStand":"_StandToProne")
                 : moving?"_ProneCrawl":"_ProneIdle");
         }
         UpdateAimPose(group,moving,dt);
-        UpdateFootwork(velocity,clip,dt);
+        UpdateFootwork(velocity,knife ? "Knife" : clip,dt);
         if(clip==null){
-            if(IsTacticalSprinting && moving) clip=group+"_Tactical";
+            // Keep the walk/jog/sprint ramp until the capsule reaches a running pace.
+            if(IsTacticalSprinting && moving && (!unarmed || speed>=run*.84f ||
+                ((playing=="Unarmed_Tactical" || playing=="Knife_Tactical") && speed>=run*.62f))) clip=group+"_Tactical";
             else if(moving)clip=group+(crouched?"_Crouch_Walk":aiming && !unarmed?"_ADS_Walk":"_Move");
             else clip=group+"_"+(crouched?"Crouch_Idle":group=="Unarmed"?"Idle_Ready":aiming?"Idle_ADS":"Idle_Hipfire");
+        }
+        if(knife){
+            if(prone && proneTime<=0 && combat.MeleeActive && !InAction && !air)
+                clip="Knife_ProneStrike";
+            else if(clip.StartsWith("Unarmed_")){
+                var candidate="Knife_"+clip.Substring(8);
+                if(body.HasState(0,Animator.StringToHash("Base Layer."+candidate)))clip=candidate;
+            }
         }
         bool gait=clip.EndsWith("_Walk") || clip.EndsWith("_Move") || clip.EndsWith("_Tactical") || clip.EndsWith("_ProneCrawl");
         if(!strideTurn){
@@ -1044,8 +1069,10 @@ public sealed partial class ThirdPersonMotor:MonoBehaviour {
             if(!strideTurn)strideTurn=body.gameObject.AddComponent<ThirdPersonStrideTurn>();
         }
         if(clip=="Unarmed_ProneToStand")body.SetFloat("ProneExitPhase",Mathf.Clamp01(proneTime/.55f));
-        if(Traversing || LowPose || (Sliding && (unarmed || loadoutSlide)) || clip.EndsWith("_Tactical"))strideTurn.SuppressRootTravel();
+        if(knife || Traversing || LowPose || (Sliding && (unarmed || loadoutSlide)) || clip.EndsWith("_Tactical"))strideTurn.SuppressRootTravel();
         if(Turning)strideTurn.SuppressTurnRoot();
+        strideTurn.UpdateBank(velocity,dt,unarmed && (Sliding || (gait && IsSprinting && !LowPose && !crouched)),
+            Sliding ? 4f : 8f);
         if(gait) {
             Vector2 dir=holdDirection ? strideAxis : velocity.normalized;
             if(wasGait && strideAxis.sqrMagnitude>.001f){
@@ -1062,7 +1089,7 @@ public sealed partial class ThirdPersonMotor:MonoBehaviour {
             Vector2 axis=strideAxis.normalized;
             body.SetFloat("Strafe",axis.x);
             body.SetFloat("Forward",axis.y);
-            UpdateStrideClock(axis,speed,holdDirection,unarmed,dt);
+            UpdateStrideClock(axis,speed,holdDirection,unarmed,clip.EndsWith("_Tactical"),dt);
         }
         if(playing!=clip){
             bool fromSlide=playing!=null && (playing=="RunningSlide4UE5" || playing.EndsWith("_Slide"));
@@ -1073,13 +1100,19 @@ public sealed partial class ThirdPersonMotor:MonoBehaviour {
             if(fromJump && gait)blend=.065f;
             if (toJump) blend = fromSlide ? slideToJumpBlend : .045f;
             if (moveSpecial=="Grab") blend=.055f;
-            if (Sliding) blend = fromJump ? jumpToSlideBlend : .14f;
-            else if (fromSlide && !toJump && cc.isGrounded) blend=.16f;
+            // Finish blending before the knee contact at frame 5 of the 35-frame slide.
+            if (Sliding) blend = fromJump ? jumpToSlideBlend :
+                unarmed ? Mathf.Min(fromTac ? .11f : .14f, duration*5f/34f) : .14f;
+            else if (fromSlide && !toJump && cc.isGrounded)
+                blend=unarmed && gait ? Mathf.Lerp(.22f,.13f,Mathf.InverseLerp(walk,tacticalSpeed,speed)) : .16f;
             if(InAction && moveSpecial!="Hang") body.SetFloat("ActionRate",1f/duration);
             if(gait && wasGait){
                 var source = body.IsInTransition(0) ? body.GetNextAnimatorStateInfo(0) : body.GetCurrentAnimatorStateInfo(0);
                 float phase=Mathf.Repeat(source.normalizedTime,1);
-                body.CrossFade("Base Layer."+clip,.13f,0,phase);
+                // Match the supporting foot through both tactical entry and recovery.
+                if (clip.EndsWith("_Tactical") || fromTac)
+                    body.CrossFade("Base Layer."+clip,.22f,0,phase);
+                else body.CrossFade("Base Layer."+clip,.13f,0,phase);
             } else {
                 body.CrossFadeInFixedTime("Base Layer."+clip,blend,0,0);
             }
@@ -1087,7 +1120,7 @@ public sealed partial class ThirdPersonMotor:MonoBehaviour {
         }
         wasGait=gait;
     }
-    void UpdateStrideClock(Vector2 axis,float speed,bool holdDirection,bool unarmed,float dt){
+    void UpdateStrideClock(Vector2 axis,float speed,bool holdDirection,bool unarmed,bool tactical,float dt){
         // Median sole speeds sampled from the shared directional loops in m/s.
         // Blend toward a longer stride before increasing the playback rate.
         float sideways=Mathf.InverseLerp(.70f,1,Mathf.Abs(axis.x));
@@ -1102,7 +1135,7 @@ public sealed partial class ThirdPersonMotor:MonoBehaviour {
         if(!holdDirection)body.SetFloat("JogBlend",mix,wasGait ? .035f : 0,dt);
         mix=body.GetFloat("JogBlend");
         float stride=LowPose ? .85f : crouched ? Mathf.Lerp(1f,1.27f,forward)-.16f*sideways :
-            aiming && !unarmed ? walkStride : IsTacticalSprinting ? 7.2f :
+            aiming && !unarmed ? walkStride : tactical ? (unarmed ? 8.15f : 7.2f) :
             mix<.5f ? Mathf.Lerp(walkStride,jogStride,mix*2) : Mathf.Lerp(jogStride,sprintStride,mix*2-1);
         body.SetFloat("GaitRate",Mathf.Clamp(speed/stride,.22f,1.65f),wasGait ? .035f : 0,dt);
     }
@@ -1280,11 +1313,15 @@ public sealed partial class ThirdPersonMotor:MonoBehaviour {
         if(moveSpecial!="Grab")vertical=0;
     }
     void LateUpdate(){
+        FitTraversalPose();
+        // Use the same interpolated pivot as the camera, including frames between ticks.
+        if(mixamo && controlMode==ThirdPersonControlMode.Local)
+            mixamo.transform.position=transform.position+renderOffset;
         if(controlMode!=ThirdPersonControlMode.Local || !view)return;
         PositionCamera(Time.deltaTime);
         if(combat){
             bool hanging=drawTime>0;
-            combat.SetStowed(moveSpecial=="Grab" || (moveSpecial=="Hang" && drawTime<.08f) || moveSpecial=="Climb");
+            combat.SetStowed((combat.KnifeEquipped && Traversing) || moveSpecial=="Vault" || moveSpecial=="Grab" || (moveSpecial=="Hang" && drawTime<.08f) || moveSpecial=="Climb");
             var flatLook=Vector3.ProjectOnPlane(view.transform.forward,Vector3.up);
             bool facingLedge=flatLook.sqrMagnitude<.001f || Vector3.Dot(flatLook.normalized,travel)>.10f;
             bool ready=drawTime>=.24f && facingLedge;

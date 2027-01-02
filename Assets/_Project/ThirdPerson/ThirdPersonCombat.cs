@@ -1,6 +1,7 @@
 using UnityEngine;
 using System;
 using System.Collections;
+using System.Linq;
 namespace ZeroPoint.ThirdPerson {
 [System.Serializable]
 public class ThirdPersonItem {
@@ -114,8 +115,9 @@ public sealed class ThirdPersonCombat:MonoBehaviour {
     bool padHelp;
     int burst;
     float lastShot=-10, clock;
-    public string Body=>current>=items.Length?"Unarmed":items[current].label=="Pistol"?"Pistol":"Rifle";
-    string Weapon=>current>=items.Length?"Unarmed":items[current].label;
+    public bool KnifeEquipped=>current==items.Length+1;
+    public string Body=>KnifeEquipped?"Knife":current>=items.Length?"Unarmed":items[current].label=="Pistol"?"Pistol":"Rifle";
+    string Weapon=>KnifeEquipped?"Knife":current>=items.Length?"Unarmed":items[current].label;
     public float SprintToFireDelay=>current>=items.Length?0:items[current].sprintToFire;
     public float TacSprintToFireDelay=>current>=items.Length?0:items[current].tacSprintToFire;
     public float TacSprintSpeedMultiplier=>current>=items.Length?1f:Mathf.Max(.1f,items[current].tacSprintSpeedMultiplier);
@@ -139,7 +141,7 @@ public sealed class ThirdPersonCombat:MonoBehaviour {
         return s;
     }
     public void RestoreState(in ThirdPersonCombatState s){
-        current=Mathf.Clamp(s.current,0,items!=null?items.Length:0);
+        current=Mathf.Clamp(s.current,0,items!=null?items.Length+1:0);
         if(items!=null){
             if(items.Length>0){ items[0].ammo=s.ammo0; items[0].reserve=s.reserve0; }
             if(items.Length>1){ items[1].ammo=s.ammo1; items[1].reserve=s.reserve1; }
@@ -155,6 +157,7 @@ public sealed class ThirdPersonCombat:MonoBehaviour {
         upperEnd=s.upperEnd;meleeEnd=s.meleeEnd;contactAt=s.contactAt;gestureUntil=s.gestureUntil;
         fireUntil=s.fireUntil;lastShot=s.lastShot;aimWeight=s.aimWeight;tacWeight=s.tacWeight;
         holdWeight=s.holdWeight;Kick=s.kick;SideKick=s.sideKick;stowed=s.stowed;drawPending=s.drawPending;
+        SyncKnife();
     }
     public bool Reloading=>finish>0;
     public bool UpperBusy=>Reloading || clock<upperEnd;
@@ -174,13 +177,14 @@ public sealed class ThirdPersonCombat:MonoBehaviour {
         gestureUntil=upperEnd;
     }
     void WeaponAction(ThirdPersonInput input, Camera cam,bool prone,bool crouched){
-        if((input.melee || (Weapon=="Unarmed" && input.pressed)) && !MeleeActive && !Reloading && clock>=next){
-            bool lowStrike=prone && Body=="Unarmed";
+        if((input.melee || (current>=items.Length && input.pressed)) && !MeleeActive && !Reloading && clock>=next){
+            bool lowStrike=prone && current>=items.Length;
             upperEnd=meleeEnd=clock+(lowStrike?.90f:.88f);
             contactAt=clock+(lowStrike?.38f:.30f);
             next=clock+.20f;
             gestureUntil=fireUntil=0;
-            body.CrossFadeInFixedTime(lowStrike?"Upper.Unarmed_ProneStrike":"Upper."+Weapon+"_Melee",.055f,1,0);
+            if(lowStrike && KnifeEquipped)upperEnd=0; // The base layer owns the full prone strike.
+            else body.CrossFadeInFixedTime(lowStrike?"Upper.Unarmed_ProneStrike":"Upper."+Weapon+"_Melee",.055f,1,0);
         }
         if(contactAt<=0 || clock<contactAt)return;
         contactAt=0;
@@ -201,16 +205,18 @@ public sealed class ThirdPersonCombat:MonoBehaviour {
     static readonly Quaternion PistolWrist = new Quaternion(.64947f,.59397f,.33331f,.33807f).normalized;
     internal static Vector3 SupportPosition(ThirdPersonItem item) =>
         (item.label=="Pistol" ? PistolSupport : RifleSupport)+item.supportOffset;
+    // Transform authored wrist poses into the native skeleton bind axes.
+    internal static readonly Quaternion LeftBasis = new Quaternion(.642726f,-.093435f,.129571f,.749256f).normalized;
+    internal static readonly Quaternion RightBasis = new Quaternion(.093485f,.642746f,-.749231f,.129583f).normalized;
     internal static Quaternion SupportRotation(ThirdPersonItem item) =>
-        (item.label=="Pistol" ? PistolWrist : RifleWrist)*Quaternion.Euler(item.supportRotation);
+        (item.label=="Pistol" ? PistolWrist : RifleWrist)*LeftBasis*Quaternion.Euler(item.supportRotation);
 
     bool BindArms(){
         if(!rightArm.IsValid || !leftArm.IsValid){
-            const string chest="Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_";
-            rightArm=new ArmChain(body.transform.Find(chest+"r"),"r");
-            leftArm=new ArmChain(body.transform.Find(chest+"l"),"l");
-            neck=body.transform.Find("Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/neck_01");
-            head=neck ? neck.Find("neck_02/head") : null;
+            rightArm=new ArmChain(MannyRig.Find(body.transform, "clavicle_r"),"r");
+            leftArm=new ArmChain(MannyRig.Find(body.transform, "clavicle_l"),"l");
+            neck=MannyRig.Find(body.transform, "neck_01");
+            head=neck ? MannyRig.Find(neck, "head") : null;
             if(leftArm.IsValid && rightArm.IsValid){
                 leftGrip=new GripFingers(leftArm.Wrist,"l");
                 rightGrip=new GripFingers(rightArm.Wrist,"r");
@@ -224,37 +230,19 @@ public sealed class ThirdPersonCombat:MonoBehaviour {
     // Local joint rotations sampled from the relaxed weapon holds. The crawl
     // uses open palms, so blend the fingers as well as the wrist into the grip.
     sealed class GripFingers {
-        readonly Transform[] joints=new Transform[15];
+        readonly Transform[] joints;
         public GripFingers(Transform wrist,string side){
-            int n=0;
-            foreach(string name in new[]{"thumb","index","middle","ring","pinky"}){
-                var joint=wrist.Find((name=="thumb" ? "" : name+"_metacarpal_"+side+"/")+name+"_01_"+side);
-                for(int j=0;j<3;j++){
-                    joints[n++]=joint;
-                    joint=joint && joint.childCount>0 ? joint.GetChild(0) : null;
-                }
-            }
+            joints=MannyRig.FingerJoints(wrist,side).ToArray();
         }
-        public void Close(Vector3[] pose,float weight){
+        public void Close(Quaternion[] pose,float weight){
+            if(pose==null || pose.Length!=joints.Length)return;
             for(int i=0;i<joints.Length;i++){
                 var joint=joints[i];
-                if(joint)joint.localRotation=Quaternion.Slerp(joint.localRotation,
-                    Quaternion.Euler(pose[i<9?i:6+i%3]),weight);
+                if(joint)joint.localRotation=Quaternion.Slerp(joint.localRotation,pose[i],weight);
             }
         }
     }
-    static readonly Vector3[] SupportLong={
-        new(33,-42,-59),new(-9,7,30),new(-30,-8,48),
-        new(12,22,23),new(55,17,30),new(39,10,23),
-        new(24,27,36),new(73,29,39),new(31,0,6)};
-    static readonly Vector3[] SupportPistol={
-        new(19,-9,-47),new(-38,16,29),new(-11,4,16),
-        new(50,12,7),new(42,11,23),new(15,4,8),
-        new(51,-10,-10),new(53,6,14),new(13,-2,2)};
-    static readonly Vector3[] TriggerLong={
-        new(36,-1,16),new(-10,-1,-31),new(-26,5,-41),
-        new(7,-17,-23),new(48,-17,-30),new(25,-5,-13),
-        new(42,-64,-80),new(70,-26,-35),new(51,-6,-12)};
+    [HideInInspector] public Quaternion[] supportLong, supportPistol, triggerLong;
 
     // The prone clips brace on the elbows with the wrists facing across
     // the chest. Build the weapon pose from the shoulders and aim ray first.
@@ -334,8 +322,8 @@ public sealed class ThirdPersonCombat:MonoBehaviour {
         Plant(rightArm,1,pos-pose*offset,pose*Quaternion.Inverse(item.handToModel*correction));
         pos=hand.position+pose*offset;
         Plant(leftArm,-1,supportTarget,supportRotation);
-        leftGrip.Close(pistol?SupportPistol:SupportLong,weight*(1-handle));
-        if(!pistol)rightGrip.Close(TriggerLong,weight);
+        leftGrip.Close(pistol?supportPistol:supportLong,weight*(1-handle));
+        if(!pistol)rightGrip.Close(triggerLong,weight);
     }
 
     void PoseArms(ThirdPersonItem item, ref Vector3 position, Quaternion pose, Vector3 offset){
@@ -369,27 +357,36 @@ public sealed class ThirdPersonCombat:MonoBehaviour {
         audioOut=GetComponent<AudioSource>();
         if(audioOut) audioOut.spatialBlend=isLocalPlayer?0f:1f;
         raised=new bool[items.Length];
+        if(body && !knifeProp)knifeProp=KnifeGrip.Attach(body.transform);
         Equip(current);
     }
     public void Cycle(int direction){
         int count = items.Length;
         if(count == 0 || direction == 0) return;
         // Unarmed is a separate shortcut. Wheel input always selects a gun.
-        int start = current == count && direction > 0 ? -1 : current;
+        int start = current >= count ? (direction > 0 ? -1 : count) : current;
         Equip((start + (direction > 0 ? 1 : -1) + count) % count);
     }
     bool stowed;
+    GameObject knifeProp;
+    public GameObject KnifeProp => knifeProp;
+    void SyncKnife(){
+        if(KnifeEquipped && !knifeProp && body)
+            knifeProp=KnifeGrip.Attach(body.transform);
+        if(knifeProp)knifeProp.SetActive(KnifeEquipped && !stowed);
+    }
     public void SetStowed(bool value){
         if(stowed==value)return;
         stowed=value;
+        SyncKnife();
         if(current<items.Length)items[current].visual.SetActive(!value);
     }
     public void Equip(int id){
-        if(id<0||id>items.Length || (current==id && finish>0))return;
+        if(id<0||id>items.Length+1 || (current==id && finish>0))return;
         if(current!=id && audioOut)audioOut.Stop();
         drawPending=id<items.Length && (current!=id || !raised[id]);
         gestureUntil=0;
-        current=id;finish=0;upperEnd=fireUntil=aimWeight=tacWeight=holdWeight=meleeEnd=contactAt=0;
+        current=id;SyncKnife();finish=0;upperEnd=fireUntil=aimWeight=tacWeight=holdWeight=meleeEnd=contactAt=0;
         burst=0;sway=swayVelocity=Vector2.zero;
         Kick=SideKick=motionWeight=roll=0;
         if(body && body.isInitialized && body.layerCount>1)
@@ -642,9 +639,10 @@ public sealed class ThirdPersonCombat:MonoBehaviour {
 #endif
         GUI.Box(new Rect(16,16,520,122),padHelp
             ? "LS Move / Jog    RS Look    L3 Sprint    Double L3 Tac sprint\nA Jump / Vault / Climb    B Crouch / Slide / Drop\nDown Prone / Dive    Left Unarmed    Up Inspect\nY Next    Right Previous    X Reload    R3 Melee\nLT Aim    RT Fire / Strike    LB Shoulder    RB Roll\nBack Release cursor    Start Resume"
-            : "1 Rifle    2 Pistol    3 Shotgun    4 / X Unarmed    Wheel Cycle\nAlt Jog    Shift Sprint    Double Shift Tac sprint    C Crouch\nSprint + C Slide    Shift / C Cancel    Space Slide jump\nSpace Jump / Vault / Climb    Q Roll    V Shoulder    F3 View\nHang: Space Climb    C / Back Drop    F Melee    I Inspect\nCtrl / Z Prone    Sprint + Ctrl / Z Dive    A/D Shimmy");
+            : "1 Rifle    2 Pistol    3 Shotgun    4 / X Unarmed    5 Knife    Wheel Cycle\nAlt Jog    Shift Sprint    Double Shift Tac sprint    C Crouch\nSprint + C Slide    Shift / C Cancel    Space Slide jump\nSpace Jump / Vault / Climb    Q Roll    V Shoulder    F3 View\nHang: Space Climb    C / Back Drop    F Melee    I Inspect\nCtrl / Z Prone    Sprint + Ctrl / Z Dive    A/D Shimmy");
         if(stowed)return;
         if(current>=items.Length){
+            if(KnifeEquipped)GUI.Label(new Rect(w-150,h-56,140,30),"5   KNIFE");
             if(clock<marker)GUI.Label(new Rect(w/2-4,h/2-11,26,24),"×");
             return;
         }

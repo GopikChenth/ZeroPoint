@@ -4,6 +4,38 @@ namespace ZeroPoint.ThirdPerson
 {
     public sealed partial class ThirdPersonMotor
     {
+        Animator mixamo;
+        SkinnedMeshRenderer mannyMesh;
+
+        internal void SetupMixamo(Animator prefab)
+        {
+            foreach (var mesh in body.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+                if (mesh.name == "MannyBody") mannyMesh = mesh;
+            if (!mannyMesh) return;
+            combat.Equip(combat.items.Length);
+            mixamo = Instantiate(prefab, transform, false);
+            mannyMesh.forceRenderingOff = true;
+        }
+
+        void UpdateMixamo(Vector2 velocity, bool air, float dt)
+        {
+            bool visible = !IsFirstPerson && combat.Body == "Unarmed";
+            mannyMesh.forceRenderingOff = visible;
+            if (mixamo.gameObject.activeSelf != visible) mixamo.gameObject.SetActive(visible);
+            if (!visible) return;
+
+            // The directional tree has walk, run and sprint at radii 1, 2 and 3.
+            float pace = movementSpeed <= walk ? Mathf.InverseLerp(0, walk, movementSpeed)
+                : movementSpeed <= run ? 1 + Mathf.InverseLerp(walk, run, movementSpeed)
+                : 2 + Mathf.InverseLerp(run, tacticalSpeed, movementSpeed);
+            Vector2 direction = velocity.normalized * pace;
+            mixamo.SetFloat("Side", direction.x, .075f, dt);
+            mixamo.SetFloat("Forward", direction.y, .075f, dt);
+            mixamo.SetFloat("Low", crouched || prone ? 1 : 0, .09f, dt);
+            mixamo.SetFloat("CrawlSpeed", Mathf.InverseLerp(0, lowSpeed, movementSpeed), .08f, dt);
+            mixamo.SetFloat("Air", air ? 1 : 0, .08f, dt);
+        }
+
         [Header("Landing")]
         [Min(3)] public float heavyLandingSpeed=7f;
         public string LastLanding {get;private set;}
@@ -15,6 +47,7 @@ namespace ZeroPoint.ThirdPerson
         bool Pivoting => Turning && Mathf.Abs(turnDelta)>135;
         int footworkLayer=-1;
         float stepTime;
+        bool sprintStep;
         Vector2 previousIntent, previousStride;
         public string Footwork {get;private set;}
 
@@ -53,13 +86,38 @@ namespace ZeroPoint.ThirdPerson
             bool free=action==null && !LowPose && !crouched && !OnSteepSlope &&
                 !InAction && cc.isGrounded && landTime<=0 && stanceTime<=0;
             stepTime-=dt;
+            bool walking=(!combat || combat.Body=="Unarmed") && !input.sprint && !input.jog &&
+                !IsSprinting && !IsTacticalSprinting && previousStride.magnitude<=walk+.12f;
+            string Direction(Vector2 v){
+                v.Normalize();
+                return (v.y>.38f?"Fwd":v.y<-.38f?"Back":"")+(v.x>.38f?"R":v.x<-.38f?"L":"");
+            }
             void Play(string name,float seconds){
+                string state=name;
+                if(walking){
+                    string dir=Direction(intent);
+                    string prior=Direction(previousStride);
+                    if(name.StartsWith("Start_") && dir!="Back" && dir!="FwdL"){
+                        state="WalkStart_"+dir;
+                        seconds=.32f;
+                    } else if(name.StartsWith("Stop_") && prior=="Back"){
+                        state="WalkStop_Back";
+                        seconds=.48f;
+                    } else if(name.StartsWith("Reverse_") &&
+                        ((prior=="BackL" && dir=="FwdR") || (prior=="BackR" && dir=="FwdL"))){
+                        state="WalkReverse_"+prior;
+                        seconds=.40f;
+                    }
+                }
+                sprintStep=name.StartsWith("SprintTurn_") || name.StartsWith("SprintAccel_");
                 Footwork=name;
                 stepTime=seconds;
-                body.CrossFadeInFixedTime("Footwork."+name,.045f,footworkLayer,0);
+                body.CrossFadeInFixedTime("Footwork."+state,.065f,footworkLayer,0);
             }
             string Axis(Vector2 v)=>Mathf.Abs(v.x)>Mathf.Abs(v.y) ? (v.x>0?"R":"L") : v.y>0?"Fwd":"Back";
-            if(!free)stepTime=0;
+            bool sprinting=(!combat || combat.Body=="Unarmed") && IsSprinting && !IsTacticalSprinting;
+            float turn=Vector2.SignedAngle(previousIntent,intent);
+            if(!free || (sprintStep && !sprinting))stepTime=0;
             else if(Pivoting){
                 string pivot=turnDelta<0?"Pivot180Left":"Pivot180Right";
                 if(Footwork!=pivot)Play(pivot,.64f);
@@ -71,12 +129,20 @@ namespace ZeroPoint.ThirdPerson
                 Play("Reverse_"+Axis(previousStride),.36f);
             else if(previousIntent==Vector2.zero && intent!=Vector2.zero && velocity.magnitude>.08f)
                 Play("Start_"+Axis(intent),.24f);
+            else if(sprinting && previousStride.magnitude>run*.8f && previousIntent.y>.85f &&
+                intent.y>.45f && Mathf.Abs(turn)>22 && Mathf.Abs(turn)<61)
+                Play(turn>0 ? "SprintTurn_L" : "SprintTurn_R",.27f);
+            else if(sprinting && previousStride.magnitude<run*.72f && velocity.magnitude>=run*.72f){
+                string dir=Direction(intent);
+                if(dir=="BackL" || dir=="BackR" || dir=="R")
+                    Play("SprintAccel_"+dir,dir=="BackL"?.30f:.35f);
+            }
             else if(Footwork!=null && Footwork.StartsWith("Pivot"))stepTime=0;
             previousIntent=intent;
             previousStride=free ? velocity : Vector2.zero;
-            if(stepTime<=0)Footwork=null;
+            if(stepTime<=0){Footwork=null; sprintStep=false;}
             float weight=free ? Mathf.MoveTowards(body.GetLayerWeight(footworkLayer),
-                Mathf.Clamp01(stepTime/.07f),dt*18) : 0;
+                (sprintStep?.55f:1f)*Mathf.Clamp01(stepTime/(sprintStep?.12f:.07f)),dt*18) : 0;
             body.SetLayerWeight(footworkLayer,weight);
         }
 
@@ -136,6 +202,8 @@ namespace ZeroPoint.ThirdPerson
                     ? (LastLanding=="Heavy" ? .55f : .28f)*Mathf.Sin(Mathf.PI*landTime/landLength) : 0;
                 body.SetLayerWeight(recoveryLayer,impact);
             }
+            // The dive take owns the full arc, including the airborne frames.
+            if(diving)return group+"_DiveToProne";
             if(moveSpecial=="Grab")return "Unarmed_Grab";
             if(InAction)return moveSpecial;
             // Don't flicker through a single frame of walking before a queued

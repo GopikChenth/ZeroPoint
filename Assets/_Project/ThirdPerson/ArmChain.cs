@@ -24,12 +24,12 @@ namespace ZeroPoint.ThirdPerson
 
         public ArmChain(Transform clavicle, string side)
         {
-            _upper = clavicle ? clavicle.Find("upperarm_" + side) : null;
-            _elbow = _upper ? _upper.Find("lowerarm_" + side) : null;
-            Wrist = _elbow ? _elbow.Find("hand_" + side) : null;
+            _upper = clavicle ? MannyRig.Find(clavicle, "upperarm_" + side) : null;
+            _elbow = _upper ? MannyRig.Find(_upper, "lowerarm_" + side) : null;
+            Wrist = _elbow ? MannyRig.Find(_elbow, "hand_" + side) : null;
         }
 
-        public void Place(Vector3 target, Quaternion rotation)
+        public void Place(Vector3 target, Quaternion rotation, Vector3 bendHint = default, float hintWeight = 0)
         {
             Vector3 start = _upper.position;
             Vector3 upper = _elbow.position - start;
@@ -44,6 +44,12 @@ namespace ZeroPoint.ThirdPerson
             Vector3 pole = Vector3.ProjectOnPlane(upper, direction);
             if (pole.sqrMagnitude < 0.000001f)
                 pole = Vector3.ProjectOnPlane(_upper.up, direction);
+            if (hintWeight > 0)
+            {
+                var hint = Vector3.ProjectOnPlane(bendHint,direction);
+                if (hint.sqrMagnitude > .0001f)
+                    pole = Vector3.Slerp(pole.normalized,hint.normalized,hintWeight);
+            }
             float along = (upper.sqrMagnitude - lower.sqrMagnitude + length * length) / (2f * length);
             float height = Mathf.Sqrt(Mathf.Max(0f, upper.sqrMagnitude - along * along));
             Vector3 elbow = start + direction * along + pole.normalized * height;

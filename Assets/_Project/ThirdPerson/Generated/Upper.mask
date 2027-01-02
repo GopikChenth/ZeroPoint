@@ -11,329 +11,423 @@ AvatarMask:
   m_Elements:
   - m_Path: 
     m_Weight: 0
-  - m_Path: Manny
+  - m_Path: COD
     m_Weight: 0
-  - m_Path: Manny/root
+  - m_Path: COD/bone_edf4a1b41927bcee
     m_Weight: 0
-  - m_Path: Manny/root/center_of_mass
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3
     m_Weight: 0
-  - m_Path: Manny/root/ik_foot_root
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_7ec279db5501070f
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_587eee8e40bd1a9e
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_587eee8e40bd1a9e/bone_1c0c4759d42da44c
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_587eee8e40bd1a9e/bone_1c0c4759d42da44c/bone_a2feffbf13f8bd31
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_9949fdbd127dcfe
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_9949fdbd127dcfe/bone_26b7d83cb19bbdd4
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_9949fdbd127dcfe/bone_766ee206768efe1f
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_9949fdbd127dcfe/bone_766ee206768efe1f/bone_24491e86126d91a5
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_9949fdbd127dcfe/bone_766ee206768efe1f/bone_24491e86126d91a5/bone_bc641e01510898ee
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_9949fdbd127dcfe/bone_766ee206768efe1f/bone_b02a72ba539819cc
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_be287af60eabb758
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_d676f8e0908749e4
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_5d888dab06e82f65
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_5d888dab06e82f65/bone_c62622da9607f4d0
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_5d888dab06e82f65/bone_c62622da9607f4d0/bone_1f578e499df18cc8
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_5d888dab06e82f65/bone_c62622da9607f4d0/bone_1f578e499df18cc8/bone_64876f4862f7d0fe
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_5d888dab06e82f65/bone_c62622da9607f4d0/bone_1f578e499df18cc8/bone_6487694862f7c6cc
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_5d888dab06e82f65/bone_c62622da9607f4d0/bone_1f578e499df18cc8/bone_6487694862f7c6cc/bone_6487704862f7d2b1
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_5d888dab06e82f65/bone_c62622da9607f4d0/bone_1f578e499df18cc8/bone_6487714862f7d464
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_5d888dab06e82f65/bone_c62622da9607f4d0/bone_1f578e499df18cc8/bone_6487714862f7d464/bone_6487724862f7d617
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_5d888dab06e82f65/bone_c62622da9607f4d0/bone_1f578e499df18cc8/bone_c9fd56002b20e0df
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_5d888dab06e82f65/bone_c62622da9607f4d0/bone_1f578e499df18cc8/bone_c9fd56002b20e0df/bone_c9fd57002b20e292
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_5d888dab06e82f65/bone_c62622da9607f4d0/bone_1f578e499df18cc8/bone_c9fd60002b20f1dd
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_5d888dab06e82f65/bone_c62622da9607f4d0/bone_e1d6ed303af39501
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_5d888dab06e82f65/bone_c62622da9607f4d0/bone_ff640ebbe5f6292b
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_5d888dab06e82f65/bone_c62622da9607f4d0/bone_ff640ebbe5f6292b/bone_75a531ce545c665b
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_5d888dab06e82f65/bone_c62622da9607f4d0/bone_ff640ebbe5f6292b/bone_dea79ff9aff88185
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_5d888dab06e82f65/bone_c62622da9607f4d0/bone_ff640ebbe5f6292b/bone_ea3476999b21b9e
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_9a6db8df21cd8e0b
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_9a6db8df21cd8e0b/bone_897f8cfdd85ba29f
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_9a6db8df21cd8e0b/bone_6693ff414bce3932
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_9a6db8df21cd8e0b/bone_6693ff414bce3932/bone_2c4ea707e7edeb34
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_9a6db8df21cd8e0b/bone_6693ff414bce3932/bone_22c82ac1682f2f5
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_9a6db8df21cd8e0b/bone_ff7590b3d37bff62
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_9a6db8df21cd8e0b/bone_ff7590b3d37bff62/bone_1f3ed696aea93197
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_9a6db8df21cd8e0b/bone_ff7590b3d37bff62/bone_1f3ed696aea93197/bone_102e87e886fad3cf
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_9a6db8df21cd8e0b/bone_ff7590b3d37bff62/bone_2583a1fc3f42e2d9
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_9a6db8df21cd8e0b/bone_ff7590b3d37bff62/bone_ad7d578b34826e1f
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_9a6db8df21cd8e0b/bone_ff7590b3d37bff62/bone_ad7d578b34826e1f/bone_512b9f221b5a2cc6
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_9a6db8df21cd8e0b/bone_ff7590b3d37bff62/bone_ad7d578b34826e1f/bone_609aee37a48ef67e
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_9a6db8df21cd8e0b/bone_ff7590b3d37bff62/bone_ad7d578b34826e1f/bone_db022619bcc8d62b
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_9a6db8df21cd8e0b/bone_ff7590b3d37bff62/bone_ad7d578b34826e1f/bone_db022619bcc8d62b/bone_4a5e80ae370db247
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_9a6db8df21cd8e0b/bone_ff7590b3d37bff62/bone_ad7d578b34826e1f/bone_db022619bcc8d62b/bone_8b86e521f288aa95
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_9a6db8df21cd8e0b/bone_ff7590b3d37bff62/bone_ad7d578b34826e1f/bone_db022619bcc8d62b/bone_8b86e521f288aa95/bone_bd207b43e7108354
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_9a6db8df21cd8e0b/bone_ff7590b3d37bff62/bone_ad7d578b34826e1f/bone_db022619bcc8d62b/bone_8b86e521f288aa95/bone_bd207b43e7108354/bone_bd207e43e710886d
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_9a6db8df21cd8e0b/bone_ff7590b3d37bff62/bone_ad7d578b34826e1f/bone_db022619bcc8d62b/bone_8b86e521f288aa95/bone_bd207b43e7108354/bone_bd207e43e710886d/bone_bd207d43e71086ba
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_9a6db8df21cd8e0b/bone_ff7590b3d37bff62/bone_ad7d578b34826e1f/bone_db022619bcc8d62b/bone_8f427e958337ddbe
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_9a6db8df21cd8e0b/bone_ff7590b3d37bff62/bone_ad7d578b34826e1f/bone_db022619bcc8d62b/bone_8f427e958337ddbe/bone_f4370e5590ebe08f
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_9a6db8df21cd8e0b/bone_ff7590b3d37bff62/bone_ad7d578b34826e1f/bone_db022619bcc8d62b/bone_8f427e958337ddbe/bone_f4370e5590ebe08f/bone_f4370f5590ebe242
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_9a6db8df21cd8e0b/bone_ff7590b3d37bff62/bone_ad7d578b34826e1f/bone_db022619bcc8d62b/bone_8f427e958337ddbe/bone_f4370e5590ebe08f/bone_f4370f5590ebe242/bone_f437105590ebe3f5
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_9a6db8df21cd8e0b/bone_ff7590b3d37bff62/bone_ad7d578b34826e1f/bone_db022619bcc8d62b/bone_9b3ba9e07cab426d
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_9a6db8df21cd8e0b/bone_ff7590b3d37bff62/bone_ad7d578b34826e1f/bone_db022619bcc8d62b/bone_39d2cc05eeed683
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_9a6db8df21cd8e0b/bone_ff7590b3d37bff62/bone_ad7d578b34826e1f/bone_db022619bcc8d62b/bone_71d9a57cb2ed016e
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_9a6db8df21cd8e0b/bone_ff7590b3d37bff62/bone_ad7d578b34826e1f/bone_db022619bcc8d62b/bone_71d9a57cb2ed016e/bone_71d9a47cb2ecffbb
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_9a6db8df21cd8e0b/bone_ff7590b3d37bff62/bone_ad7d578b34826e1f/bone_db022619bcc8d62b/bone_71d9a57cb2ed016e/bone_71d9a47cb2ecffbb/bone_71d9a37cb2ecfe08
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_9a6db8df21cd8e0b/bone_ff7590b3d37bff62/bone_ad7d578b34826e1f/bone_db022619bcc8d62b/bone_582979b2cc4aaf2
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_9a6db8df21cd8e0b/bone_ff7590b3d37bff62/bone_ad7d578b34826e1f/bone_db022619bcc8d62b/bone_ad14f19b43b86703
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_9a6db8df21cd8e0b/bone_ff7590b3d37bff62/bone_ad7d578b34826e1f/bone_db022619bcc8d62b/bone_ad14f19b43b86703/bone_3efac1db1daa8c8c
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_9a6db8df21cd8e0b/bone_ff7590b3d37bff62/bone_ad7d578b34826e1f/bone_db022619bcc8d62b/bone_ad14f19b43b86703/bone_3efac1db1daa8c8c/bone_3efac4db1daa91a5
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_9a6db8df21cd8e0b/bone_ff7590b3d37bff62/bone_ad7d578b34826e1f/bone_db022619bcc8d62b/bone_ad14f19b43b86703/bone_3efac1db1daa8c8c/bone_3efac4db1daa91a5/bone_3efac3db1daa8ff2
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_9a6db8df21cd8e0b/bone_ff7590b3d37bff62/bone_ad7d578b34826e1f/bone_db022619bcc8d62b/bone_c02daf60a4cf9d6f
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_9a6db8df21cd8e0b/bone_ff7590b3d37bff62/bone_ad7d578b34826e1f/bone_db022619bcc8d62b/bone_c02daf60a4cf9d6f/bone_8f68f25eac249f9a
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_9a6db8df21cd8e0b/bone_ff7590b3d37bff62/bone_ad7d578b34826e1f/bone_db022619bcc8d62b/bone_c02daf60a4cf9d6f/bone_8f68f25eac249f9a/bone_8f68f15eac249de7
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_9a6db8df21cd8e0b/bone_ff7590b3d37bff62/bone_ad7d578b34826e1f/bone_db022619bcc8d62b/bone_c02daf60a4cf9d6f/bone_8f68f25eac249f9a/bone_8f68f15eac249de7/bone_8f68f05eac249c34
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_9ad3e8df222492cd
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_9ad3e8df222492cd/bone_1c3fc3cfc57daf0c
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_9ad3e8df222492cd/bone_1c3fc3cfc57daf0c/bone_59318b8cf6f13160
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_9ad3e8df222492cd/bone_7e02643be77766c6
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_9ad3e8df222492cd/bone_89c994fdd899e8b1
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_9ad3e8df222492cd/bone_b6889a69e8363af7
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_9ad3e8df222492cd/bone_ffc060b3d3bb994c
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_9ad3e8df222492cd/bone_ffc060b3d3bb994c/bone_1f53ee96aebbb669
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_9ad3e8df222492cd/bone_ffc060b3d3bb994c/bone_1f53ee96aebbb669/bone_100c8fe886ddfb01
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_9ad3e8df222492cd/bone_ffc060b3d3bb994c/bone_258ab9fc3f492a4f
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_9ad3e8df222492cd/bone_ffc060b3d3bb994c/bone_adc75f8b34c0b431
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_9ad3e8df222492cd/bone_ffc060b3d3bb994c/bone_adc75f8b34c0b431/bone_515bb7221b837950
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_9ad3e8df222492cd/bone_ffc060b3d3bb994c/bone_adc75f8b34c0b431/bone_515bb7221b837950/bone_341ba9cea1c3f389
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_9ad3e8df222492cd/bone_ffc060b3d3bb994c/bone_adc75f8b34c0b431/bone_5114e086c8389a8f
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_9ad3e8df222492cd/bone_ffc060b3d3bb994c/bone_adc75f8b34c0b431/bone_60941637a4891bc8
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_9ad3e8df222492cd/bone_ffc060b3d3bb994c/bone_adc75f8b34c0b431/bone_db685619bd1fdaed
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_9ad3e8df222492cd/bone_ffc060b3d3bb994c/bone_adc75f8b34c0b431/bone_db685619bd1fdaed/bone_3cc0cc05f1610e5
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_9ad3e8df222492cd/bone_ffc060b3d3bb994c/bone_adc75f8b34c0b431/bone_db685619bd1fdaed/bone_6b0862c7234f1c7d
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_9ad3e8df222492cd/bone_ffc060b3d3bb994c/bone_adc75f8b34c0b431/bone_db685619bd1fdaed/bone_6b0862c7234f1c7d/bone_81c6f5884ad4de20
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_9ad3e8df222492cd/bone_ffc060b3d3bb994c/bone_adc75f8b34c0b431/bone_db685619bd1fdaed/bone_6b0862c7234f1c7d/bone_81c6f5884ad4de20/bone_81c6f8884ad4e339
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_9ad3e8df222492cd/bone_ffc060b3d3bb994c/bone_adc75f8b34c0b431/bone_db685619bd1fdaed/bone_6b0862c7234f1c7d/bone_81c6f5884ad4de20/bone_81c6f8884ad4e339/bone_81c6f7884ad4e186
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_9ad3e8df222492cd/bone_ffc060b3d3bb994c/bone_adc75f8b34c0b431/bone_db685619bd1fdaed/bone_9b2779e07c9a47d3
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_9ad3e8df222492cd/bone_ffc060b3d3bb994c/bone_adc75f8b34c0b431/bone_db685619bd1fdaed/bone_395c71f93fb4247f
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_9ad3e8df222492cd/bone_ffc060b3d3bb994c/bone_adc75f8b34c0b431/bone_db685619bd1fdaed/bone_395c71f93fb4247f/bone_725b9714677d354e
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_9ad3e8df222492cd/bone_ffc060b3d3bb994c/bone_adc75f8b34c0b431/bone_db685619bd1fdaed/bone_395c71f93fb4247f/bone_725b9714677d354e/bone_725b9614677d339b
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_9ad3e8df222492cd/bone_ffc060b3d3bb994c/bone_adc75f8b34c0b431/bone_db685619bd1fdaed/bone_395c71f93fb4247f/bone_725b9714677d354e/bone_725b9614677d339b/bone_725b9514677d31e8
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_9ad3e8df222492cd/bone_ffc060b3d3bb994c/bone_adc75f8b34c0b431/bone_db685619bd1fdaed/bone_560a79b2ca7dfbc
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_9ad3e8df222492cd/bone_ffc060b3d3bb994c/bone_adc75f8b34c0b431/bone_db685619bd1fdaed/bone_6601a5d75c3b4c5a
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_9ad3e8df222492cd/bone_ffc060b3d3bb994c/bone_adc75f8b34c0b431/bone_db685619bd1fdaed/bone_10884e4f124801a1
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_9ad3e8df222492cd/bone_ffc060b3d3bb994c/bone_adc75f8b34c0b431/bone_db685619bd1fdaed/bone_10884e4f124801a1/bone_17f12e2e41d683a6
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_9ad3e8df222492cd/bone_ffc060b3d3bb994c/bone_adc75f8b34c0b431/bone_db685619bd1fdaed/bone_10884e4f124801a1/bone_17f12e2e41d683a6/bone_17f12d2e41d681f3
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_9ad3e8df222492cd/bone_ffc060b3d3bb994c/bone_adc75f8b34c0b431/bone_db685619bd1fdaed/bone_10884e4f124801a1/bone_17f12e2e41d683a6/bone_17f12d2e41d681f3/bone_17f12c2e41d68040
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_9ad3e8df222492cd/bone_ffc060b3d3bb994c/bone_adc75f8b34c0b431/bone_db685619bd1fdaed/bone_557540e6b74531b4
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_9ad3e8df222492cd/bone_ffc060b3d3bb994c/bone_adc75f8b34c0b431/bone_db685619bd1fdaed/bone_557540e6b74531b4/bone_557543e6b74536cd
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_9ad3e8df222492cd/bone_ffc060b3d3bb994c/bone_adc75f8b34c0b431/bone_db685619bd1fdaed/bone_557540e6b74531b4/bone_557543e6b74536cd/bone_557542e6b745351a
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_9ad3e8df222492cd/bone_ffc060b3d3bb994c/bone_adc75f8b34c0b431/bone_db685619bd1fdaed/bone_c6175b0cc18dbea4
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_9ad3e8df222492cd/bone_ffc060b3d3bb994c/bone_adc75f8b34c0b431/bone_db685619bd1fdaed/bone_c6175b0cc18dbea4/bone_4526c1c0f486e19d
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_9ad3e8df222492cd/bone_ffc060b3d3bb994c/bone_adc75f8b34c0b431/bone_db685619bd1fdaed/bone_c6175b0cc18dbea4/bone_4526c1c0f486e19d/bone_4526bec0f486dc84
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_9ad3e8df222492cd/bone_ffc060b3d3bb994c/bone_adc75f8b34c0b431/bone_db685619bd1fdaed/bone_c6175b0cc18dbea4/bone_4526c1c0f486e19d/bone_4526bec0f486dc84/bone_4526bfc0f486de37
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_73f134c21a4416b2
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_4534b442a317446a
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_4534b442a317446a/bone_935126be6002d7e0
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_4534b442a317446a/bone_935126be6002d7e0/bone_9916c4b94fcde13a
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_4563cc42a33eddf4
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_4563cc42a33eddf4/bone_938e4ebe6036c9f6
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_4563cc42a33eddf4/bone_938e4ebe6036c9f6/bone_98d99cb94f99ef24
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_5041d631bb90a346
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_33128b17613a9a17
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_33128b17613a9a17/bone_c9fd51002b20d860
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_33128b17613a9a17/bone_c9fd51002b20d860/bone_ca00dc002b23fa68
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_33128b17613a9a17/bone_c9fd51002b20d860/bone_ca00dc002b23fa68/bone_ca00dd002b23fc1b
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_33128b17613a9a17/bone_c9fd51002b20d860/bone_ca00dc002b23fa68/bone_ca00dd002b23fc1b/bone_ca03e3002b263c24
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_33128b17613a9a17/bone_c9fd53002b20dbc6
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_33128b17613a9a17/bone_c9fd53002b20dbc6/bone_c9fd52002b20da13
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_33128b17613a9a17/bone_c9fd53002b20dbc6/bone_c9fd52002b20da13/bone_ca00d7002b23f1e9
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_33128b17613a9a17/bone_c9fd53002b20dbc6/bone_c9fd52002b20da13/bone_ca00d7002b23f1e9/bone_ca03e4002b263dd7
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_33128b17613a9a17/bone_c9fd55002b20df2c
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_33128b17613a9a17/bone_c9fd55002b20df2c/bone_c9fd54002b20dd79
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_33128b17613a9a17/bone_c9fd55002b20df2c/bone_c9fd54002b20dd79/bone_ca00e0002b240134
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_33128b17613a9a17/bone_c9fd55002b20df2c/bone_c9fd54002b20dd79/bone_ca00e0002b240134/bone_ca00d6002b23f036
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_33128b17613a9a17/bone_ca00df002b23ff81
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_33128b17613a9a17/bone_ca00df002b23ff81/bone_ca00e2002b24049a
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_33128b17613a9a17/bone_ca00df002b23ff81/bone_ca00e2002b24049a/bone_ca00e3002b24064d
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_33128b17613a9a17/bone_ca00df002b23ff81/bone_ca00e2002b24049a/bone_ca00e3002b24064d/bone_ca00e1002b2402e7
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_b02a70ba53981666
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_b02a70ba53981666/bone_3175ad9029793fa8
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_b02a70ba53981666/bone_3175ae902979415b
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_b02a70ba53981666/bone_b02a7dba53982c7d
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_b02a70ba53981666/bone_b02a7dba53982c7d/bone_f044e09c0b7c63ef
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_b02a70ba53981666/bone_b02a7dba53982c7d/bone_f044e09c0b7c63ef/bone_f044df9c0b7c623c
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_b02a70ba53981666/bone_b02a7dba53982c7d/bone_f044e09c0b7c63ef/bone_f044df9c0b7c623c/bone_f044e29c0b7c6755
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_b02a70ba53981666/bone_b02a71ba53981819
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_b02a70ba53981666/bone_b02a71ba53981819/bone_b02a6eba53981300
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_b02a70ba53981666/bone_b02a71ba53981819/bone_b02a6eba53981300/bone_b02a6fba539814b3
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_b02a70ba53981666/bone_b02a71ba53981819/bone_b02a6eba53981300/bone_b02a6fba539814b3/bone_b02a7cba53982aca
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_b02a70ba53981666/bone_efa2b8682be5d8a
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_b02a70ba53981666/bone_f03ded9c0b765b58
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_b02a70ba53981666/bone_f03ded9c0b765b58/bone_f03dec9c0b7659a5
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_b02a70ba53981666/bone_f03ded9c0b765b58/bone_f03dec9c0b7659a5/bone_f03deb9c0b7657f2
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_b02a70ba53981666/bone_f033e39c0b6df5d5
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_b02a70ba53981666/bone_f033e39c0b6df5d5/bone_f033e09c0b6df0bc
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_b02a70ba53981666/bone_f033e39c0b6df5d5/bone_f033e09c0b6df0bc/bone_f033e19c0b6df26f
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_d3a08094bdb4312d
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_fe6892cafd01bd8b
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_fe6892cafd01bd8b/bone_aa98c4c00190e352
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_fe6892cafd01bd8b/bone_aa98c4c00190e352/bone_64876a4862f7c87f
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_fe6892cafd01bd8b/bone_aa98c4c00190e352/bone_64876a4862f7c87f/bone_c9fd5f002b20f02a
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_fe6892cafd01bd8b/bone_aa98c4c00190e352/bone_64876e4862f7cf4b
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_fe6892cafd01bd8b/bone_aa98c4c00190e352/bone_64876e4862f7cf4b/bone_64876d4862f7cd98
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_fe6892cafd01bd8b/bone_aa98c4c00190e352/bone_6487734862f7d7ca
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_fe6892cafd01bd8b/bone_aa98c4c00190e352/bone_6487734862f7d7ca/bone_6487744862f7d97d
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_fe6892cafd01bd8b/bone_aa98c4c00190e352/bone_b02a75ba53981ee5
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_fe6892cafd01bd8b/bone_aa98c4c00190e352/bone_c8ec0e207ddfd749
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_fe6892cafd01bd8b/bone_aa98c4c00190e352/bone_c9fd58002b20e445
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_fe6892cafd01bd8b/bone_aa98c4c00190e352/bone_c9fd58002b20e445/bone_ca00de002b23fdce
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_6ab5603b26fbb813/bone_e3d2e4ec60ee14f7/bone_fe6892cafd01bd8b/bone_aa98c4c00190e352/bone_f033dd9c0b6deba3
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_339964984d5f2c6
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_339964984d5f2c6/bone_d061c6fdddef521f
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_339964984d5f2c6/bone_d061c6fdddef521f/bone_3d445426c6d85c1f
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_339964984d5f2c6/bone_d061c6fdddef521f/bone_3d445426c6d85c1f/bone_f03aee9c0b742734
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_339964984d5f2c6/bone_d061c6fdddef521f/bone_5774e601da8a277
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_339964984d5f2c6/bone_d061c6fdddef521f/bone_5774e601da8a277/bone_5774d601da8a0c4
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_339964984d5f2c6/bone_d061c6fdddef521f/bone_ae723aee5f29ae95
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_339964984d5f2c6/bone_d061c6fdddef521f/bone_ae723aee5f29ae95/bone_110c850ac1e1207c
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_339964984d5f2c6/bone_d061c6fdddef521f/bone_ae723aee5f29ae95/bone_110c850ac1e1207c/bone_4831e916f5f4f618
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_339964984d5f2c6/bone_d061c6fdddef521f/bone_f03df19c0b766224
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_339964984d5f2c6/bone_d061c6fdddef521f/bone_f03df19c0b766224/bone_f03df09c0b766071
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_339964984d5f2c6/bone_d061c6fdddef521f/bone_f03df19c0b766224/bone_f03df09c0b766071/bone_f03def9c0b765ebe
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_52d9388914b963c6/bone_339964984d5f2c6/bone_d061c6fdddef521f/bone_f03df19c0b766224/bone_f03df09c0b766071/bone_f03def9c0b765ebe/bone_f03dee9c0b765d0b
+    m_Weight: 1
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_266ed17f94967a0a
     m_Weight: 0
-  - m_Path: Manny/root/ik_foot_root/ik_foot_l
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_266ed17f94967a0a/bone_facaa6cdabe6a560
     m_Weight: 0
-  - m_Path: Manny/root/ik_foot_root/ik_foot_r
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_269de97f94be1394
     m_Weight: 0
-  - m_Path: Manny/root/ik_hand_root
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_269de97f94be1394/bone_fb07cecdac1a9776
     m_Weight: 0
-  - m_Path: Manny/root/ik_hand_root/ik_hand_gun
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_8883a39998567027
     m_Weight: 0
-  - m_Path: Manny/root/ik_hand_root/ik_hand_gun/ik_hand_l
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_16024b87b3ed0879
     m_Weight: 0
-  - m_Path: Manny/root/ik_hand_root/ik_hand_gun/ik_hand_r
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_e1bcd68b08f26531
     m_Weight: 0
-  - m_Path: Manny/root/interaction
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_e6e3e3dde8ad25d9
     m_Weight: 0
-  - m_Path: Manny/root/pelvis
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_e6e3e3dde8ad25d9/bone_1a6f4b5015c719df
     m_Weight: 0
-  - m_Path: Manny/root/pelvis/spine_01
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_l
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_l/clavicle_out_l
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_l/clavicle_scap_l
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_l/upperarm_l
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_l/upperarm_l/lowerarm_l
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_l/upperarm_l/lowerarm_l/hand_l
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_l/upperarm_l/lowerarm_l/hand_l/index_metacarpal_l
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_l/upperarm_l/lowerarm_l/hand_l/index_metacarpal_l/index_01_l
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_l/upperarm_l/lowerarm_l/hand_l/index_metacarpal_l/index_01_l/index_02_l
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_l/upperarm_l/lowerarm_l/hand_l/index_metacarpal_l/index_01_l/index_02_l/index_03_l
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_l/upperarm_l/lowerarm_l/hand_l/middle_metacarpal_l
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_l/upperarm_l/lowerarm_l/hand_l/middle_metacarpal_l/middle_01_l
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_l/upperarm_l/lowerarm_l/hand_l/middle_metacarpal_l/middle_01_l/middle_02_l
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_l/upperarm_l/lowerarm_l/hand_l/middle_metacarpal_l/middle_01_l/middle_02_l/middle_03_l
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_l/upperarm_l/lowerarm_l/hand_l/pinky_metacarpal_l
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_l/upperarm_l/lowerarm_l/hand_l/pinky_metacarpal_l/pinky_01_l
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_l/upperarm_l/lowerarm_l/hand_l/pinky_metacarpal_l/pinky_01_l/pinky_02_l
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_l/upperarm_l/lowerarm_l/hand_l/pinky_metacarpal_l/pinky_01_l/pinky_02_l/pinky_03_l
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_l/upperarm_l/lowerarm_l/hand_l/ring_metacarpal_l
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_l/upperarm_l/lowerarm_l/hand_l/ring_metacarpal_l/ring_01_l
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_l/upperarm_l/lowerarm_l/hand_l/ring_metacarpal_l/ring_01_l/ring_02_l
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_l/upperarm_l/lowerarm_l/hand_l/ring_metacarpal_l/ring_01_l/ring_02_l/ring_03_l
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_l/upperarm_l/lowerarm_l/hand_l/thumb_01_l
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_l/upperarm_l/lowerarm_l/hand_l/thumb_01_l/thumb_02_l
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_l/upperarm_l/lowerarm_l/hand_l/thumb_01_l/thumb_02_l/thumb_03_l
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_l/upperarm_l/lowerarm_l/hand_l/weapon_l
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_l/upperarm_l/lowerarm_l/hand_l/wrist_inner_l
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_l/upperarm_l/lowerarm_l/hand_l/wrist_outer_l
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_l/upperarm_l/lowerarm_l/lowerarm_correctiveRoot_l
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_l/upperarm_l/lowerarm_l/lowerarm_correctiveRoot_l/lowerarm_bck_l
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_l/upperarm_l/lowerarm_l/lowerarm_correctiveRoot_l/lowerarm_fwd_l
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_l/upperarm_l/lowerarm_l/lowerarm_correctiveRoot_l/lowerarm_in_l
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_l/upperarm_l/lowerarm_l/lowerarm_correctiveRoot_l/lowerarm_out_l
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_l/upperarm_l/lowerarm_l/lowerarm_twist_01_l
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_l/upperarm_l/lowerarm_l/lowerarm_twist_02_l
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_l/upperarm_l/upperarm_correctiveRoot_l
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_l/upperarm_l/upperarm_correctiveRoot_l/upperarm_bck_l
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_l/upperarm_l/upperarm_correctiveRoot_l/upperarm_fwd_l
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_l/upperarm_l/upperarm_correctiveRoot_l/upperarm_in_l
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_l/upperarm_l/upperarm_correctiveRoot_l/upperarm_out_l
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_l/upperarm_l/upperarm_twist_01_l
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_l/upperarm_l/upperarm_twist_01_l/upperarm_twistCor_01_l
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_l/upperarm_l/upperarm_twist_02_l
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_l/upperarm_l/upperarm_twist_02_l/upperarm_bicep_l
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_l/upperarm_l/upperarm_twist_02_l/upperarm_tricep_l
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_l/upperarm_l/upperarm_twist_02_l/upperarm_twistCor_02_l
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_pec_l
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_pec_r
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_r
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_r/clavicle_out_r
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_r/clavicle_scap_r
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_r/upperarm_r
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_r/upperarm_r/lowerarm_r
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_r/upperarm_r/lowerarm_r/hand_r
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_r/upperarm_r/lowerarm_r/hand_r/index_metacarpal_r
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_r/upperarm_r/lowerarm_r/hand_r/index_metacarpal_r/index_01_r
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_r/upperarm_r/lowerarm_r/hand_r/index_metacarpal_r/index_01_r/index_02_r
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_r/upperarm_r/lowerarm_r/hand_r/index_metacarpal_r/index_01_r/index_02_r/index_03_r
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_r/upperarm_r/lowerarm_r/hand_r/middle_metacarpal_r
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_r/upperarm_r/lowerarm_r/hand_r/middle_metacarpal_r/middle_01_r
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_r/upperarm_r/lowerarm_r/hand_r/middle_metacarpal_r/middle_01_r/middle_02_r
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_r/upperarm_r/lowerarm_r/hand_r/middle_metacarpal_r/middle_01_r/middle_02_r/middle_03_r
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_r/upperarm_r/lowerarm_r/hand_r/pinky_metacarpal_r
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_r/upperarm_r/lowerarm_r/hand_r/pinky_metacarpal_r/pinky_01_r
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_r/upperarm_r/lowerarm_r/hand_r/pinky_metacarpal_r/pinky_01_r/pinky_02_r
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_r/upperarm_r/lowerarm_r/hand_r/pinky_metacarpal_r/pinky_01_r/pinky_02_r/pinky_03_r
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_r/upperarm_r/lowerarm_r/hand_r/ring_metacarpal_r
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_r/upperarm_r/lowerarm_r/hand_r/ring_metacarpal_r/ring_01_r
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_r/upperarm_r/lowerarm_r/hand_r/ring_metacarpal_r/ring_01_r/ring_02_r
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_r/upperarm_r/lowerarm_r/hand_r/ring_metacarpal_r/ring_01_r/ring_02_r/ring_03_r
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_r/upperarm_r/lowerarm_r/hand_r/thumb_01_r
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_r/upperarm_r/lowerarm_r/hand_r/thumb_01_r/thumb_02_r
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_r/upperarm_r/lowerarm_r/hand_r/thumb_01_r/thumb_02_r/thumb_03_r
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_r/upperarm_r/lowerarm_r/hand_r/weapon_r
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_r/upperarm_r/lowerarm_r/hand_r/wrist_inner_r
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_r/upperarm_r/lowerarm_r/hand_r/wrist_outer_r
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_r/upperarm_r/lowerarm_r/lowerarm_correctiveRoot_r
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_r/upperarm_r/lowerarm_r/lowerarm_correctiveRoot_r/lowerarm_bck_r
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_r/upperarm_r/lowerarm_r/lowerarm_correctiveRoot_r/lowerarm_fwd_r
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_r/upperarm_r/lowerarm_r/lowerarm_correctiveRoot_r/lowerarm_in_r
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_r/upperarm_r/lowerarm_r/lowerarm_correctiveRoot_r/lowerarm_out_r
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_r/upperarm_r/lowerarm_r/lowerarm_twist_01_r
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_r/upperarm_r/lowerarm_r/lowerarm_twist_02_r
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_r/upperarm_r/upperarm_correctiveRoot_r
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_r/upperarm_r/upperarm_correctiveRoot_r/upperarm_bck_r
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_r/upperarm_r/upperarm_correctiveRoot_r/upperarm_fwd_r
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_r/upperarm_r/upperarm_correctiveRoot_r/upperarm_in_r
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_r/upperarm_r/upperarm_correctiveRoot_r/upperarm_out_r
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_r/upperarm_r/upperarm_twist_01_r
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_r/upperarm_r/upperarm_twist_01_r/upperarm_twistCor_01_r
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_r/upperarm_r/upperarm_twist_02_r
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_r/upperarm_r/upperarm_twist_02_r/upperarm_bicep_r
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_r/upperarm_r/upperarm_twist_02_r/upperarm_tricep_r
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_r/upperarm_r/upperarm_twist_02_r/upperarm_twistCor_02_r
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/neck_01
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/neck_01/neck_02
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/neck_01/neck_02/head
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/spine_04_latissimus_l
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/spine_04_latissimus_r
-    m_Weight: 1
-  - m_Path: Manny/root/pelvis/thigh_l
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_e6e3e3dde8ad25d9/bone_1a6f4b5015c719df/bone_1a3bd0d5d0a5a64b
     m_Weight: 0
-  - m_Path: Manny/root/pelvis/thigh_l/calf_l
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_e6e3e3dde8ad25d9/bone_1a6f4b5015c719df/bone_1a3bd0d5d0a5a64b/bone_42ee95e51bee1ad5
     m_Weight: 0
-  - m_Path: Manny/root/pelvis/thigh_l/calf_l/calf_correctiveRoot_l
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_e6e3e3dde8ad25d9/bone_1a6f4b5015c719df/bone_50e94f0dddcad13e
     m_Weight: 0
-  - m_Path: Manny/root/pelvis/thigh_l/calf_l/calf_correctiveRoot_l/calf_knee_l
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_e6e3e3dde8ad25d9/bone_934f6f0b8ee6c032
     m_Weight: 0
-  - m_Path: Manny/root/pelvis/thigh_l/calf_l/calf_correctiveRoot_l/calf_kneeBack_l
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_e6e3e3dde8ad25d9/bone_934f6f0b8ee6c032/bone_9b9408f8e55a91be
     m_Weight: 0
-  - m_Path: Manny/root/pelvis/thigh_l/calf_l/calf_twist_01_l
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_e6e3e3dde8ad25d9/bone_934f6f0b8ee6c032/bone_9b9408f8e55a91be/bone_ff321b96ccd94c27
     m_Weight: 0
-  - m_Path: Manny/root/pelvis/thigh_l/calf_l/calf_twist_02_l
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_e6e3e3dde8ad25d9/bone_dacf261e17eb1b88
     m_Weight: 0
-  - m_Path: Manny/root/pelvis/thigh_l/calf_l/calf_twist_02_l/calf_twistCor_02_l
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_e6eafbdde8b36d4f
     m_Weight: 0
-  - m_Path: Manny/root/pelvis/thigh_l/calf_l/foot_l
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_e6eafbdde8b36d4f/bone_1aba5350160712f1
     m_Weight: 0
-  - m_Path: Manny/root/pelvis/thigh_l/calf_l/foot_l/ankle_bck_l
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_e6eafbdde8b36d4f/bone_1aba5350160712f1/bone_1aa200d5d0fcab0d
     m_Weight: 0
-  - m_Path: Manny/root/pelvis/thigh_l/calf_l/foot_l/ankle_fwd_l
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_e6eafbdde8b36d4f/bone_1aba5350160712f1/bone_1aa200d5d0fcab0d/bone_431095e51c0b013b
     m_Weight: 0
-  - m_Path: Manny/root/pelvis/thigh_l/calf_l/foot_l/ball_l
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_e6eafbdde8b36d4f/bone_1aba5350160712f1/bone_50e2770dddc4f688
     m_Weight: 0
-  - m_Path: Manny/root/pelvis/thigh_l/thigh_correctiveRoot_l
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_e6eafbdde8b36d4f/bone_932d7f0b8ec9f4fc
     m_Weight: 0
-  - m_Path: Manny/root/pelvis/thigh_l/thigh_correctiveRoot_l/thigh_bck_l
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_e6eafbdde8b36d4f/bone_932d7f0b8ec9f4fc/bone_9b8d30f8e554b708
     m_Weight: 0
-  - m_Path: Manny/root/pelvis/thigh_l/thigh_correctiveRoot_l/thigh_bck_lwr_l
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_598a80e1227269b3/bone_e6eafbdde8b36d4f/bone_daf1161e1807e6be
     m_Weight: 0
-  - m_Path: Manny/root/pelvis/thigh_l/thigh_correctiveRoot_l/thigh_fwd_l
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_5751f70ef7baf6e8
     m_Weight: 0
-  - m_Path: Manny/root/pelvis/thigh_l/thigh_correctiveRoot_l/thigh_fwd_lwr_l
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_5751f70ef7baf6e8/bone_2c3da9d7fd1ccb8a
     m_Weight: 0
-  - m_Path: Manny/root/pelvis/thigh_l/thigh_correctiveRoot_l/thigh_in_l
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_5751f70ef7baf6e8/bone_2c6cc1d7fd446514
     m_Weight: 0
-  - m_Path: Manny/root/pelvis/thigh_l/thigh_correctiveRoot_l/thigh_out_l
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_f1ca47a7e4745dc7
     m_Weight: 0
-  - m_Path: Manny/root/pelvis/thigh_l/thigh_twist_01_l
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_f1ca47a7e4745dc7/bone_510dc886c8325319
     m_Weight: 0
-  - m_Path: Manny/root/pelvis/thigh_l/thigh_twist_01_l/thigh_twistCor_01_l
+  - m_Path: COD/bone_edf4a1b41927bcee/bone_f6d2ff4cec226238
     m_Weight: 0
-  - m_Path: Manny/root/pelvis/thigh_l/thigh_twist_02_l
-    m_Weight: 0
-  - m_Path: Manny/root/pelvis/thigh_l/thigh_twist_02_l/thigh_twistCor_02_l
-    m_Weight: 0
-  - m_Path: Manny/root/pelvis/thigh_r
-    m_Weight: 0
-  - m_Path: Manny/root/pelvis/thigh_r/calf_r
-    m_Weight: 0
-  - m_Path: Manny/root/pelvis/thigh_r/calf_r/calf_correctiveRoot_r
-    m_Weight: 0
-  - m_Path: Manny/root/pelvis/thigh_r/calf_r/calf_correctiveRoot_r/calf_knee_r
-    m_Weight: 0
-  - m_Path: Manny/root/pelvis/thigh_r/calf_r/calf_correctiveRoot_r/calf_kneeBack_r
-    m_Weight: 0
-  - m_Path: Manny/root/pelvis/thigh_r/calf_r/calf_twist_01_r
-    m_Weight: 0
-  - m_Path: Manny/root/pelvis/thigh_r/calf_r/calf_twist_02_r
-    m_Weight: 0
-  - m_Path: Manny/root/pelvis/thigh_r/calf_r/calf_twist_02_r/calf_twistCor_02_r
-    m_Weight: 0
-  - m_Path: Manny/root/pelvis/thigh_r/calf_r/foot_r
-    m_Weight: 0
-  - m_Path: Manny/root/pelvis/thigh_r/calf_r/foot_r/ankle_bck_r
-    m_Weight: 0
-  - m_Path: Manny/root/pelvis/thigh_r/calf_r/foot_r/ankle_fwd_r
-    m_Weight: 0
-  - m_Path: Manny/root/pelvis/thigh_r/calf_r/foot_r/ball_r
-    m_Weight: 0
-  - m_Path: Manny/root/pelvis/thigh_r/thigh_correctiveRoot_r
-    m_Weight: 0
-  - m_Path: Manny/root/pelvis/thigh_r/thigh_correctiveRoot_r/thigh_bck_lwr_r
-    m_Weight: 0
-  - m_Path: Manny/root/pelvis/thigh_r/thigh_correctiveRoot_r/thigh_bck_r
-    m_Weight: 0
-  - m_Path: Manny/root/pelvis/thigh_r/thigh_correctiveRoot_r/thigh_fwd_lwr_r
-    m_Weight: 0
-  - m_Path: Manny/root/pelvis/thigh_r/thigh_correctiveRoot_r/thigh_fwd_r
-    m_Weight: 0
-  - m_Path: Manny/root/pelvis/thigh_r/thigh_correctiveRoot_r/thigh_in_r
-    m_Weight: 0
-  - m_Path: Manny/root/pelvis/thigh_r/thigh_correctiveRoot_r/thigh_out_r
-    m_Weight: 0
-  - m_Path: Manny/root/pelvis/thigh_r/thigh_twist_01_r
-    m_Weight: 0
-  - m_Path: Manny/root/pelvis/thigh_r/thigh_twist_01_r/thigh_twistCor_01_r
-    m_Weight: 0
-  - m_Path: Manny/root/pelvis/thigh_r/thigh_twist_02_r
-    m_Weight: 0
-  - m_Path: Manny/root/pelvis/thigh_r/thigh_twist_02_r/thigh_twistCor_02_r
-    m_Weight: 0
-  - m_Path: SKM_Manny_LOD0
+  - m_Path: MannyBody
     m_Weight: 0

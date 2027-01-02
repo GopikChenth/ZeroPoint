@@ -19,7 +19,7 @@ namespace ZeroPoint.ThirdPerson
         public void Bind(ThirdPersonMotor owner)
         {
             motor = owner;
-            pelvis = transform.Find("Manny/root/pelvis");
+            pelvis = MannyRig.Find(transform, "pelvis");
             left = new Leg(pelvis, "l");
             right = new Leg(pelvis, "r");
         }
@@ -97,10 +97,10 @@ namespace ZeroPoint.ThirdPerson
 
             public Leg(Transform hips, string side)
             {
-                thigh = hips.Find("thigh_" + side);
-                knee = thigh.Find("calf_" + side);
-                foot = knee.Find("foot_" + side);
-                ball = foot.Find("ball_" + side);
+                thigh = MannyRig.Find(hips, "thigh_" + side);
+                knee = MannyRig.Find(thigh, "calf_" + side);
+                foot = MannyRig.Find(knee, "foot_" + side);
+                ball = MannyRig.Find(foot, "ball_" + side);
             }
 
             public void Release()

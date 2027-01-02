@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEditor;
 using UnityEngine;
 using ZeroPoint.ThirdPerson;
@@ -47,7 +48,7 @@ namespace ZeroPoint.EditorTools
                 var combat = Object.Instantiate(Resources.Load<ThirdPersonCombat>("ZeroPointLoadout"), root.transform, false);
                 // A generic clip can load successfully even when its bone paths no longer resolve.
                 var rig = combat.body.transform;
-                Check(rig.Find("Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/neck_01/neck_02/head"),
+                Check(MannyRig.Find(rig, "head"),
                     "Loadout uses the Manny skeleton");
                 var bound = new HashSet<AnimationClip>();
                 foreach (var clip in combat.body.runtimeAnimatorController.animationClips)
@@ -57,7 +58,7 @@ namespace ZeroPoint.EditorTools
                     bool valid = bindings.Length > 0;
                     foreach (var binding in bindings)
                     {
-                        if (binding.path.StartsWith("Manny/root", StringComparison.Ordinal) && rig.Find(binding.path)) continue;
+                        if ((binding.path == "COD" || binding.path.StartsWith("COD/", StringComparison.Ordinal)) && rig.Find(binding.path)) continue;
                         valid = false;
                         break;
                     }
@@ -93,6 +94,136 @@ namespace ZeroPoint.EditorTools
                 Reset(Vector3.zero);
                 Motion("Unarmed_Idle_Ready");
                 var jog = new ThirdPersonInput { move = Vector2.up, jog = true };
+                Tick(new ThirdPersonInput { crouch = true });
+                Tick(default, 40);
+                Motion("Unarmed_Crouch_Idle");
+                var idleHead = MannyRig.Find(rig, "head");
+                var gaze = idleHead.rotation;
+                float deviation = 0;
+                for (int frame = 0; frame < 225; frame++)
+                {
+                    Tick(default);
+                    deviation = Mathf.Max(deviation, Quaternion.Angle(gaze,idleHead.rotation));
+                }
+                Check(deviation < 2, $"Crouch idle head rotation {deviation:F2} degrees");
+                Tick(new ThirdPersonInput { crouch = true });
+                Tick(default, 40);
+                int footLayer = combat.body.GetLayerIndex("Footwork");
+                var pelvis = MannyRig.Find(rig,"pelvis");
+                foreach (var startAxis in new[]{Vector2.left,Vector2.right,new Vector2(-1,-1),new Vector2(1,-1)})
+                {
+                    Reset(Vector3.zero);
+                    foreach (var direction in new[]{startAxis,-startAxis,Vector2.zero})
+                    {
+                        float maxOffset=0;
+                        for (int frame=0;frame<36;frame++)
+                        {
+                            Tick(new ThirdPersonInput { move=direction.normalized });
+                            var offset=pelvis.position-cc.bounds.center;
+                            maxOffset=Mathf.Max(maxOffset,offset.magnitude);
+                        }
+                        Check(maxOffset<.65f,$"Walk pelvis offset {startAxis} to {direction}: {maxOffset:F2} m");
+                    }
+                }
+                foreach (var axis in new[]{Vector2.up,Vector2.right,Vector2.down,Vector2.left,
+                    new Vector2(1,1),new Vector2(-1,1),new Vector2(-1,-1),new Vector2(1,-1)})
+                {
+                    Reset(Vector3.zero);
+                    var walkInput = new ThirdPersonInput { move = axis.normalized };
+                    Tick(walkInput,7);
+                    var dir = (axis.y>0?"Fwd":axis.y<0?"Back":"")+(axis.x>0?"R":axis.x<0?"L":"");
+                    var start = dir=="Back" ? "Start_Back" : dir=="FwdL" ? "Start_Fwd" : "WalkStart_"+dir;
+                    Check(combat.body.GetCurrentAnimatorStateInfo(footLayer).IsName("Footwork."+start),"Walk start "+dir);
+                    Tick(walkInput,24);
+                    Check(combat.body.GetCurrentAnimatorClipInfo(0).Any(c=>c.clip.name=="MannyWalk_"+dir && c.weight>.8f),
+                        "Unarmed directional walk "+dir);
+                    Tick(default,7);
+                    if(dir=="Back")Check(combat.body.GetCurrentAnimatorStateInfo(footLayer).IsName("Footwork.WalkStop_Back"),"Native back stop");
+                    Tick(default,32);
+                    Motion("Unarmed_Idle_Ready");
+                }
+                Reset(Vector3.zero);
+                void CheckSprintDirection(string dir,Vector2 axis,bool tactical)
+                {
+                    Reset(Vector3.zero);
+                    var runInput = new ThirdPersonInput { move=axis.normalized,sprint=true };
+                    if(tactical)
+                    {
+                        Tick(runInput,7);
+                        Tick(new ThirdPersonInput { move=axis.normalized },2);
+                    }
+                    Tick(runInput,41);
+                    Motion(tactical ? "Unarmed_Tactical" : "Unarmed_Move");
+                    var expected = (tactical ? "MannyTacSprint_" : "MannySprint_")+dir;
+                    Check(motor.IsTacticalSprinting==tactical && motor.IsSprinting, "Sprint mode "+expected);
+                    Check(combat.body.GetCurrentAnimatorClipInfo(0).Any(c=>c.clip.name==expected && c.weight>.90f),
+                        "Sprint motion "+expected);
+                    Check(Mathf.Abs(motor.CaptureState().movementSpeed-(tactical?profile.tacticalSpeed:profile.run))<.1f,
+                        "Sprint capsule speed "+expected);
+                    var footL=MannyRig.Find(rig,"foot_l");
+                    var footR=MannyRig.Find(rig,"foot_r");
+                    float leftLow=10,rightLow=10,leftHigh=-10,rightHigh=-10;
+                    for(int i=0;i<40;i++){
+                        Tick(runInput);
+                        var lh=footL.position.y-rig.position.y;
+                        var rh=footR.position.y-rig.position.y;
+                        leftLow=Mathf.Min(leftLow,lh); rightLow=Mathf.Min(rightLow,rh);
+                        leftHigh=Mathf.Max(leftHigh,lh); rightHigh=Mathf.Max(rightHigh,rh);
+                    }
+                    Check(leftLow>.04f && rightLow>.04f && leftLow<.20f && rightLow<.20f &&
+                        leftHigh-leftLow>.08f && rightHigh-rightLow>.08f,
+                        $"Sprint contacts {expected} L {leftLow:F2}-{leftHigh:F2} R {rightLow:F2}-{rightHigh:F2}");
+                    if(tactical)
+                    {
+                        runInput.move=Vector2.right;
+                        Tick(runInput,24);
+                        Check(!motor.IsTacticalSprinting && motor.IsSprinting,"Side strafe exits tactical sprint");
+                    }
+                    Tick(default,38);
+                    Motion("Unarmed_Idle_Ready");
+                }
+                foreach(var (dir,axis) in new[]{("Fwd",Vector2.up),("FwdL",new Vector2(-1,1)),
+                    ("FwdR",Vector2.one),("L",Vector2.left),("R",Vector2.right),("Back",Vector2.down),
+                    ("BackL",-Vector2.one),("BackR",new Vector2(1,-1))})
+                {
+                    CheckSprintDirection(dir,axis,false);
+                    if(axis.y>0)CheckSprintDirection(dir,axis,true);
+                }
+                foreach(var axis in new[]{Vector2.up,new Vector2(-1,1).normalized,Vector2.one.normalized})
+                {
+                    Reset(Vector3.zero);
+                    var fast = new ThirdPersonInput { move=axis, sprint=true };
+                    Tick(fast,7);
+                    Tick(new ThirdPersonInput { move=axis },2);
+                    Tick(fast,35);
+                    Motion("Unarmed_Tactical");
+                    var pressC=fast;
+                    pressC.crouch=true;
+                    Tick(pressC);
+                    Motion("Unarmed_Slide");
+                    Check(!motor.IsTacticalSprinting && motor.IsSliding,"C exits tactical sprint "+axis);
+                    Tick(fast,14);
+                    Check(combat.body.GetCurrentAnimatorClipInfo(0).Any(c=>
+                        AssetDatabase.GetAssetPath(c.clip).EndsWith("/Anim_ZP_TPP_Unarmed_Slide_Fwd_RM_001.fbx")
+                        && c.weight>.9f),"Native unarmed slide "+axis);
+                    Check(Vector3.Dot(root.transform.forward,motor.CaptureState().horizontal.normalized)>.99f,
+                        "Slide faces travel "+axis);
+                    fast.move=Vector2.up;
+                    Tick(fast,15);
+                    Check(Vector3.Dot(root.transform.forward,motor.CaptureState().horizontal.normalized)>.99f,
+                        "Slide follows steering "+axis);
+                    Tick(fast,70);
+                    Check(!motor.IsSliding && motor.IsSprinting,"Slide recovers to sprint "+axis);
+                }
+                foreach(int sign in new[]{-1,1})
+                {
+                    Reset(Vector3.zero);
+                    Tick(new ThirdPersonInput { move=Vector2.up, sprint=true },36);
+                    Tick(new ThirdPersonInput { move=new Vector2(sign,1), sprint=true },7);
+                    Check(combat.body.GetCurrentAnimatorStateInfo(footLayer).IsName("Footwork.SprintTurn_"+(sign<0?"L":"R")),
+                        "Sprint turn "+sign);
+                }
+                Reset(Vector3.zero);
                 Tick(jog, 3);
                 Check(motor.Footwork == "Start_Fwd", "Forward start");
                 Tick(jog, 60);
@@ -138,16 +269,46 @@ namespace ZeroPoint.EditorTools
                 floor.transform.localRotation = Quaternion.identity;
                 Tick(default);
                 Reset(Vector3.zero);
-                foreach (float height in new[] { .7f, 1.05f, 1.9f })
+                void Contact(string side, string label)
+                {
+                    var snapshot = motor.CaptureState();
+                    var wrist = MannyRig.Find(rig,"hand_"+side);
+                    var knuckle = MannyRig.Find(wrist,"middle_01_"+side);
+                    var palm = (wrist.position+knuckle.position)*.5f;
+                    float depth = Vector3.Dot(palm-snapshot.ledgeLip,snapshot.travel);
+                    Check(Mathf.Abs(palm.y-snapshot.ledgeLip.y-.034f)<.018f && Mathf.Abs(depth)<.035f,
+                        $"{label} {side} palm contact height {palm.y-snapshot.ledgeLip.y:F3} depth {depth:F3}");
+                }
+                foreach (float height in new[] { .7f, 1.05f, 1.18f, 1.45f, 1.9f })
                 {
                     var wall = Box(new Vector3(0,height/2,.85f), new Vector3(3,height,.3f));
                     if (height > 1.6f) wall.GetComponent<BoxCollider>().size = new Vector3(3,height,1);
+                    else if (height>1.1f)
+                    {
+                        wall.transform.localPosition = new Vector3(0,height/2,1.7f);
+                        wall.GetComponent<BoxCollider>().size = new Vector3(3,height,2);
+                    }
                     Tick(new ThirdPersonInput { move = Vector2.up, jump = true });
-                    Motion(height < .83f ? "Unarmed_VaultLow" : height < 1.6f ? "Unarmed_Vault" : "Unarmed_Grab");
-                    Tick(default, 58);
+                    Motion(height < .83f ? "Unarmed_VaultLow" : height < 1.1f ? "Unarmed_Vault" : height < 1.24f ? "Unarmed_Mantle" : height < 1.6f ? "Unarmed_MantleHigh" : "Unarmed_Grab");
+                    for(int frame=0;frame<64;frame++)
+                    {
+                        Tick(default);
+                        if (!motor.Traversing) continue;
+                        combat.body.SendMessage("LateUpdate");
+                        motor.SendMessage("LateUpdate");
+                        var traversalState=motor.CaptureState();
+                        float t=traversalState.elapsed/traversalState.duration;
+                        if (height>1.6f && t>.72f || height<1.6f && t>.32f && t<.55f)
+                        {
+                            Contact("l",motor.CurrentMotion);
+                            if(height>1.1f)Contact("r",motor.CurrentMotion);
+                        }
+                    }
                     if (height > 1.6f)
                     {
                         Motion("Unarmed_Hang");
+                        Contact("l","Hanging");
+                        Contact("r","Hanging");
                         foreach (var direction in new[] { Vector2.zero, Vector2.right, Vector2.left })
                         {
 
@@ -159,12 +320,13 @@ namespace ZeroPoint.EditorTools
 
                             }
                             Motion(direction.x == 0 ? "Unarmed_Hang" : direction.x > 0 ? "Unarmed_ShimmyR" : "Unarmed_ShimmyL");
-                            Check(combat.body.GetCurrentAnimatorClipInfoCount(0) == 0,
-                                motor.CurrentMotion + " has no placeholder motion");
+                            Check(combat.body.GetCurrentAnimatorClipInfoCount(0) > 0,
+                                motor.CurrentMotion + " has a ledge motion");
                         }
                         Tick(new ThirdPersonInput { crouch = true });
                     }
-                    else Check(root.transform.localPosition.z > 1.5f && !motor.Traversing, "Cleared vault " + height);
+                    else Check(root.transform.localPosition.z > (height>1.1f ? .95f : 1.5f) && !motor.Traversing,
+                        "Cleared obstacle " + height);
                     wall.SetActive(false);
                     Reset(Vector3.zero);
                 }
@@ -333,6 +495,106 @@ namespace ZeroPoint.EditorTools
                         motorLate.Invoke(motor, null);
                     }
                 }
+                Reset(Vector3.zero);
+                motor.Step(new ThirdPersonInput {slot=4},dt);
+                TickWithLate(default,16);
+                Motion("Knife_Idle_Ready");
+                Check(combat.KnifeEquipped && combat.KnifeProp && combat.KnifeProp.activeInHierarchy &&
+                    combat.KnifeProp.transform.parent==MannyRig.Find(rig,"hand_r"),"Slot 5 knife grip");
+                Check(bound.Count(c=>c.name.StartsWith("Knife_"))==54,"54 knife clips");
+                var knifeSave=combat.CaptureState();
+                combat.Equip(3);
+                Check(!combat.KnifeProp.activeSelf,"Unarmed hides blade");
+                combat.RestoreState(knifeSave);
+                Check(combat.KnifeEquipped && combat.KnifeProp.activeSelf,"Knife state restored");
+                var blade=combat.KnifeProp.transform;
+                var elbow=MannyRig.Find(rig,"lowerarm_r");
+                Check(Vector3.Dot(blade.forward,(elbow.position-blade.position).normalized)<.25f &&
+                    blade.GetComponent<MeshFilter>().sharedMesh.vertexCount>0,"Knife blade clears forearm");
+                foreach(int sign in new[]{-1,1}){
+                    Tick(new ThirdPersonInput{look=Vector2.right*(sign*90f/motor.cameraSettings.sensitivity)});
+                    Motion(sign<0?"Knife_TurnLeft_90":"Knife_TurnRight_90");
+                    Tick(default,40);
+                }
+                TickWithLate(new ThirdPersonInput{pressed=true});
+                TickWithLate(default,8);
+                Check(combat.MeleeActive && combat.body.GetCurrentAnimatorStateInfo(1).IsName("Upper.Knife_Melee"),"Knife stab");
+                TickWithLate(default,55);
+                foreach(var (direction,label) in new[]{(Vector2.up,"Fwd"),(Vector2.right,"R"),(Vector2.left,"L"),
+                    (Vector2.down,"Back"),(Vector2.one,"FwdR"),(-Vector2.one,"BackL"),
+                    (new Vector2(-1,1),"FwdL"),(new Vector2(1,-1),"BackR")})
+                {
+                    Reset(Vector3.zero);
+                    foreach(string mode in new[]{"Walk","Run","Sprint","CrouchWalk","ProneCrawl"}){
+                        if(mode=="CrouchWalk"){
+                            Tick(default,25);
+                            Tick(new ThirdPersonInput{crouch=true});
+                            Motion("Knife_Crouch_Entry");
+                            Tick(default,30);
+                            Motion("Knife_Crouch_Idle");
+                        }
+                        if(mode=="ProneCrawl"){
+                            Tick(default,25);
+                            Tick(new ThirdPersonInput{crouch=true});
+                            Motion("Knife_Crouch_Exit");
+                            Tick(default,30);
+                            Tick(new ThirdPersonInput{prone=true});
+                            Motion("Knife_StandToProne");
+                            Tick(default,40);
+                            Motion("Knife_ProneIdle");
+                        }
+                        Tick(new ThirdPersonInput{move=direction.normalized,jog=mode=="Run",sprint=mode=="Sprint"},40);
+                        string take=mode=="Sprint"?"Knife_Sprint"+label:"Knife_"+mode+"_"+label+"_InPlace";
+                        Check(combat.body.GetCurrentAnimatorClipInfo(0).Any(c=>c.clip.name==take && c.weight>.85f),"Knife gait "+take+" "+motor.CurrentMotion);
+                        Check(Vector3.Distance(pelvis.position,cc.bounds.center)<.8f,"Knife pelvis "+take);
+                    }
+                    TickWithLate(default,18);
+                    TickWithLate(new ThirdPersonInput{melee=true});
+                    TickWithLate(default,10);
+                    Motion("Knife_ProneStrike");
+                    TickWithLate(default,55);
+                    Tick(new ThirdPersonInput{prone=true});
+                    Motion("Knife_ProneToStand");
+                    Tick(default,40);
+                }
+                Reset(Vector3.zero);
+                Tick(sprint,7);
+                Tick(new ThirdPersonInput{move=Vector2.up},2);
+                Tick(sprint,38);
+                Motion("Knife_Tactical");
+                Tick(slideInput);
+                Motion("Knife_Slide");
+                Tick(default,100);
+                var shoulderL=MannyRig.Find(rig,"upperarm_l");
+                var shoulderR=MannyRig.Find(rig,"upperarm_r");
+                foreach(int slideSlot in new[]{3,4})
+                foreach(var axis in new[]{Vector2.up,Vector2.one.normalized,new Vector2(-1,1).normalized}){
+                    combat.Equip(slideSlot);
+                    Reset(Vector3.zero);
+                    var approach=new ThirdPersonInput{move=axis,sprint=true};
+                    Tick(approach,35);
+                    var enter=approach;
+                    enter.crouch=true;
+                    Tick(enter);
+                    Motion(slideSlot==4?"Knife_Slide":"Unarmed_Slide");
+                    float maxYaw=0,exitYaw=0;
+                    for(int frame=0;frame<85;frame++){
+                        Tick(approach);
+                        var shoulders=Vector3.ProjectOnPlane(shoulderR.position-shoulderL.position,Vector3.up);
+                        float yaw=Vector3.Angle(root.transform.right,shoulders);
+                        if(frame>=10 && motor.IsSliding)maxYaw=Mathf.Max(maxYaw,yaw);
+                        if(frame>=10 && !motor.IsSliding)exitYaw=Mathf.Max(exitYaw,yaw);
+                    }
+                    Debug.Log($"Slide yaw slot {slideSlot} {axis}: peak {maxYaw:F1}, recovery {exitYaw:F1}");
+                    Check(maxYaw<(slideSlot==4?18:32) && exitYaw<65,"Slide heading through recovery "+slideSlot+" "+axis);
+                }
+                Reset(Vector3.zero);
+                Tick(sprint,30);
+                Tick(new ThirdPersonInput{prone=true,sprint=true,move=Vector2.up});
+                Motion("Knife_DiveToProne");
+                Tick(default,75);
+                Tick(new ThirdPersonInput{prone=true});
+                Tick(default,55);
                 combat.Equip(0);
                 motor.slideSettings.tacticalPads = false;
                 Reset(Vector3.zero);
@@ -393,12 +655,14 @@ namespace ZeroPoint.EditorTools
                 var diveIn = sprint; diveIn.prone = true;
                 TickWithLate(diveIn);
                 Check(motor.IsDiving && motor.IsDiveAirborne, "Dolphin dive launches airborne");
+                Motion("Rifle_DiveToProne");
                 float maxDiveY = 0;
                 float firstFrameSpeed = (root.transform.localPosition - diveStart).magnitude / dt;
                 Check(firstFrameSpeed > motor.run, "Dolphin dive launches faster than normal sprint: " + firstFrameSpeed);
                 for (int i = 0; i < 45; ++i)
                 {
                     TickWithLate(default);
+                    if (i == 8 || i == 26) Motion("Rifle_DiveToProne");
                     maxDiveY = Mathf.Max(maxDiveY, root.transform.localPosition.y);
                 }
                 Check(maxDiveY > .15f, "Dolphin dive has airborne arc: " + maxDiveY);
@@ -473,6 +737,17 @@ namespace ZeroPoint.EditorTools
                 Reset(Vector3.zero);
                 TickWithLate(new ThirdPersonInput { move = Vector2.up }, 15);
                 Check(motor.IsTacticalSprinting, "Auto-Tac-Sprint activates from forward move alone");
+                combat.Equip(3);
+                TickWithLate(new ThirdPersonInput { move = Vector2.up, prone = true });
+                Check(motor.IsDiving && motor.IsDiveAirborne, "Ctrl dives from automatic tac sprint");
+                Motion("Unarmed_DiveToProne");
+                TickWithLate(default, 10);
+                Motion("Unarmed_DiveToProne");
+                TickWithLate(default, 36);
+                Motion("Unarmed_ProneIdle");
+                TickWithLate(new ThirdPersonInput { prone = true });
+                TickWithLate(default, 40);
+                combat.Equip(0);
                 motor.autoTacSprint = false;
                 motor.slideDiveBehavior = ThirdPersonSlideDiveBehavior.SlideOnly;
                 Reset(Vector3.zero);
@@ -684,9 +959,9 @@ namespace ZeroPoint.EditorTools
                 var ik=combat.body.gameObject.AddComponent<ThirdPersonFootIK>();
                 var solve=typeof(ThirdPersonFootIK).GetMethod("Solve",
                     System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
-                var hips=combat.body.transform.Find("Manny/root/pelvis");
-                var lf=hips.Find("thigh_l/calf_l/foot_l");
-                var rf=hips.Find("thigh_r/calf_r/foot_r");
+                var hips=MannyRig.Find(combat.body.transform, "pelvis");
+                var lf=MannyRig.Find(hips, "foot_l");
+                var rf=MannyRig.Find(hips, "foot_r");
                 // One raised tread under just the left boot.
                 var step=Box(lf.position-test.transform.position,Vector3.one);
                 step.transform.position=new Vector3(lf.position.x,test.transform.position.y+.08f,lf.position.z);
@@ -701,8 +976,8 @@ namespace ZeroPoint.EditorTools
                 Check(ik.LeftPlanted && ik.RightPlanted,"Idle feet stay planted on different treads");
                 Check(Mathf.Abs(lf.position.y-rf.position.y-.16f)<.035f,"Left foot conforms to a 16 cm step");
                 step.SetActive(false);
-                var leftBall = lf.Find("ball_l");
-                var rightBall = rf.Find("ball_r");
+                var leftBall = MannyRig.Find(lf, "ball_l");
+                var rightBall = MannyRig.Find(rf, "ball_r");
                 float SoleHeight(Transform foot, Transform ball) =>
                     Mathf.Min(foot.position.y - .08f, ball.position.y - .01f) - combat.body.transform.position.y;
                 void CheckGaitFeet(int slot, string label, bool sprinting)
@@ -715,6 +990,9 @@ namespace ZeroPoint.EditorTools
                     bool leftContacts = false, rightContacts = false;
                     bool leftSwings = false, rightSwings = false, clearSwing = true;
                     float maxHipChange = 0, previousDrop = 0;
+                    float minY = float.PositiveInfinity, maxY = float.NegativeInfinity;
+                    float lastY = 0, lastDelta = 0, maxJolt = 0;
+                    var head = MannyRig.Find(hips, "head");
                     Vector2 low = Vector2.one, high = -Vector2.one;
                     for (int frame = 0; frame < 105; frame++)
                     {
@@ -729,6 +1007,13 @@ namespace ZeroPoint.EditorTools
                             maxHipChange = Mathf.Max(maxHipChange, Mathf.Abs(hipDrop - previousDrop));
                         previousDrop = hipDrop;
                         if (frame < 25) continue;
+                        float y = head.position.y - combat.body.transform.position.y;
+                        minY = Mathf.Min(minY, y);
+                        maxY = Mathf.Max(maxY, y);
+                        float delta = y - lastY;
+                        if (frame > 27) maxJolt = Mathf.Max(maxJolt, Mathf.Abs(delta - lastDelta));
+                        lastDelta = delta;
+                        lastY = y;
                         var heights = new Vector2(leftHeight, rightHeight);
                         low = Vector2.Min(low, heights);
                         high = Vector2.Max(high, heights);
@@ -746,6 +1031,11 @@ namespace ZeroPoint.EditorTools
                         }
                     }
                     string sample = $" ({motor.CurrentMotion}, sole range {low:F3} to {high:F3}, speed {motor.CaptureState().movementSpeed:F2})";
+                    if (slot == 3 && !sprinting)
+                    {
+                        Check(maxY - minY < .045f, $"Walking head travel {maxY - minY:F4} m");
+                        Check(maxJolt < .006f, $"Walking vertical step change {maxJolt:F4} m per frame");
+                    }
                     Check(leftContacts && rightContacts, label + " plants both feet across the gait cycle" + sample);
                     Check(leftSwings && rightSwings && clearSwing, label + " leaves both swing feet free" + sample);
                     Check(maxHipChange < .002f, label + " flat-ground IK hip correction changed by " + maxHipChange + " m");
@@ -782,8 +1072,7 @@ namespace ZeroPoint.EditorTools
                     Frame(default,tick);
                     Check(Vector3.ProjectOnPlane(testCam.transform.position-root.transform.position,Vector3.up).magnitude<.01f &&
                         combat.items[0].ammo==ammo,"First-person camera at eye position preserves ammo");
-                    const string armPath="Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_r/upperarm_r/lowerarm_r/hand_r";
-                    var wrist=arms.transform.Find(armPath);
+                    var wrist=MannyRig.Find(arms.transform, "hand_r");
                     for(int id=0;id<combat.items.Length;id++)
                     {
                         combat.Equip(id);
@@ -797,6 +1086,16 @@ namespace ZeroPoint.EditorTools
                     Frame(default,tick);
                     Check(testCam.transform.InverseTransformPoint(wrist.position).z>.1f,
                         "Unarmed first-person wrist stays in front of the camera");
+                    combat.Equip(4);
+                    for(int i=0;i<24;i++)Frame(default,tick);
+                    var fpBlade=wrist.Find("Field Knife");
+                    Check(fpBlade && fpBlade.gameObject.activeInHierarchy &&
+                        Vector3.Dot(fpBlade.forward,testCam.transform.forward)>.75f &&
+                        testCam.transform.InverseTransformPoint(fpBlade.position).z>.1f,
+                        "First-person knife faces forward on the right hand");
+                    combat.Equip(3);
+                    Frame(default,tick);
+                    Check(!fpBlade.gameObject.activeSelf,"Unarmed hides first-person knife");
                     Check(motor.SetFirstPerson(false) && !overlay.enabled && !arms.gameObject.activeSelf &&
                         prop.gameObject.layer==originalLayer && skin.shadowCastingMode==shadows,
                         "Third-person rendering restored after view change");
@@ -855,7 +1154,7 @@ namespace ZeroPoint.EditorTools
                     {
                         // Reproduce the over-shoulder view where the reticle
                         // hits the floor beside the character's head.
-                        var headBone=hips.Find("spine_01/spine_02/spine_03/spine_04/spine_05/neck_01/neck_02/head");
+                        var headBone=MannyRig.Find(hips, "head");
                         void SetPitch(float degrees) => TickWithLate(new ThirdPersonInput {
                             look=Vector2.up*(motor.CaptureState().pitch-degrees)/motor.cameraSettings.sensitivity
                         });

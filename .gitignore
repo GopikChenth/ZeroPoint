@@ -64,6 +64,16 @@ __pycache__/
 # Local safety copies made before tool changes
 /Temp_Backup_Editor/
 
+# Local animation experiments and generated nested Unity project files
+/SourceArt/Character/Unity TPP Unarmed/Native Rig Test/
+/SourceArt/**/Library/
+/SourceArt/**/Logs/
+/SourceArt/**/Temp/
+/SourceArt/**/UserSettings/
+/SourceArt/**/*.log
+/Screenshots/MixamoCheck.png
+/Screenshots/MixamoFixed.png
+
 # Locally supplied M4 model
 /Assets/_Project/Art/Weapons/Resources/M4_Carbine.fbx
 /Assets/_Project/Art/Weapons/Resources/M4_Carbine.fbx.meta

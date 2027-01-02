@@ -14,6 +14,7 @@ namespace ZeroPoint.ThirdPerson
         readonly FirstPersonArms rig;
         readonly Transform eye;
         readonly Arm left, right;
+        readonly GameObject knife;
         readonly List<(Renderer renderer, ShadowCastingMode shadows)> body = new();
         readonly List<(Renderer renderer, int layer, ShadowCastingMode shadows)> weapons = new();
         readonly int layer;
@@ -31,6 +32,12 @@ namespace ZeroPoint.ThirdPerson
             layer = rig.gameObject.layer;
             left = new Arm(motor.body.transform, rig.transform, "l");
             right = new Arm(motor.body.transform, rig.transform, "r");
+            knife=KnifeGrip.Attach(rig.transform);
+            if(knife){
+                knife.layer=layer;
+                knife.GetComponent<Renderer>().shadowCastingMode=ShadowCastingMode.Off;
+                knife.SetActive(false);
+            }
             foreach (var r in motor.body.GetComponentsInChildren<Renderer>(true))
                 body.Add((r, r.shadowCastingMode));
             foreach (var item in combat.items)
@@ -73,6 +80,7 @@ namespace ZeroPoint.ThirdPerson
             if (!Active || !rig) return;
             left.Sample();
             right.Sample();
+            if(knife)knife.SetActive(combat.KnifeEquipped && !motor.Traversing);
             if (motor.Traversing)
             {
                 // Match the world projection while the wrists are pinned to the ledge.
@@ -186,12 +194,11 @@ namespace ZeroPoint.ThirdPerson
                 (1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(contact, contact + .30f, t)));
             if (side > 0) guard = Vector3.Lerp(guard, new Vector3(.029f, -.035f, .595f), strike);
             else guard += new Vector3(-.04f, -.065f, -.06f) * strike;
-            arm.Raise(eye, guard + motion, side, side > 0 ? strike : 0, airborne);
+            arm.Raise(eye, guard + motion, side, side > 0 ? strike : 0, airborne,side>0 && combat.KnifeEquipped);
         }
 
         sealed class Arm
         {
-            const string Spine = "Manny/root/pelvis/spine_01/spine_02/spine_03/spine_04/spine_05/clavicle_";
             readonly List<(Transform source, Transform target)> bones = new();
             readonly List<(Transform bone, float angle)> fingers = new();
             readonly ArmChain chain;
@@ -201,26 +208,23 @@ namespace ZeroPoint.ThirdPerson
 
             public Arm(Transform body, Transform arms, string side)
             {
-                var from = body.Find(Spine + side);
-                var to = arms.Find(Spine + side);
+                var from = MannyRig.Find(body, "clavicle_" + side);
+                var to = MannyRig.Find(arms, "clavicle_" + side);
                 chain = new ArmChain(to, side);
                 if (!from || !chain.IsValid) return;
                 upper = chain.Wrist.parent.parent;
                 Source = new ArmChain(from, side).Wrist;
                 Link(from, to);
+                foreach (string finger in new[] { "index", "middle", "ring", "pinky" })
+                    for (int i = 1; i <= 3; i++)
+                        fingers.Add((MannyRig.Find(to, finger + "_0" + i + "_" + side), i == 1 ? 66 : i == 2 ? 87 : 52));
             }
 
             void Link(Transform source, Transform target)
             {
                 if (!source) return;
                 bones.Add((source, target));
-                if (source.name.Contains("_01_") && source.parent.name.Contains("_metacarpal_") &&
-                    target.childCount > 0 && target.GetChild(0).childCount > 0)
-                {
-                    fingers.Add((target, 66));
-                    fingers.Add((target.GetChild(0), 87));
-                    fingers.Add((target.GetChild(0).GetChild(0), 52));
-                }
+
                 foreach (Transform child in target) Link(source.Find(child.name), child);
             }
 
@@ -236,13 +240,19 @@ namespace ZeroPoint.ThirdPerson
                 Place(eye, point, delta * Source.rotation, side);
             }
 
-            public void Raise(Transform eye, Vector3 local, float side, float strike, float air)
+            public void Raise(Transform eye, Vector3 local, float side, float strike, float air,bool knifeGrip)
             {
                 Vector3 point = eye.TransformPoint(local);
+                if(knifeGrip){
+                    var blade=Vector3.Lerp(new Vector3(-.34f,.49f,1),Vector3.forward,strike);
+                    var ready=Quaternion.LookRotation(blade,Vector3.down);
+                    Place(eye,point,eye.rotation*ready*Quaternion.Inverse(KnifeGrip.GripRotation),side);
+                    return;
+                }
                 var axis = Vector3.Lerp(new Vector3(-side * .19f, .45f, .65f), Vector3.forward, strike);
                 var palm = Vector3.Lerp(new Vector3(-side, -.35f, 0), Vector3.down, strike);
                 var rotation = eye.rotation * Quaternion.LookRotation(Vector3.ProjectOnPlane(palm, axis), axis);
-                Place(eye, point, rotation, side);
+                Place(eye, point, rotation * (side < 0 ? ThirdPersonCombat.LeftBasis : ThirdPersonCombat.RightBasis), side);
                 float curl = Mathf.Lerp(.70f, 1, strike) * (1 - .72f * air);
                 foreach (var finger in fingers)
                     finger.bone.localRotation = Quaternion.Euler(finger.angle * curl, 0, 0);
